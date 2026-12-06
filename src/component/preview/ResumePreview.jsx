@@ -4,6 +4,7 @@ import PreviewSection from "./PreviewSection";
 import EntryItem from "./EntryItem";
 import { getMode } from "../../resume/modes";
 import { isCustom, visibleSections } from "../../resume/model";
+import { renderInline } from "../../resume/inline";
 
 const TEXT_SIZE = { small: 0.93, medium: 1, large: 1.07 };
 
@@ -101,7 +102,7 @@ function Section({ id, resume }) {
       ) : def.list ? (
         <ul className="r-achievements">
           {items.map((a, i) => (
-            <li key={i}>{a}</li>
+            <li key={i}>{renderInline(a)}</li>
           ))}
         </ul>
       ) : def.wrap ? (
@@ -150,7 +151,7 @@ function ResumePreview({ resume, ref }) {
               </div>
               {photo && <img className="r-photo" src={info.photourl} alt="" />}
             </div>
-            {info.userdesc && <p className="r-summary">{info.userdesc}</p>}
+            {info.userdesc && <p className="r-summary">{renderInline(info.userdesc)}</p>}
           </header>
         )}
         <ContactList info={info} lead={mode.id === "developer" ? "github" : null} />

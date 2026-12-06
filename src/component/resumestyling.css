@@ -149,6 +149,18 @@
   background: var(--r-secondary);
 }
 
+/* Inline formatting typed as **bold**, *italic* and [text](url). */
+.resume :is(.r-desc, .r-summary, .r-bullets, .r-achievements) strong {
+  font-weight: 650;
+  color: var(--r-ink);
+}
+.resume :is(.r-desc, .r-summary, .r-bullets, .r-achievements) a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--r-secondary);
+  text-underline-offset: 2px;
+}
+
 /* Languages: "Spanish Fluent" pairs in a row; in the narrow side column,
    one per line with the level aligned right. */
 .r-langs {

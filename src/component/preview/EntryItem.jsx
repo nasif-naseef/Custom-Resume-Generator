@@ -1,11 +1,12 @@
 import { Icon } from "../icons";
 import { normalizeUrl } from "../../resume/model";
+import { renderInline } from "../../resume/inline";
 
 // One resume entry: title (+ optional link), dates, organisation, meta line, description.
 // With `bullets`, each line of the description becomes a bullet point.
 function EntryItem({ title, link, from, to, org, metaLabel, meta, desc, bullets = false }) {
   const dates = [from, to].filter(Boolean).join(" – ");
-  const lines = bullets ? desc.split("\n").map((l) => l.replace(/^\s*[-•*]\s*/, "").trim()).filter(Boolean) : [];
+  const lines = bullets ? desc.split("\n").map((l) => l.replace(/^\s*(?:[-•]\s*|\*\s+)/, "").trim()).filter(Boolean) : [];
   return (
     <article>
       <div className="r-item-head">
@@ -29,11 +30,11 @@ function EntryItem({ title, link, from, to, org, metaLabel, meta, desc, bullets 
         ? lines.length > 0 && (
             <ul className="r-bullets">
               {lines.map((line, i) => (
-                <li key={i}>{line}</li>
+                <li key={i}>{renderInline(line)}</li>
               ))}
             </ul>
           )
-        : desc && <p className="r-desc">{desc}</p>}
+        : desc && <p className="r-desc">{renderInline(desc)}</p>}
     </article>
   );
 }

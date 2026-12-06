@@ -382,3 +382,23 @@ test("hiding the photo removes it from the page but keeps it in the profile", as
   expect(preview().querySelector(".r-photo")).not.toBeInTheDocument();
   expect(JSON.parse(localStorage.getItem("resume:v2")).info.photourl).toContain("data:image");
 });
+
+test("descriptions support **bold**, *italic* and links, and Ctrl+B wraps a selection", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(tab(/^experience/i));
+  await user.type(screen.getByLabelText("Job title"), "Engineer");
+  const desc = screen.getByLabelText("What you did");
+  fireEvent.change(desc, { target: { value: "Cut costs **40%**\n* *Led* the [migration](example.com/m)" } });
+  const sheet = within(preview());
+  expect(sheet.getByText("40%").tagName).toBe("STRONG");
+  expect(sheet.getByText("Led").tagName).toBe("EM");
+  expect(sheet.getByRole("link", { name: "migration" })).toHaveAttribute("href", "https://example.com/m");
+  // The "* " bullet marker is stripped; the asterisks never print.
+  expect(preview().textContent).not.toContain("*");
+
+  fireEvent.change(desc, { target: { value: "Shipped fast" } });
+  desc.setSelectionRange(8, 12);
+  fireEvent.keyDown(desc, { key: "b", ctrlKey: true });
+  expect(desc).toHaveValue("Shipped **fast**");
+});

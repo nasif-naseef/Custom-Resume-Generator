@@ -1,5 +1,21 @@
 import { useId } from "react";
 
+// Ctrl/Cmd + B, I, K wrap the selection in the resume's formatting markers.
+const WRAP = { b: ["**", "**"], i: ["*", "*"], k: ["[", "](https://)"] };
+
+function wrapSelection(e, onChange) {
+  const keys = WRAP[e.key.toLowerCase()];
+  if (!keys || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+  e.preventDefault();
+  const el = e.currentTarget;
+  const { selectionStart: a, selectionEnd: b, value } = el;
+  const [open, close] = keys;
+  const inner = value.slice(a, b) || (e.key.toLowerCase() === "k" ? "link text" : "");
+  onChange(value.slice(0, a) + open + inner + close + value.slice(b));
+  // Keep the wrapped text selected, after React writes the new value.
+  requestAnimationFrame(() => el.setSelectionRange(a + open.length, a + open.length + inner.length));
+}
+
 // A labelled text input or textarea. `aside` sits opposite the label (e.g. a checkbox).
 // `options` become suggestions (a datalist): the field still takes any text.
 function Field({ label, value, onChange, multiline, help, type = "text", aside, options, ...rest }) {
@@ -26,7 +42,9 @@ function Field({ label, value, onChange, multiline, help, type = "text", aside, 
         type={multiline ? undefined : type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        aria-describedby={help ? `${id}-help` : undefined}
+        onKeyDown={multiline ? (e) => wrapSelection(e, onChange) : undefined}
+        aria-describedby={[help && `${id}-help`, multiline && `${id}-fmt`].filter(Boolean).join(" ") || undefined}
+        aria-keyshortcuts={multiline ? "Control+B Control+I Control+K" : undefined}
         list={options ? `${id}-list` : undefined}
         {...rest}
       />
@@ -40,6 +58,12 @@ function Field({ label, value, onChange, multiline, help, type = "text", aside, 
       {help && (
         <p className="field-help" id={`${id}-help`}>
           {help}
+        </p>
+      )}
+      {multiline && (
+        <p className="field-help field-format" id={`${id}-fmt`}>
+          <code>**bold**</code> <code>*italic*</code> <code>[link](url)</code>
+          <span className="visually-hidden">: formatting you can type, or use Control B, I and K.</span>
         </p>
       )}
     </div>
