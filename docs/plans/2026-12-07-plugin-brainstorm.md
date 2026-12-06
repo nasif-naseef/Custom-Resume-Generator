@@ -462,3 +462,36 @@ Shortlist installs as a plugin or extension in Codex and Gemini CLI, and as plai
   - A claude-mem-style `install` isn't worth building yet. Codex, Gemini and Claude each have a one-line install, `npx skills` covers about 27 other agents, and every agent stores MCP config differently, so an installer would mostly be per-agent code to maintain. I'll reconsider if users ask.
 - **The recruiter subagent is Claude-only for now.** Codex and Gemini have their own agent formats. `critique-resume` already says what to do without a subagent, so nothing breaks.
 - **The MCP setup commands in the docs are now tested,** not copied from docs. Gemini needs `--scope user` outside a trusted folder.
+
+## Step 6 done (2026-12-06, overnight): evals and CI
+
+**CI (`.github/workflows/ci.yml`)** runs on every push and pull request:
+- **app:** tests and build;
+- **engine:** builds, runs `doctor`, then the engine's tests, which print real PDFs with the runner's Chrome;
+- **plugin:** checks that `skills/` matches its source, runs both `claude plugin validate --strict` checks, installs the plugin into Codex (checks that all skills reach the prompt) and links it into Gemini (checks that all skills are listed).
+
+I ran the plugin job's Codex and Gemini steps here from empty home folders before committing. GitHub Actions itself can't be run from here, so the first push is the real test.
+
+**Evals (`plugin/evals/`, five cases).**
+
+| Case | With plugin | Without (same model) |
+|---|---|---|
+| build-asks-first | 1.00 | 0.50 |
+| cover-letter-no-invented-motives | 1.00 | 0.50 |
+| critique-weak-resume | 0.92 | 0.83 |
+| pdf-fit-one-page | 1.00 | 0.50 |
+| tailor-keeps-facts | 1.00 | 1.00 |
+
+Overall 0.98 with the plugin, **+0.32 over the baseline** (Sonnet, 2 runs per arm, about $1.50).
+
+**Decisions:**
+
+- **The evals live in `plugin/evals/`, so they ship with the plugin.** `claude plugin eval` only accepts an eval folder inside the plugin (it rejects `..`). The files are a few KB of text, and anyone can see how the skills are tested, so I took the trade-off over contorting the layout.
+- **The cases grade behaviour, mostly with deterministic graders.** The checks are file names, `not_contains` on the copy for claims the resume lacks, the master unchanged, no stray PDF, and `tool_used: Skill`. LLM judges are used only for what can't be matched, such as "asks instead of inventing". Two judge criteria were rewritten after flaky votes: years counted from dates are not invented numbers, and measuring page count first is fine. The README recommends `--judge-model sonnet`, because the default Haiku judge still split once on a reply that was correct.
+- **Tailor is the same with or without the plugin** on this ad: Sonnet alone also avoided claiming Mixpanel and fraud prevention. The gains are in asking first (build, cover letter), page-fitting order and P-ranking. I'm keeping the case because it guards the most important rule.
+- **The engine doesn't run inside evals.** The eval sandbox allows no network (so `npx` can't fetch) and doesn't start the plugin's MCP server unless `--allow-real-servers` is passed. The skills handled that honestly: they said the check couldn't run and didn't route around it. Rendering is covered by the engine's tests. Once the package is on npm, a case with `--allow-real-servers` can cover tool use end to end.
+- **Environment lessons, recorded in the evals README:**
+  - Bash in evals needs `bubblewrap` and `socat`.
+  - Under `/tmp` the sandbox denies writes (`EROFS`), so set `TMPDIR` elsewhere.
+  - Always pass `--no-publish`, because the default uploads the report.
+- **The evals workflow is manual (`workflow_dispatch`)** and needs an `ANTHROPIC_API_KEY` secret. Running it on every push would cost money for every typo fix.

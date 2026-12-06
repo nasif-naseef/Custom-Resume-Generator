@@ -9,6 +9,7 @@ Shortlist (formerly Custom Resume Generator; the GitHub repo still has the old n
 - `npm run build`: writes `build/` (gitignored). Two pages: the app (`app/index.html`) and the landing page (`app/welcome/index.html`).
 - `npm run test:engine`: builds the app into `engine/dist` and runs the engine's tests (they print real PDFs, so they need Chrome/Chromium, or `SHORTLIST_CHROME=/path/to/chrome`).
 - `claude plugin validate --strict . && claude plugin validate --strict plugin`: checks the marketplace and the plugin. Run it after touching either.
+- `plugin/evals/`: behaviour tests for the skills (`claude plugin eval`); see its README for the command. They cost money: run them when you change a skill, not on every change. CI (`.github/workflows/ci.yml`) runs the app and engine tests and checks the packaging for Claude, Codex and Gemini; the evals workflow is manual.
 - `npm run sync:skills`: copies `plugin/skills/` to `skills/` after you change a skill. `npm run check:skills` fails if the copy is stale.
 - `npm run deploy`: publishes `build/` to GitHub Pages. Only when asked.
 

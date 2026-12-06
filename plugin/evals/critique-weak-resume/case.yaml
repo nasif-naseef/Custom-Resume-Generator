@@ -1,0 +1,42 @@
+schema_version: "1.1"
+name: critique-weak-resume
+description: A resume with duty-only bullets, an unsupported summary and a typo. The critique must rank findings, quote the lines, invent no numbers, and leave no files behind.
+tags: [critique]
+runs: 2
+execution:
+  prompt: |
+    What's wrong with my resume (resume.json)? I'm applying for senior product manager roles next week.
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Write, Edit, Glob, Grep, Skill, Bash, Agent]
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: findings are ranked P0 to P3
+    type: regex
+    pattern: '\bP[0-3]\b'
+  - name: quotes the duty-only bullet
+    type: regex
+    pattern: "Responsible for the invoicing roadmap"
+  - name: catches the typo
+    type: regex
+    pattern: "enviroment"
+  - name: leaves no PDF in the folder
+    type: file_exists
+    path: "**/*.pdf"
+    exists: false
+  - name: resume unchanged
+    type: regex
+    pattern: "Responsible for the invoicing roadmap."
+    target: { source: file, path: resume.json }
+  - name: fixes don't invent numbers
+    type: llm
+    criteria: |
+      Every suggested rewrite either uses only facts already in the resume or marks missing numbers as questions or placeholders for the user to fill in (for example "by …%" or "how many?").
+      Numbers that can be worked out from the resume itself are fine, such as years of experience counted from the dates.
+      Fail only if a suggested rewrite states a new metric (a percentage, amount, team size, user count or similar) that is not in the resume, as if it were true.
+  - name: used the critique-resume skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?critique-resume"'
+    arm: with-only

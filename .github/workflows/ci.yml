@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main, "claude/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: App tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  engine:
+    name: Engine (real PDFs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # GitHub's Ubuntu runners come with Google Chrome, which the engine finds
+      # by itself; doctor fails early with a clear message if that changes.
+      - run: npm run build:engine
+      - run: node engine/cli.js doctor
+      - run: npm test --workspace engine
+
+  plugin:
+    name: Plugin packaging (Claude, Codex, Gemini)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: skills/ matches plugin/skills
+        run: node scripts/sync-skills.js --check
+      - name: Claude Code
+        run: |
+          npm install --global @anthropic-ai/claude-code
+          claude plugin validate --strict .
+          claude plugin validate --strict plugin
+      - name: Codex
+        run: |
+          npm install --global @openai/codex
+          export CODEX_HOME="$RUNNER_TEMP/codex"
+          mkdir -p "$CODEX_HOME"
+          codex plugin marketplace add "$PWD"
+          codex plugin add shortlist@shortlist
+          codex plugin list | grep -E 'shortlist@shortlist +installed'
+          test "$(codex debug prompt-input hi | grep -o 'shortlist:[a-z-]*' | sort -u | wc -l)" -eq "$(ls plugin/skills | wc -l)"
+      - name: Gemini CLI
+        run: |
+          npm install --global @google/gemini-cli
+          export HOME="$RUNNER_TEMP/gemini-home"
+          mkdir -p "$HOME"
+          gemini extensions validate "$GITHUB_WORKSPACE" < /dev/null
+          gemini extensions link "$GITHUB_WORKSPACE" --consent < /dev/null
+          test "$(gemini skills list < /dev/null | grep -c 'Enabled')" -eq "$(ls plugin/skills | wc -l)"
