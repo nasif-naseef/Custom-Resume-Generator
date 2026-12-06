@@ -176,3 +176,15 @@ test("audience mode reorders tabs and resume sections without losing content", a
   expect(within(preview()).getByText("Barista")).toBeInTheDocument();
   expect(JSON.parse(localStorage.getItem("resume:v2")).mode).toBe("developer");
 });
+
+test("tabs and the section heading show the print position, which follows the mode", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  expect(tab("Experience")).toHaveAttribute("data-n", "02");
+  expect(tab("Education")).toHaveAttribute("data-n", "04");
+  await user.click(screen.getByRole("radio", { name: "Student" }));
+  expect(tab("Education")).toHaveAttribute("data-n", "02");
+  expect(tab("Experience")).toHaveAttribute("data-n", "05");
+  await user.click(tab("Education"));
+  expect(screen.getByRole("heading", { level: 2, name: "Education" }).textContent).toBe("02Education");
+});

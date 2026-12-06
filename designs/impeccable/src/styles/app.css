@@ -12,14 +12,22 @@
   --tray: #e4e4e4; /* the preview pane the sheet sits on */
   --band: #efefef; /* entry header strips, hover wash */
   --rule: #cfcfcf;
+  --cell-rule: #9e9e9e; /* field cell borders: 2.7:1 on white, a visible control edge */
+  --hover: #e2e2e2;
   --rule-strong: #0b0b0b;
   --signal: #ff5a1f; /* fills only: black text on it is 6.7:1 */
   --signal-ink: #c2410c; /* signal as text on white: 5:1 */
-  --signal-wash: #fff1eb;
+  --signal-hover: #ff6f3a;
+  --signal-press: #e84a12;
   --danger: #b3261e;
   --danger-wash: #fdecea;
   --on-ink: #ffffff;
   --on-ink-2: #b5b5b5;
+  --on-ink-hover: #262626;
+  --on-ink-rule: #4a4a4a;
+  --on-ink-danger: #ff9b8f;
+  --on-ink-danger-wash: #3a1512;
+  --tray-rule: #bdbdbd;
 
   --font-ui: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -162,7 +170,7 @@ textarea {
   color: var(--ink);
 }
 .btn-primary:active:not(:disabled) {
-  background: #e84a12;
+  background: var(--signal-press);
 }
 .btn-primary:disabled {
   background: #4a4a4a;
@@ -188,7 +196,7 @@ textarea {
 .btn-add {
   width: 100%;
   min-height: 44px;
-  border: 1px dashed #8f8f8f;
+  border: 1px dashed var(--cell-rule);
   background: transparent;
   color: var(--ink);
 }
@@ -219,7 +227,7 @@ textarea {
 
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover:not(:disabled) {
-    background: #ff6f3a;
+    background: var(--signal-hover);
   }
   .btn-secondary:hover:not(:disabled) {
     background: var(--band);
@@ -237,7 +245,7 @@ textarea {
     background: var(--cell);
   }
   .icon-btn:hover:not(:disabled) {
-    background: #e2e2e2;
+    background: var(--hover);
     color: var(--ink);
   }
   .icon-btn-danger:hover:not(:disabled) {
@@ -251,6 +259,7 @@ textarea {
    ------------------------------------------------------------------ */
 .app {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: var(--topbar-h) minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
@@ -296,9 +305,9 @@ textarea {
 }
 .brand-badge {
   padding: 1px 5px;
-  border: 1px solid #5c5c5c;
+  border: 1px solid var(--on-ink-rule);
   color: var(--on-ink-2);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
 }
@@ -313,11 +322,11 @@ textarea {
 }
 @media (hover: hover) and (pointer: fine) {
   .topbar .btn-ghost:hover {
-    background: #262626;
+    background: var(--on-ink-hover);
   }
   .topbar .btn-danger-ghost:hover {
-    background: #3a1512;
-    color: #ff9b8f;
+    background: var(--on-ink-danger-wash);
+    color: var(--on-ink-danger);
   }
 }
 .topbar .btn-primary {
@@ -338,16 +347,16 @@ textarea {
   color: var(--signal);
 }
 .save-status.is-error {
-  color: #ff9b8f;
+  color: var(--on-ink-danger);
 }
 .save-status.is-error svg {
-  color: #ff9b8f;
+  color: var(--on-ink-danger);
 }
 .topbar-divider {
   width: 1px;
   height: 22px;
   margin: 0 6px;
-  background: #3d3d3d;
+  background: var(--on-ink-rule);
 }
 /* Narrow bars keep the tick only; the words stay for screen readers. */
 @media (max-width: 1180px) {
@@ -433,7 +442,7 @@ textarea {
 }
 .mode-note {
   grid-column: 2;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.3;
   color: var(--ink-3);
 }
@@ -462,6 +471,9 @@ textarea {
   margin-top: 8px;
   font-size: 12.5px;
   color: var(--ink-2);
+}
+.mode-keeps {
+  color: var(--ink-3);
 }
 
 /* Section tabs: a ruled grid, numbered in print order. */
@@ -507,17 +519,23 @@ textarea {
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
-/* The eighth cell explains the numbers. */
-.section-nav::after {
-  content: "Numbers show print order";
+/* The eighth cell explains the numbers; it sits outside the tablist. */
+.section-grid {
+  position: relative;
+}
+.section-nav-note {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
   display: flex;
   align-items: center;
+  width: 25%;
+  height: 44px;
   padding: 0 12px;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.3;
   color: var(--ink-3);
-}
-.section-tab[aria-selected="true"] {
+}.section-tab[aria-selected="true"] {
   background: var(--cell);
   color: var(--ink);
   font-weight: 700;
@@ -652,7 +670,7 @@ textarea {
   display: flex;
   flex-direction: column;
   padding: 7px 10px 6px;
-  border: 1px solid #9e9e9e;
+  border: 1px solid var(--cell-rule);
   background: var(--cell);
   transition: border-color var(--dur) var(--ease-out);
 }
@@ -662,7 +680,7 @@ textarea {
   box-shadow: inset 0 0 0 1px var(--ink);
 }
 .field-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-2);
   cursor: text;
@@ -682,12 +700,12 @@ textarea.input {
   line-height: 1.45;
 }
 .input::placeholder {
-  color: #8a8a8a;
+  color: #6e6e6e; /* 5:1 on white */
   opacity: 1;
 }
 .field-help {
   margin-top: 2px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 .field-error {
@@ -705,7 +723,7 @@ textarea.input {
   align-items: center;
   gap: 14px;
   padding: 10px;
-  border: 1px solid #9e9e9e;
+  border: 1px solid var(--cell-rule);
   background: var(--cell);
 }
 .avatar {
@@ -798,6 +816,11 @@ textarea.input {
   min-height: 34px;
   padding: 0 12px;
 }
+@media (pointer: coarse) {
+  .tag-input .btn {
+    min-height: 44px;
+  }
+}
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -861,7 +884,7 @@ textarea.input {
 .empty-note {
   margin-top: 14px;
   padding: 12px;
-  border: 1px dashed #9e9e9e;
+  border: 1px dashed var(--cell-rule);
   color: var(--ink-2);
   font-size: 13px;
 }
@@ -891,7 +914,7 @@ textarea.input {
   margin: 0 -32px 24px;
   padding: 0 32px;
   background: var(--tray);
-  border-bottom: 1px solid #bdbdbd;
+  border-bottom: 1px solid var(--tray-rule);
 }
 .preview-facts {
   display: flex;
@@ -903,7 +926,7 @@ textarea.input {
   align-items: baseline;
   gap: 6px;
   padding: 13px 14px 0;
-  border-left: 1px solid #c4c4c4;
+  border-left: 1px solid var(--tray-rule);
   font-size: 12.5px;
   white-space: nowrap;
 }
@@ -921,22 +944,13 @@ textarea.input {
 .page-count.is-over {
   color: var(--ink);
 }
-.page-count.is-over::after {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-left: 6px;
-  background: var(--signal);
-  vertical-align: 1px;
-}
 .print-hint {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--ink-2);
   font-size: 12.5px;
-  text-align: right;
+  white-space: nowrap;
 }
 .print-hint svg {
   width: 14px;
@@ -944,6 +958,11 @@ textarea.input {
   flex: none;
 }
 @media (max-width: 1240px) {
+  .print-hint {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
   .preview-facts > div:nth-child(2) {
     display: none;
   }
@@ -985,7 +1004,7 @@ textarea.input {
   left: 0;
   right: 0;
   height: 0;
-  border-top: 1.5px dashed #8a8a8a;
+  border-top: 1.5px dashed var(--cell-rule);
   pointer-events: none;
 }
 .page-break span {
@@ -1173,7 +1192,7 @@ textarea.input {
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border: 1px solid #9e9e9e;
+  border: 1px solid var(--cell-rule);
   cursor: pointer;
   font-size: 13px;
   font-weight: 650;
@@ -1191,7 +1210,7 @@ textarea.input {
 }
 .color-field small,
 .font-option small {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 450;
   color: var(--ink-3);
 }
@@ -1315,7 +1334,7 @@ textarea.input {
   }
   .view-switch button {
     min-height: 44px;
-    border: 1px solid #4a4a4a;
+    border: 1px solid var(--on-ink-rule);
     background: transparent;
     color: var(--on-ink);
     font-size: 14px;
@@ -1390,6 +1409,9 @@ textarea.input {
   .section-nav {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .section-nav-note {
+    width: 66.67%;
+  }
   .section-tab:nth-child(4n) {
     border-right: 1px solid var(--rule);
   }
@@ -1412,6 +1434,32 @@ textarea.input {
   }
   .cells-2 > * + * {
     margin-top: -1px;
+  }
+}
+
+/* Very narrow phones: the three form types stack as rows, tabs go two across. */
+@media (max-width: 360px) {
+  .section-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .section-tab:nth-child(3n) {
+    border-right: 1px solid var(--rule);
+  }
+  .section-tab:nth-child(2n) {
+    border-right: 0;
+  }
+  .section-nav-note {
+    width: 50%;
+  }
+  .mode-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mode-option {
+    min-height: 44px;
+  }
+  .mode-option + .mode-option {
+    border-left: 0;
+    border-top: 1px solid var(--rule-strong);
   }
 }
 

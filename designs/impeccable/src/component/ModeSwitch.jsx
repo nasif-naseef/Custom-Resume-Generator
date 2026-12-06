@@ -32,7 +32,10 @@ function ModeSwitch({ mode, onChange }) {
           </label>
         ))}
       </div>
-      <p className="mode-summary">{MODES[mode].summary}</p>
+      <p className="mode-summary">
+        {MODES[mode].summary}{" "}
+        <span className="mode-keeps">Switching never deletes anything.</span>
+      </p>
     </fieldset>
   );
 }

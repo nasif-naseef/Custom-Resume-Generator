@@ -46,7 +46,7 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
         <span className="btn-label-sm">Theme</span>
       </button>
       <div id={panelId} popover="auto" className="theme-panel" aria-label="Theme">
-        <h3 className="group-title">Palette</h3>
+        <h2 className="group-title">Palette</h2>
         <div className="swatches">
           {theme.palette.map((colors, index) => {
             const custom = index >= DEFAULT_PALETTE.length;
@@ -82,7 +82,7 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
           })}
         </div>
 
-        <h3 className="group-title">Custom colours</h3>
+        <h2 className="group-title">Custom colours</h2>
         <div className="color-inputs">
           <label className="color-field">
             <input
@@ -121,7 +121,7 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
           </button>
         )}
 
-        <h3 className="group-title">Resume font</h3>
+        <h2 className="group-title">Resume font</h2>
         <div className="font-list" role="radiogroup" aria-label="Resume font">
           {FONTS.map((font) => (
             <label key={font.value} className="font-option" style={{ fontFamily: font.value }}>

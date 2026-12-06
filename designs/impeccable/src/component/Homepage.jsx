@@ -155,6 +155,7 @@ function Homepage() {
         canPrint={!empty}
       />
       <main className="workspace" data-view={view}>
+        <h1 className="visually-hidden">Resume editor</h1>
         <div className="editor">
           <ModeSwitch mode={mode.id} onChange={store.setMode} />
           <SectionNav active={section} onSelect={setSection} filled={filled} order={mode.order} />
@@ -188,7 +189,7 @@ function Homepage() {
             </dl>
             <span className="print-hint">
               <Icon name="printer" />
-              For a PDF, pick “Save as PDF” in the print dialog.
+              For a PDF, choose “Save as PDF” when printing.
             </span>
           </div>
           <Paper onPages={setPages}>

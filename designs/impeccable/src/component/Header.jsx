@@ -5,9 +5,19 @@ const REPO_URL = "https://github.com/nasif-naseef/Custom-Resume-Generator";
 
 function SaveStatus({ saved }) {
   return (
-    <span className={saved ? "save-status" : "save-status is-error"} role="status">
+    <span
+      className={saved ? "save-status" : "save-status is-error"}
+      role="status"
+      title={
+        saved
+          ? undefined
+          : "Remove the photo or clear this site's data to free space."
+      }
+    >
       <Icon name={saved ? "check" : "alert"} />
-      <span className="save-status-text">{saved ? "Saved in this browser" : "Not saved: browser storage is full"}</span>
+      <span className="save-status-text">
+        {saved ? "Saved in this browser" : "Not saved: browser storage is full"}
+      </span>
     </span>
   );
 }
@@ -36,7 +46,12 @@ function Header({ theme, saved, themeActions, onClear, onPrint, canPrint }) {
         </a>
         <span className="topbar-divider" aria-hidden="true" />
         <ThemePicker theme={theme} {...themeActions} />
-        <button type="button" className="btn btn-danger-ghost" onClick={onClear} aria-label="Clear all">
+        <button
+          type="button"
+          className="btn btn-danger-ghost"
+          onClick={onClear}
+          aria-label="Clear all"
+        >
           <Icon name="reset" />
           <span className="btn-label-sm">Clear all</span>
         </button>
@@ -46,6 +61,8 @@ function Header({ theme, saved, themeActions, onClear, onPrint, canPrint }) {
           onClick={onPrint}
           disabled={!canPrint}
           aria-label="Print or save as PDF"
+          aria-keyshortcuts="Control+P Meta+P"
+          title="Print or save as PDF (Ctrl+P / Cmd+P). Choose “Save as PDF” in the print dialog."
         >
           <Icon name="printer" />
           <span className="btn-label-sm">Print / PDF</span>
