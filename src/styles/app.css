@@ -819,6 +819,12 @@ textarea {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
+.resume-actions-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.resumes-panel .arrange-note {
+  margin-top: -2px;
+}
 .topbar-actions {
   display: flex;
   align-items: center;

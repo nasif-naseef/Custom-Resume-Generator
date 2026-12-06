@@ -3,7 +3,7 @@
 // The first resume keeps the original "resume:v2" key: data saved before
 // there were several resumes simply becomes resume number one.
 
-import { STORAGE_KEY, loadResume, saveResume, clearResume, emptyResume } from "./model";
+import { STORAGE_KEY, loadResume, saveResume, clearResume, emptyResume, isResumeEmpty, normalizeResume } from "./model";
 import { getMode } from "./modes";
 
 export const INDEX_KEY = "resumes:index";
@@ -65,4 +65,43 @@ export function deleteResume(index, id, storage = window.localStorage) {
   const at = index.items.findIndex((i) => i.id === id);
   const active = index.active === id ? items[Math.min(at, items.length - 1)].id : index.active;
   return { active, items };
+}
+
+// ---- backup files ----
+
+export const BACKUP_FORMAT = "custom-resume-generator";
+
+export function backupFile(id, name, storage = window.localStorage) {
+  const resume = loadResume(storage, keyFor(id));
+  const payload = { format: BACKUP_FORMAT, version: 1, exportedAt: new Date().toISOString(), name, resume };
+  const base = (name.trim() || resume.info.name.trim() || "resume")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return { filename: `${base || "resume"}.json`, text: JSON.stringify(payload, null, 2) };
+}
+
+// Reads a backup (or a bare resume object). Throws an Error whose message is
+// written for the person who picked the file.
+export function parseBackup(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("That file isn't a resume backup: it isn't valid JSON.");
+  }
+  if (!isObject(data)) throw new Error("That file isn't a resume backup.");
+  const wrapped = data.format === BACKUP_FORMAT;
+  const resume = normalizeResume(wrapped ? data.resume : data);
+  if (isResumeEmpty(resume)) throw new Error("That file has no resume content in it.");
+  return { resume, name: wrapped && typeof data.name === "string" ? data.name : "" };
+}
+
+// An imported resume is always added as a new one, never written over another.
+// Unnamed, it's called "<person> (imported)" so it can't be mistaken for the original.
+export function importResume(index, { resume, name: given }, storage = window.localStorage) {
+  const id = newId();
+  const name = given.trim() || `${resume.info.name.trim() || "Resume"} (imported)`;
+  if (!saveResume(resume, storage, keyFor(id))) throw new Error("There isn't enough storage space left to import it.");
+  return { active: id, items: [...index.items, { id, name }] };
 }

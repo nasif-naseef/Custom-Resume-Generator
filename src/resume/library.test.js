@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { INDEX_KEY, MAIN_ID, createResume, deleteResume, keyFor, loadIndex } from "./library";
+import {
+  INDEX_KEY, MAIN_ID, backupFile, createResume, deleteResume, importResume, keyFor, loadIndex, parseBackup, renameResume,
+} from "./library";
 import { STORAGE_KEY, saveResume, emptyResume, loadResume } from "./model";
 
 beforeEach(() => localStorage.clear());
@@ -34,4 +36,37 @@ describe("resume library", () => {
     expect(after.items).toEqual([{ id: MAIN_ID, name: "" }]);
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
+});
+
+describe("backup files", () => {
+  it("round-trips a resume through a backup file into a new resume", () => {
+    saveResume({ ...emptyResume(), mode: "developer", info: { ...emptyResume().info, name: "Jane Doe" } }, localStorage);
+    const index = renameResume(loadIndex(localStorage), MAIN_ID, "Backend");
+    const { filename, text } = backupFile(MAIN_ID, "Backend", localStorage);
+    expect(filename).toBe("backend.json");
+    const next = importResume(index, parseBackup(text), localStorage);
+    expect(next.items).toHaveLength(2);
+    expect(next.items[1].name).toBe("Backend");
+    const imported = loadResume(localStorage, keyFor(next.active));
+    expect(imported.info.name).toBe("Jane Doe");
+    expect(imported.mode).toBe("developer");
+  });
+
+  it("accepts a bare resume object and cleans it", () => {
+    const { resume } = parseBackup(JSON.stringify({ info: { name: "Sam", evil: "<script>" }, skills: ["Go", 3] }));
+    expect(resume.info.name).toBe("Sam");
+    expect(resume.info.evil).toBeUndefined();
+    expect(resume.skills).toEqual(["Go"]);
+  });
+
+  it("explains why a file can't be used", () => {
+    expect(() => parseBackup("nope")).toThrow(/isn't valid JSON/);
+    expect(() => parseBackup("[1,2]")).toThrow(/isn't a resume backup/);
+    expect(() => parseBackup(JSON.stringify({ format: "custom-resume-generator", resume: {} }))).toThrow(/no resume content/);
+  });
+});
+
+it("names an unnamed import so it can't be confused with the original", () => {
+  const next = importResume(loadIndex(localStorage), parseBackup(JSON.stringify({ info: { name: "Jane" } })), localStorage);
+  expect(next.items[1].name).toBe("Jane (imported)");
 });

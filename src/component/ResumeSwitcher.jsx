@@ -6,16 +6,21 @@ import { describe } from "../resume/library";
 // rename, delete. A native popover hanging from the brand, top left.
 // Resume details are read from storage only while the panel is open.
 function ResumeSwitcher({ library, currentName }) {
-  const { index, open, create, rename, remove } = library;
+  const { index, open, create, rename, remove, backup, restore } = library;
   const id = useId();
   const panelId = `resumes-${id}`;
   const panelRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [importError, setImportError] = useState("");
+  const fileRef = useRef(null);
 
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
-    const onToggle = (e) => setIsOpen(e.newState === "open");
+    const onToggle = (e) => {
+      setIsOpen(e.newState === "open");
+      if (e.newState !== "open") setImportError("");
+    };
     panel.addEventListener("toggle", onToggle);
     return () => panel.removeEventListener("toggle", onToggle);
   }, []);
@@ -24,6 +29,29 @@ function ResumeSwitcher({ library, currentName }) {
   const current = index.items.find((i) => i.id === index.active);
   const title = current?.name.trim() || currentName.trim() || "Untitled resume";
   const close = () => panelRef.current?.hidePopover?.();
+
+  const download = () => {
+    const { filename, text } = backup(index.active);
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: filename });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+
+  const onFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // picking the same file again still fires
+    if (!file) return;
+    try {
+      restore(await file.text());
+      setImportError("");
+      close();
+    } catch (err) {
+      setImportError(err.message);
+    }
+  };
 
   const confirmDelete = () => {
     const message =
@@ -102,6 +130,34 @@ function ResumeSwitcher({ library, currentName }) {
             Delete
           </button>
         </div>
+
+        <h2 className="group-title">Backup</h2>
+        <p className="arrange-note">
+          Everything stays in this browser. Save a file to keep a copy, or to move a resume to another computer.
+        </p>
+        <div className="resume-actions resume-actions-2">
+          <button type="button" className="btn btn-secondary" onClick={download}>
+            <Icon name="download" />
+            Save file
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => fileRef.current?.click()}>
+            <Icon name="upload" />
+            Open file
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            aria-label="Open a resume backup file"
+            onChange={onFile}
+          />
+        </div>
+        {importError && (
+          <p className="field-error" role="alert">
+            {importError}
+          </p>
+        )}
       </div>
     </>
   );

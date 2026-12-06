@@ -11,7 +11,9 @@ import Field from "./editor/Field";
 import ResumePreview from "./preview/ResumePreview";
 import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
-import { createResume, deleteResume, describe, keyFor, loadIndex, renameResume, saveIndex } from "../resume/library";
+import {
+  backupFile, createResume, deleteResume, describe, importResume, keyFor, loadIndex, parseBackup, renameResume, saveIndex,
+} from "../resume/library";
 import {
   ENTRY_SECTIONS, OPTIONAL_SECTIONS, TAG_SECTIONS, isCustom, isResumeEmpty, sectionOrder, visibleSections,
 } from "../resume/model";
@@ -353,6 +355,9 @@ function Homepage() {
       create: (from) => setIndex(createResume(index, from ? { from, name: copyName(index, from) } : {})),
       rename: (id, name) => setIndex((i) => renameResume(i, id, name)),
       remove: (id) => setIndex(deleteResume(index, id)),
+      backup: (id) => backupFile(id, index.items.find((i) => i.id === id)?.name ?? ""),
+      // Throws with a message for the user if the file isn't usable.
+      restore: (text) => setIndex(importResume(index, parseBackup(text))),
     }),
     [index]
   );

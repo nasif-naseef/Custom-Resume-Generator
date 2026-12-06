@@ -451,3 +451,18 @@ test("the open resume is remembered across reloads", async () => {
   render(<App />);
   expect(screen.getByLabelText("Name")).toHaveValue("Second");
 });
+
+test("a backup file opens as a new resume; a bad file explains itself", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(switcher());
+  const input = screen.getByLabelText("Open a resume backup file");
+  await user.upload(input, new File(["not json"], "x.json", { type: "application/json" }));
+  expect(await screen.findByRole("alert", { hidden: true })).toHaveTextContent(/isn't valid JSON/);
+
+  const backup = { format: "custom-resume-generator", version: 1, name: "Imported", resume: { info: { name: "Sam Lee" } } };
+  await user.upload(input, new File([JSON.stringify(backup)], "b.json", { type: "application/json" }));
+  expect(await screen.findByDisplayValue("Sam Lee")).toBeInTheDocument();
+  expect(switcher()).toHaveAccessibleName(/imported/i);
+  expect(JSON.parse(localStorage.getItem("resumes:index")).items).toHaveLength(2);
+});
