@@ -355,3 +355,16 @@ So Shortlist works with **whatever model the agent runs**: Codex or OpenCode poi
    - **To investigate:** whether it comes from the grid layout or from how list items are painted.
 
 These are now concrete, testable targets for `ats-check`, and fixes for the template.
+
+## ATS fixes done (2026-12-06)
+
+Both problems found in step 2 are fixed, measured and guarded by tests.
+
+1. **Bullets out of reading order (all modes).**
+   - **Cause:** `.r-bullets li` / `.r-achievements li` had `position: relative`, only so their markers could be positioned. Chrome paints positioned elements after all in-flow content, so every bullet's text went to the end of the PDF's text layer.
+   - **Fix:** the list items are no longer positioned. Each marker stays `position: absolute` with no `top`/`left`, so it sits at its static position (the start of the first line), and the modes place it with margins (`margin-left` = old `left` minus the item's padding; `margin-top` = old `top`).
+   - **Proof:** the printed pages are **pixel-identical** before and after (3 modes, 5 pages, rasterised at 110 dpi). Bullets now extract under their own job.
+2. **Letter-spaced headings extracted as "E X P E R I E N C E" (Professional).**
+   - **Measured:** tracking from 0 to 0.12em in all three modes, with pdf.js and pdftotext. Up to **0.08em** both read whole words in every mode. Professional headings (0.16em) and its job title (0.14em) failed. At 0.1em pdf.js already fails in Student's font.
+   - **Fix:** Professional's headings and job title go to 0.08em, and Developer goes from 0.09em to 0.08em for margin. Still visibly tracked caps (compared side by side). The limit is noted in `resumestyling.css` and the DESIGN.md token.
+3. **Guard:** `engine/test/ats.test.js`. In each mode it checks that the headings and job title extract as whole words, and that each job's bullets come after that job and before the next. It fails on the old styles in all three modes and passes now. Page counts are unchanged (2, 2, 1 on the long sample).

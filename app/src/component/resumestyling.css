@@ -138,10 +138,11 @@
   display: grid;
   color: var(--r-ink-2);
 }
-.r-bullets li,
-.r-achievements li {
-  position: relative;
-}
+/* The markers are absolutely positioned but the list items are NOT: a
+   positioned <li> is painted after all in-flow content, which puts every
+   bullet's text at the end of the PDF's text layer, where ATS parsers read it
+   out of order. With no top/left, each marker sits at its static position (the
+   start of the first line) and the modes nudge it with margins. */
 .r-bullets li::before,
 .r-achievements li::before {
   content: "";
@@ -340,8 +341,8 @@
 }
 .resume--student .r-bullets li::before,
 .resume--student .r-achievements li::before {
-  left: 2px;
-  top: 0.62em;
+  margin-left: -14px; /* 2px into the 16px padding */
+  margin-top: 0.62em;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -371,7 +372,10 @@
   margin-top: 6px;
   font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  /* 0.08em is the widest tracking that still extracts as words ("SENIOR",
+     not "S E N I O R") in pdf.js and pdftotext; wider breaks ATS parsing.
+     engine/test/ats.test.js checks it. */
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--r-ink-3);
 }
@@ -424,7 +428,7 @@
   font-size: 10px;
   font-weight: 600;
   line-height: 1.6;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em; /* the ATS limit: see .r-role */
   text-transform: uppercase;
 }
 .resume--professional .r-items {
@@ -460,8 +464,8 @@
 }
 .resume--professional .r-bullets li::before,
 .resume--professional .r-achievements li::before {
-  left: -13px;
-  top: 0.7em;
+  margin-left: -13px; /* hangs in the margin */
+  margin-top: 0.7em;
   width: 6px;
   height: 1.5px; /* 1px rasterises unevenly at fractional y */
 }
@@ -549,7 +553,7 @@
   font-size: 10.5px;
   font-weight: 700;
   line-height: 18px;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em; /* the ATS limit: see .resume--professional .r-role */
   text-transform: uppercase;
 }
 .resume--developer .r-heading::before {
@@ -618,8 +622,8 @@
 }
 .resume--developer .r-bullets li::before,
 .resume--developer .r-achievements li::before {
-  left: 1px;
-  top: 0.72em;
+  margin-left: -13px; /* 1px into the 14px padding */
+  margin-top: 0.72em;
   width: 7px;
   height: 1.5px;
 }

@@ -88,7 +88,7 @@ typography:
     fontWeight: 600
   resume-label:
     fontSize: "10px"
-    letterSpacing: "0.16em"
+    letterSpacing: "0.08em" # max: wider tracking extracts as spaced letters in ATS parsers (engine/test/ats.test.js)
   resume-body:
     fontFamily: "Instrument Sans Variable, IBM Plex Sans, Source Serif 4 Variable, Georgia, Arial"
     fontSize: "12.5px"
