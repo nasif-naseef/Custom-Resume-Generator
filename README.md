@@ -2,6 +2,18 @@
 
 *Get shortlisted.* A resume builder that runs in your browser, and soon a plugin for Claude ("Shortlist for Claude").
 
+## Install the Claude plugin
+
+In Claude Code (2.1.275 or later):
+
+```
+/plugin install shortlist --marketplace nasif-naseef/Custom-Resume-Generator
+```
+
+Or in two steps: `/plugin marketplace add nasif-naseef/Custom-Resume-Generator`, then `/plugin install shortlist@shortlist`. The plugin is at an early stage: its skills are being built (see `docs/plans/2026-12-07-plugin-brainstorm.md`).
+
+## The web app
+
 Build a resume in the browser, pick a theme and font, and print it (or save it as PDF).
 Everything you type is saved in your browser's localStorage.
 

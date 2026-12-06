@@ -242,3 +242,14 @@ career/
 - **Vector search or embeddings:** hundreds of short lines don't need them, and they would add a dependency.
 - **Automatic capture of every tool call:** costly and noisy, and it would record unrelated coding sessions.
 - **A cloud sync service:** against local-first. A git repo of `career/` already gives history and sync for those who want it.
+
+## Step 1 done (2026-12-06): rename and restructure
+
+- **Name: "Shortlist for Claude"** (plugin id `shortlist`, web app "Shortlist"). The user first suggested claude-cv or claude-resume. That was declined because "Claude" is Anthropic's trademark, so the name could read as an official product and risk a forced rename later. The user then chose the "<name> for Claude" form.
+- **Backup format id is now `"shortlist"`.** The old `"custom-resume-generator"` id still imports, and a test covers it.
+- **The app moved to `app/`,** which is now Vite's `root`. `package.json` and `vite.config.js` stay at the root. The build's file list is unchanged and both pages load without errors.
+- **The plugin lives in `plugin/`, not at the repo root.** Why: `claude plugin validate` showed that a root plugin would have users install the whole repo (the app, designs and docs) and would flag this repo's developer `CLAUDE.md`. So the marketplace is at the root (`.claude-plugin/marketplace.json`, `source: "./plugin"`) and the plugin folder holds only run-time files.
+- **Both `claude plugin validate --strict` runs pass.** The directory profile still lists:
+  - **LICENSE (required for directory submission):** the owner's choice, not decided here.
+  - **Icon (a 512–2048 px square PNG):** to design before the first directory submission, because the first icon saved there sticks.
+- **The GitHub repository keeps its name** until the owner renames it. GitHub redirects the old URL, and the install lines will need updating then.

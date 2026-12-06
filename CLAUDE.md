@@ -7,11 +7,12 @@ Shortlist (formerly Custom Resume Generator; the GitHub repo still has the old n
 - `npm run dev`: start the dev server.
 - `npm test`: Vitest with jsdom and Testing Library. **Run it after every change.**
 - `npm run build`: writes `build/` (gitignored). Two pages: the app (`app/index.html`) and the landing page (`app/welcome/index.html`).
+- `claude plugin validate --strict . && claude plugin validate --strict plugin`: checks the marketplace and the plugin. Run it after touching either.
 - `npm run deploy`: publishes `build/` to GitHub Pages. Only when asked.
 
 ## Where things are
 
-The web app is in `app/` (Vite's `root`; `vite.config.js` and `package.json` stay at the repo root). The rest of the repo becomes the Claude plugin: `.claude-plugin/`, `skills/`, `agents/`, `evals/`.
+The web app is in `app/` (Vite's `root`; `vite.config.js` and `package.json` stay at the repo root). The Claude plugin is in `plugin/` (`plugin/.claude-plugin/plugin.json`, then `skills/`, `agents/`). Only what the plugin needs at run time goes there, because that folder is what users install. The marketplace file is `.claude-plugin/marketplace.json` at the repo root.
 
 - `app/src/resume/`: the data layer, plain JS, unit-tested next to each file.
   - `model.js`: the resume shape.
