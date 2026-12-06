@@ -1,12 +1,12 @@
 import React from "react"
 import "./resumestyling.css"
-import EmailIcon from '@material-ui/icons/Email';
-import PhoneIcon from '@material-ui/icons/Phone';
-import LocationOnIcon from '@material-ui/icons/LocationOn';
-import GitHubIcon from '@material-ui/icons/GitHub';
-import LinkedInIcon from '@material-ui/icons/LinkedIn';
-import LanguageIcon from '@material-ui/icons/Language';
-import AttachmentIcon from '@material-ui/icons/Attachment';
+import EmailIcon from '@mui/icons-material/Email';
+import PhoneIcon from '@mui/icons-material/Phone';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import GitHubIcon from '@mui/icons-material/GitHub';
+import LinkedInIcon from '@mui/icons-material/LinkedIn';
+import LanguageIcon from '@mui/icons-material/Language';
+import AttachmentIcon from '@mui/icons-material/Attachment';
 export class ComponentToPrint extends React.PureComponent {
     render() {
         return (

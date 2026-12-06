@@ -9,20 +9,16 @@ import Education from "./Education";
 import Achievements from "./Achievements";
 import { useReactToPrint } from "react-to-print";
 import { ComponentToPrint } from "./ComponentToPrint";
-import Popover from "@material-ui/core/Popover";
-import Card from "@material-ui/core/Card";
-import CardContent from "@material-ui/core/CardContent";
-import Select from "@material-ui/core/Select";
-import MenuItem from "@material-ui/core/MenuItem";
-import { ColorPicker } from "material-ui-color";
-import { InputLabel } from "@material-ui/core";
+import Popover from "@mui/material/Popover";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
 
 //Homepage
 function Homepage() {
   const componentRef = useRef();
-  const Print = useReactToPrint({
-    content: () => componentRef.current,
-  });
+  const Print = useReactToPrint({ contentRef: componentRef });
 
   const handlePrint = () => {
     if (isEmpty()) {
@@ -315,7 +311,7 @@ function Homepage() {
   ];
   const [themes, setthemes] = useState(themeList);
   const [picker1Color, setPicker1Color] = useState("#34678c");
-  const [picker2Color, setPicker2Color] = useState("rgb(242, 100, 100)");
+  const [picker2Color, setPicker2Color] = useState("#f26464");
   const [anchorEl, setAnchorEl] = useState(null);
   const [activeColor, setActiveColor] = useState(0);
   const handleClickPopover = (event) => {
@@ -857,25 +853,9 @@ function Homepage() {
                         ></div>
                         <div>
                           Primary{" "}
-                          <ColorPicker
-                            defaultValue={picker1Color}
-                            value={picker1Color}
-                            onChange={(color) =>
-                              setPicker1Color(`#${color.hex}`)
-                            }
-                            deferred
-                            disableAlpha
-                          />
+                          <input type="color" value={picker1Color} onChange={(e) => setPicker1Color(e.target.value)} />
                           Secondary{" "}
-                          <ColorPicker
-                            defaultValue={picker2Color}
-                            value={picker2Color}
-                            onChange={(color) =>
-                              setPicker2Color(`#${color.hex}`)
-                            }
-                            deferred
-                            disableAlpha
-                          />
+                          <input type="color" value={picker2Color} onChange={(e) => setPicker2Color(e.target.value)} />
                         </div>
                         <div className="fontpicker-div">
                         <div className="fontpicker-label">Font</div>

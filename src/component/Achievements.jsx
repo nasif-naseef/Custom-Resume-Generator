@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import "./Homepage.css"
-import IconButton from "@material-ui/core/IconButton"
-import DeleteIcon from '@material-ui/icons/Delete';
+import IconButton from "@mui/material/IconButton"
+import DeleteIcon from '@mui/icons-material/Delete';
 const Ach = (props) => {
     return (
         <div className="achivelist" >

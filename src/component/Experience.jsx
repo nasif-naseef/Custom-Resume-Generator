@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import "./Homepage.css"
-import IconButton from "@material-ui/core/IconButton"
+import IconButton from "@mui/material/IconButton"
 const WorkExp=({number,exp,setexp,postname,company,from,to,expdesc})=>{
     return (
         <>

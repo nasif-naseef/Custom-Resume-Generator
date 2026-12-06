@@ -1,15 +1,28 @@
-## Setup Steps
+# Custom Resume Generator
 
-- Go to directory
-```
-$ cd Custom-Resume-Generator
-```
-- Install Dependencies
-```
-$ npm install
-```
-- Start LocalHost Server
-```
-$ npm run start
+Build a resume in the browser, pick a theme and font, and print it (or save it as PDF).
+Everything you type is saved in your browser's localStorage.
+
+## Setup
+
+Requires Node.js 18 or newer.
+
+```sh
+cd Custom-Resume-Generator
+npm install
+npm run dev        # start the dev server at http://localhost:5173
 ```
 
+## Scripts
+
+| Command           | What it does                                  |
+| ----------------- | --------------------------------------------- |
+| `npm run dev`     | Start the Vite dev server (`npm start` works too) |
+| `npm test`        | Run the test suite once (Vitest)              |
+| `npm run build`   | Production build into `build/`                |
+| `npm run preview` | Serve the production build locally            |
+| `npm run deploy`  | Build and publish `build/` to GitHub Pages    |
+
+## Stack
+
+React 19, Vite, MUI, react-to-print, Vitest + Testing Library.

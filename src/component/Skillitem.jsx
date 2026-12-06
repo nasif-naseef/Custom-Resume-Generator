@@ -1,6 +1,6 @@
 import React from 'react'
 import "./Homepage.css"
-import DeleteIcon from '@material-ui/icons/Delete';
+import DeleteIcon from '@mui/icons-material/Delete';
 function Skillitem(props) {
     return (
         <div>
