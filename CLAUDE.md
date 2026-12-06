@@ -1,0 +1,47 @@
+# Custom Resume Generator
+
+A local-first resume builder. React 19 and Vite 8. It edits a resume next to a live A4/Letter preview, then prints it to PDF through the browser. There is no server, account or AI call in the app. Everything lives in `localStorage`.
+
+## Commands
+
+- `npm run dev`: start the dev server.
+- `npm test`: Vitest with jsdom and Testing Library. **Run it after every change.**
+- `npm run build`: writes `build/` (gitignored). Two pages: the app (`index.html`) and the landing page (`welcome/index.html`).
+- `npm run deploy`: publishes `build/` to GitHub Pages. Only when asked.
+
+## Where things are
+
+- `src/resume/`: the data layer, plain JS, unit-tested next to each file.
+  - `model.js`: the resume shape.
+    - `emptyResume`, `normalizeResume`: every load goes through `normalize`, which drops bad input.
+    - Section ids: `ENTRY_SECTIONS`, `TAG_SECTIONS`, `CORE_SECTIONS`, `OPTIONAL_SECTIONS`. Custom sections use the `custom-` prefix.
+    - `PAGE_OPTIONS`, `sectionOrder`, `visibleSections`.
+  - `useResume.js`: the editing hook. All edits go through it, and storage writes happen *outside* state updaters, because StrictMode runs updaters twice.
+  - `library.js`: multiple resumes and the backup file format (`backupFile`, `parseBackup`, `importResume`).
+  - `modes.js`: the three audience modes, `student`, `professional` and `developer`. Each sets the layout and the default section order.
+  - `jobs.js`: the applications tracker. `i18n.js`: headings for the page languages. `inline.jsx`: `**bold**`, `*italic*` and link formatting, with safe hrefs.
+- `src/component/`: the UI.
+  - `editor/`: forms. Section configs live in `sections.js`.
+  - `preview/`: the printed page (`ResumePreview`, `CoverLetter`, `Paper`).
+  - `Homepage.jsx`: the workspace, with the Resume, Cover letter and Applications views.
+- `src/styles/app.css`: app chrome. `src/component/resumestyling.css`: the printed page.
+- `welcome/`: the landing page. `designs/`: four frozen redesign experiments, not the live app.
+- `docs/plans/`: dated plans with decision logs. The current direction is `2026-12-07-plugin-brainstorm.md`, which turns this into a Claude plugin.
+- `PRODUCT.md`, `DESIGN.md`: product context and the design system. Read them before UI work.
+
+## Contracts: don't break these
+
+- **Storage keys:**
+  - The first resume is `resume:v2`. Others are `resume:v2:<id>`, listed in `resumes:index` = `{active, items: [{id, name}]}`. The first resume's id is `"main"`.
+  - Applications are under `jobs:v1`.
+  - Changing a key loses users' data, so add a migration instead (see `migrateLegacyStorage`).
+- **Backup file:** `{format: "custom-resume-generator", version: 1, exportedAt, name, resume}`. Importing always creates a new resume and never overwrites one. If the format id changes, keep accepting the old one.
+- **The preview is the PDF.** Page count in the preview must match the printed PDF. After any change to `resumestyling.css` or `preview/`, check a printed PDF in all three modes, not just the tests.
+
+## Conventions
+
+- Plain JavaScript with JSX, no TypeScript. Small modules, and a test beside each data module.
+- jsdom doesn't open popovers. In tests, query with `{ hidden: true }` or use `fireEvent`.
+- There's no Prettier config. If you format, use `--print-width 130` and only on files you touched.
+- UI copy is plain and short. Accessibility matters: labels, focus order, `aria-*`. Check new UI at 1440px and 390px widths.
+- Record decisions and their reasons in the relevant `docs/plans/` file.
