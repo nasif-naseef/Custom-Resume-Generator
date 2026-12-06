@@ -9,5 +9,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: "./src/setupTests.js",
+    // The redesigns under designs/ have their own configs and test runs.
+    exclude: ["**/node_modules/**", "designs/**"],
   },
 });
