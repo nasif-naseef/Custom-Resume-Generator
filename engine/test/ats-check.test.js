@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { analyze, atsCheck, expectedContent, flat } from "../lib/ats.js";
+import { exampleText, EXAMPLE_MODES } from "../lib/examples.js";
+import { parseResumeText } from "../lib/resume-file.js";
+
+const { resume } = parseResumeText(await exampleText("professional"));
+const statusOf = (result, id) => result.checks.find((c) => c.id === id)?.status;
+
+// A clean text layer for the example, built from what the page should say.
+function cleanText(r) {
+  const out = [r.info.name, r.info.subtitle, r.info.email, r.info.contact, r.info.address, r.info.linkedin];
+  for (const s of expectedContent(r)) {
+    out.push(s.heading.toUpperCase(), ...(s.tags ?? []));
+    for (const e of s.entries) out.push(e.title, e.org, e.dates.join(" – "), ...e.bullets);
+  }
+  return out.filter(Boolean).join("\n");
+}
+const base = { fonts: ["InstrumentSans-Regular"], pageCount: 1 };
+
+describe("ATS analysis (on given text)", () => {
+  it("passes a clean text layer", () => {
+    const result = analyze(resume, { ...base, pages: [cleanText(resume)] });
+    expect(result.summary.fail).toBe(0);
+    expect(result.ok).toBe(true);
+  });
+
+  it("fails letter-spaced headings", () => {
+    const pages = [cleanText(resume).replace("EXPERIENCE", "E X P E R I E N C E")];
+    const result = analyze(resume, { ...base, pages });
+    expect(statusOf(result, "headings")).toBe("fail");
+    expect(result.checks.find((c) => c.id === "headings").detail).toContain("Experience");
+  });
+
+  it("fails when bullets come out after the next job", () => {
+    const bullet = "Replaced a quarterly roadmap with six-week bets reviewed against usage data.";
+    const pages = [cleanText(resume).replace(`${bullet}\n`, "") + `\n${bullet}`];
+    expect(statusOf(analyze(resume, { ...base, pages }), "order")).toBe("fail");
+  });
+
+  it("fails lost content and contact details, and broken characters", () => {
+    const pages = [cleanText(resume).replace("Cut failed payments", "").replace(resume.info.email, "maya at example") + "�"];
+    const result = analyze(resume, { ...base, pages });
+    expect(statusOf(result, "content")).toBe("fail");
+    expect(statusOf(result, "contact")).toBe("fail");
+    expect(statusOf(result, "characters")).toBe("fail");
+  });
+
+  it("warns about length and substituted fonts", () => {
+    const result = analyze(resume, { pages: [cleanText(resume)], fonts: ["DejaVuSans"], pageCount: 3 });
+    expect(statusOf(result, "length")).toBe("warn");
+    expect(statusOf(result, "fonts")).toBe("warn");
+    expect(result.ok).toBe(true); // warnings, not failures
+  });
+
+  it("matches keywords as whole words, ignoring case", () => {
+    const result = analyze(resume, { ...base, pages: [cleanText(resume)] }, { keywords: ["sql", "Payments", "Java"] });
+    expect(result.checks.find((c) => c.id === "keywords").detail).toBe("Missing: Java.");
+  });
+
+  it("compares text the way a parser does", () => {
+    expect(flat("Cut **31%**  of\nfailed – payments’")).toBe("cut 31% of failed - payments'");
+  });
+});
+
+describe.each(EXAMPLE_MODES)("ATS check of the %s example (printed)", (mode) => {
+  it("reads cleanly", async () => {
+    const { resume: r } = parseResumeText(await exampleText(mode));
+    const result = await atsCheck(r);
+    expect(result.checks.filter((c) => c.status === "fail")).toEqual([]);
+    expect(result.pages).toBe(1);
+  });
+});

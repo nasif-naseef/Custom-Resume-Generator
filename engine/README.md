@@ -10,6 +10,7 @@ npx shortlist-resume pages resume.json        # page count, as the editor's prev
 npx shortlist-resume render resume.json --out cv.pdf
 npx shortlist-resume render resume.json --letter   # the cover letter instead
 npx shortlist-resume text cv.pdf              # the text an ATS parser would read
+npx shortlist-resume ats-check resume.json --keywords "SQL, Kafka"   # what an ATS would read, checked
 npx shortlist-resume open resume.json         # edit it in the web editor (imported as a new resume)
 npx shortlist-resume format                   # the file format: every field and allowed value
 npx shortlist-resume example developer        # a complete example file (student, professional, developer)
@@ -24,7 +25,7 @@ Add `--json` to any command for machine-readable output. Exit codes: `0` ok, `1`
 
 ## As an MCP server
 
-`shortlist-resume mcp` serves the same operations as MCP tools: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `render_pdf`, `pdf_text` and `open_editor`. Paths are relative to the folder the client starts it in.
+`shortlist-resume mcp` serves the same operations as MCP tools: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `render_pdf`, `pdf_text`, `ats_check` and `open_editor`. Paths are relative to the folder the client starts it in.
 
 - **Claude Code:** `claude mcp add shortlist -- npx -y shortlist-resume mcp` (or install the Shortlist plugin, which includes it).
 - **Claude Desktop, Cursor, and other clients with an `mcpServers` JSON config:**
@@ -47,3 +48,18 @@ const { pages, match } = await render(resume, { out: "cv.pdf" });
 ## Developing
 
 From the repo root: `npm run build:engine` (builds the app and copies the editor into `engine/dist`), then `npm test --workspace engine`. `npm run test:engine` does both.
+
+## What `ats-check` checks
+
+It prints the resume, reads the PDF's text layer the way a parser does, and compares it with what the resume says:
+
+- **Readable characters:** nothing the parser can't map to text.
+- **Contact details:** name, email, phone, location and links are all readable.
+- **Headings as words:** e.g. "Experience", not "E X P E R I E N C E".
+- **All content present:** every title, organisation, date and bullet.
+- **Reading order:** each job's bullets come after that job and before the next.
+- **Length** against the mode's norm, and whether **the chosen font was embedded**.
+- **Notes** on two-column layouts and photos.
+- **Optional job-ad keywords** (`--keywords`), matched as whole words.
+
+Failures exit with code 1. Judging whether the resume is *good* is the job of the Shortlist skills, not this command.

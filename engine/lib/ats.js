@@ -1,0 +1,184 @@
+// ATS check: does the printed PDF survive an applicant tracking system's
+// parser? Renders the resume, extracts the PDF's text layer (what parsers
+// read), and checks it against what the resume says should be there. All
+// checks are deterministic; judgement (is this a good resume?) is left to the
+// critique skill.
+import { render } from "./render.js";
+import { extractText, listFonts } from "./text.js";
+import { CUSTOM_EDITOR, ENTRY_EDITORS, FONT_OPTIONS, getMode, strings, stripInline, visibleSections } from "../dist/model.js";
+
+const ENTRY_DATES = new Set(["experience", "education", "volunteering"]);
+const ORG_KEY = { experience: "company", education: "course", volunteering: "org" };
+const BULLET_KEY = { experience: "expdesc", education: "ach", volunteering: "desc" };
+const TAGS = new Set(["skills", "interests", "achievements"]);
+
+// Text as a parser compares it: no formatting markers, one case, one kind of
+// dash and quote, single spaces (PDF lines wrap anywhere).
+export const flat = (text) =>
+  stripInline(String(text))
+    .toLowerCase()
+    .replace(/[‘’‛]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[‐-―]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const prettyUrl = (v) => v.trim().replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const lines = (text) => String(text ?? "").split("\n").map((l) => l.replace(/^\s*(?:[-•]\s*|\*\s+)/, "").trim()).filter(Boolean);
+
+// What the page should say, section by section, in print order.
+export function expectedContent(resume) {
+  const mode = getMode(resume.mode);
+  const t = strings(resume.theme.language);
+  const sections = [];
+  for (const id of visibleSections(resume, mode)) {
+    const custom = id.startsWith("custom-") ? resume.custom.find((c) => c.id === id) : null;
+    if (TAGS.has(id)) {
+      if (resume[id].length) sections.push({ id, heading: t[id], entries: [], tags: resume[id] });
+      continue;
+    }
+    const editor = custom ? CUSTOM_EDITOR : ENTRY_EDITORS[id];
+    const all = custom ? custom.entries : resume[id];
+    const entries = (all ?? [])
+      .filter((e) => e[editor.titleKey])
+      .map((e) => ({
+        title: e[editor.titleKey],
+        org: custom ? e.subtitle : e[ORG_KEY[id]] || "",
+        dates: custom || ENTRY_DATES.has(id) ? [e.from, e.to ? t.end(e.to) : ""].filter(Boolean) : [],
+        bullets: lines(custom ? e.desc : e[BULLET_KEY[id]]),
+      }));
+    if (entries.length) sections.push({ id, heading: custom ? custom.title.trim() || t.other : t[id], entries });
+  }
+  return sections;
+}
+
+const check = (id, status, title, detail = "", fix = "") => ({ id, status, title, detail, fix });
+
+// Renders the resume and checks the result.
+export async function atsCheck(resume, options = {}) {
+  const rendered = await render(resume);
+  const { pages } = await extractText(rendered.pdf);
+  const fonts = await listFonts(rendered.pdf);
+  return analyze(resume, { pages, fonts, pageCount: rendered.pages }, options);
+}
+
+// The checks themselves, on already-extracted text: pure, so each failure can
+// be tested without a browser.
+export function analyze(resume, { pages, fonts, pageCount }, { keywords = [] } = {}) {
+  const rendered = { pages: pageCount };
+  const raw = pages.join("\n");
+  const text = flat(raw);
+  const has = (value) => Boolean(value) && text.includes(flat(value));
+  const checks = [];
+
+  // 1. Unreadable characters: the text layer has glyphs a parser can't map.
+  const broken = raw.match(/[�-]/g);
+  checks.push(
+    broken
+      ? check("characters", "fail", "Unreadable characters in the PDF text", `${broken.length} character(s) can't be read as text.`, "Avoid symbol fonts and pasted special characters.")
+      : check("characters", "pass", "All text is readable")
+  );
+
+  // 2. Contact details: name and email must be readable; the rest if given.
+  const info = resume.info;
+  const contacts = [
+    ["name", info.name],
+    ["email", info.email],
+    ["phone", info.contact],
+    ["location", info.address],
+    ["GitHub", info.github && prettyUrl(info.github)],
+    ["LinkedIn", info.linkedin && prettyUrl(info.linkedin)],
+    ["website", info.portfolio && prettyUrl(info.portfolio)],
+  ].filter(([, v]) => v);
+  const lostContacts = contacts.filter(([, v]) => !has(v)).map(([k]) => k);
+  if (!info.name || !info.email) {
+    checks.push(check("contact", "fail", "Name or email missing", "Recruiters and parsers need both.", "Add your name and email in the profile."));
+  } else if (lostContacts.length) {
+    checks.push(check("contact", "fail", "Contact details not readable", `Not found in the PDF text: ${lostContacts.join(", ")}.`, "Check these fields for unusual characters."));
+  } else {
+    checks.push(check("contact", "pass", "Contact details are readable", contacts.map(([k]) => k).join(", ")));
+  }
+
+  // 3. Section headings must read as words (letter-spacing can break them up).
+  const sections = expectedContent(resume);
+  const lostHeadings = sections.filter((s) => !has(s.heading)).map((s) => s.heading);
+  checks.push(
+    lostHeadings.length
+      ? check("headings", "fail", "Section headings not readable", `Not found as words: ${lostHeadings.join(", ")}.`, "Parsers use headings to sort your content; report this as a template bug.")
+      : check("headings", "pass", "Every section heading reads as a word", sections.map((s) => s.heading).join(", "))
+  );
+
+  // 4. Content survives: every title, organisation, date and bullet is in the text.
+  const lost = [];
+  for (const s of sections) {
+    for (const tag of s.tags ?? []) if (!has(tag)) lost.push(`${s.heading}: "${tag}"`);
+    for (const e of s.entries) {
+      for (const value of [e.title, e.org, ...e.dates, ...e.bullets]) if (value && !has(value)) lost.push(`${s.heading}: "${stripInline(value).slice(0, 60)}"`);
+    }
+  }
+  checks.push(
+    lost.length
+      ? check("content", "fail", "Some content isn't in the PDF text", lost.slice(0, 8).join("\n") + (lost.length > 8 ? `\n…and ${lost.length - 8} more` : ""), "Look for unusual characters or a layout that hides text.")
+      : check("content", "pass", "All content is in the PDF text")
+  );
+
+  // 5. Reading order: within each section, each entry's title comes before
+  //    its bullets, and its bullets before the next entry.
+  const disorder = [];
+  for (const s of sections) {
+    let cursor = text.indexOf(flat(s.heading));
+    for (const e of s.entries) {
+      for (const value of [e.title, ...e.bullets]) {
+        const at = text.indexOf(flat(value), Math.max(cursor, 0));
+        if (at === -1 && has(value)) disorder.push(`${s.heading}: "${stripInline(value).slice(0, 50)}" comes out of order`);
+        if (at !== -1) cursor = at;
+      }
+    }
+  }
+  checks.push(
+    disorder.length
+      ? check("order", "fail", "Text comes out in the wrong order", disorder.slice(0, 6).join("\n"), "A parser may file bullets under the wrong job; report this as a template bug.")
+      : check("order", "pass", "Text reads in the right order")
+  );
+
+  // 6. Length against the mode's norm (PRODUCT.md: students one page, others up to two).
+  const mode = getMode(resume.mode);
+  const maxPages = mode.id === "student" ? 1 : 2;
+  checks.push(
+    rendered.pages > maxPages
+      ? check("length", "warn", `${rendered.pages} pages`, `${mode.label} resumes are usually at most ${maxPages === 1 ? "one page" : "two pages"}.`, "Cut older or weaker lines, or tighten spacing and margins.")
+      : check("length", "pass", `${rendered.pages === 1 ? "1 page" : `${rendered.pages} pages`}`, `Within the ${mode.label} norm.`)
+  );
+
+  // 7. Fonts: the chosen font was embedded, not a substitute.
+  const chosen = FONT_OPTIONS.find((f) => f.value === resume.theme.fontFamily) ?? FONT_OPTIONS[0];
+  const want = chosen.value.replace(/ Variable$/, "").replace(/\s+/g, "").toLowerCase();
+  const embedded = fonts.some((f) => f.toLowerCase().replace(/[^a-z0-9]/g, "").startsWith(want.replace(/[^a-z0-9]/g, "")));
+  checks.push(
+    embedded
+      ? check("fonts", "pass", `${chosen.label} is embedded`)
+      : check("fonts", "warn", `${chosen.label} isn't installed here; a substitute was used`, `Embedded: ${fonts.join(", ") || "none"}.`, "Pick a bundled font (Instrument Sans, IBM Plex Sans, Source Serif) so every machine prints the same.")
+  );
+
+  // 8. Layout and photo: not errors, but worth knowing.
+  if (mode.layout === "two-column") {
+    checks.push(check("layout", "info", "Two-column layout", "This one reads in order, but some older ATS still struggle with columns.", "For large companies' portals, the Professional mode is the safest."));
+  }
+  if (info.photourl) {
+    checks.push(check("photo", "info", "Has a photo", "Common in some countries, discouraged in others (US, UK).", "Remove it for applications where photos aren't expected."));
+  }
+
+  // 9. Keywords from the job ad, if given.
+  const wanted = keywords.map((k) => k.trim()).filter(Boolean);
+  if (wanted.length) {
+    const missing = wanted.filter((k) => !new RegExp(`(^|[^a-z0-9])${flat(k).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z0-9])`).test(text));
+    checks.push(
+      missing.length
+        ? check("keywords", "warn", `${wanted.length - missing.length} of ${wanted.length} keywords found`, `Missing: ${missing.join(", ")}.`, "Use the job ad's own words where they're true for you; never add a skill you don't have.")
+        : check("keywords", "pass", `All ${wanted.length} keywords found`)
+    );
+  }
+
+  const count = (status) => checks.filter((c) => c.status === status).length;
+  return { ok: count("fail") === 0, pages: rendered.pages, summary: { fail: count("fail"), warn: count("warn"), pass: count("pass"), info: count("info") }, checks, fonts };
+}

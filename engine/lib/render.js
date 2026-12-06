@@ -79,6 +79,9 @@ export async function render(resume, { out, doc = "resume" } = {}) {
     const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
     if (out) await writeFile(out, pdf);
     const printed = await countPdfPages(pdf);
-    return { out, pages: printed, previewPages: preview, match: preview === printed, bytes: pdf.length };
+    const result = { out, pages: printed, previewPages: preview, match: preview === printed, bytes: pdf.length };
+    // The PDF itself, for callers that check it further (ats-check); not for printing as JSON.
+    Object.defineProperty(result, "pdf", { value: pdf, enumerable: false });
+    return result;
   });
 }

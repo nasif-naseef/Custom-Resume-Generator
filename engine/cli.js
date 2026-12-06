@@ -17,6 +17,7 @@ Commands:
   pages <resume.json>      Page count, exactly as the editor's preview shows it
   render <resume.json>     Print the PDF through the Shortlist app (--out cv.pdf)
   text <cv.pdf>            Extract the text from a PDF, as an ATS parser reads it
+  ats-check <resume.json>  Print it and check what an ATS parser would read (--keywords)
   open <resume.json>       Open the web editor with this file loaded (as a new resume)
   format                   The resume file format: every field and allowed value
   example [mode]           An example resume file (student, professional, developer)
@@ -26,6 +27,7 @@ Options:
   --out <file>    render: where to write the PDF (default: <resume>.pdf)
   --letter        pages, render: the cover letter instead of the resume
   --port <n>      open: port for the local editor (default: any free port)
+  --keywords <k>  ats-check: comma-separated keywords from the job ad to look for
   --json          Machine-readable output
   -h, --help      Show this help
   -v, --version   Show the version
@@ -47,6 +49,7 @@ try {
       out: { type: "string" },
       letter: { type: "boolean" },
       port: { type: "string" },
+      keywords: { type: "string" },
       json: { type: "boolean" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
@@ -66,7 +69,7 @@ if (opts.help || !command || command === "help") {
   console.log(HELP);
   process.exit(command || opts.help ? 0 : 2);
 }
-const COMMANDS = ["validate", "pages", "render", "text", "open", "format", "example", "mcp"];
+const COMMANDS = ["validate", "pages", "render", "text", "ats-check", "open", "format", "example", "mcp"];
 const NO_FILE = ["format", "example", "mcp"]; // example takes an optional mode instead
 if (!COMMANDS.includes(command)) usage(`Unknown command "${command}".`);
 if (!file && !NO_FILE.includes(command)) usage(`${command} needs a file.`);
@@ -112,6 +115,23 @@ try {
   if (command === "text") {
     const { pages } = await lib.extractText(file);
     print(pages.map((t, i) => (pages.length > 1 ? `--- page ${i + 1} ---\n${t}` : t)).join("\n\n"), { file, pages });
+  }
+
+  if (command === "ats-check") {
+    const { resume } = await lib.readResumeFile(file);
+    const { atsCheck } = await import("./lib/ats.js");
+    const result = await atsCheck(resume, { keywords: opts.keywords ? opts.keywords.split(",") : [] });
+    const mark = { pass: "✔", warn: "!", fail: "✖", info: "i" };
+    const human = [
+      `${result.ok ? "✔ Reads cleanly" : "✖ Problems found"}: ${result.summary.fail} failed, ${result.summary.warn} warnings, ${result.summary.pass} passed.`,
+      ...result.checks.map((c) =>
+        [`${mark[c.status]} ${c.title}`, c.status !== "pass" && c.detail ? c.detail.replace(/^/gm, "    ") : "", c.status !== "pass" && c.fix ? `    Fix: ${c.fix}` : ""]
+          .filter(Boolean)
+          .join("\n")
+      ),
+    ].join("\n");
+    print(human, { file, ...result });
+    if (!result.ok) process.exitCode = 1;
   }
 
   if (command === "format") {

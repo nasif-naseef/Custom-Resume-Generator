@@ -11,6 +11,7 @@ import { changes, parseResumeText, readResumeFile } from "./resume-file.js";
 import { pages, render } from "./render.js";
 import { extractText } from "./text.js";
 import { openInEditor } from "./open.js";
+import { atsCheck } from "./ats.js";
 
 const source = {
   path: z.string().optional().describe("Path to a resume file (Shortlist backup or bare resume JSON). Relative to the project folder."),
@@ -115,6 +116,21 @@ export function createMcpServer({ version = "0.0.0", cwd = process.cwd() } = {})
       annotations: { readOnlyHint: true },
     },
     tool(async ({ path }) => extractText(resolve(cwd, path)))
+  );
+
+  server.registerTool(
+    "ats_check",
+    {
+      title: "ATS check",
+      description:
+        "Prints the resume and checks what an applicant tracking system's parser would read: contact details, headings as words, every line present, reading order, length, fonts, and optional job-ad keywords. Each check passes, warns or fails, with a fix.",
+      inputSchema: { ...source, keywords: z.array(z.string()).default([]).describe("Keywords from the job ad to look for, in its own words.") },
+      annotations: { readOnlyHint: true },
+    },
+    tool(async ({ keywords, ...args }) => {
+      const { resume } = await load(args, cwd);
+      return atsCheck(resume, { keywords });
+    })
   );
 
   server.registerTool(

@@ -39,7 +39,7 @@ describe("the MCP server", () => {
   it("lists its tools, with read-only ones marked", async () => {
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name).sort();
-    expect(names).toEqual(["count_pages", "example_resume", "open_editor", "pdf_text", "render_pdf", "resume_format", "validate_resume"]);
+    expect(names).toEqual(["ats_check", "count_pages", "example_resume", "open_editor", "pdf_text", "render_pdf", "resume_format", "validate_resume"]);
     expect(tools.find((t) => t.name === "validate_resume").annotations.readOnlyHint).toBe(true);
     expect(tools.find((t) => t.name === "render_pdf").annotations?.readOnlyHint).not.toBe(true);
   });
@@ -71,6 +71,12 @@ describe("the MCP server", () => {
     expect(text.data.pages[0]).toContain("Jane Doe");
   });
 
+  it("runs the ATS check", async () => {
+    const { data } = await call("ats_check", { path: "seed.json", keywords: ["React", "Haskell"] });
+    expect(data.ok).toBe(true);
+    expect(data.checks.find((c) => c.id === "keywords")).toMatchObject({ status: "warn", detail: "Missing: Haskell." });
+  });
+
   it("opens the editor and gives back its URL", async () => {
     const { data } = await call("open_editor", { path: "seed.json" });
     expect(data.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
@@ -84,7 +90,7 @@ describe("shortlist-resume mcp (stdio)", () => {
     const stdio = new Client({ name: "stdio-test", version: "1.0.0" });
     await stdio.connect(transport);
     try {
-      expect((await stdio.listTools()).tools.length).toBe(7);
+      expect((await stdio.listTools()).tools.length).toBe(8);
       const result = await stdio.callTool({ name: "validate_resume", arguments: { path: "seed.json" } });
       expect(JSON.parse(result.content[0].text)).toMatchObject({ ok: true, person: "Jane Doe" });
     } finally {

@@ -383,3 +383,16 @@ The user asked me to do steps 3 and 4 and keep going overnight, deciding myself 
   - **Errors** come back as tool errors (`isError`) with the same plain messages as the CLI, never as crashes.
 - **Tests:** 43 engine tests. That covers the guide against the model, the examples, every MCP tool through the SDK client (in memory), and a real stdio round-trip through `cli.js mcp`.
 - **Publishing:** the package isn't on npm yet (the name `shortlist-resume` is free). The plugin's `.mcp.json` and the skills use `npx -y shortlist-resume`, so **publishing to npm is the one step that needs the owner** (an npm account). Until then, run it from the repo (`node engine/cli.js`).
+
+## `ats-check` done (2026-12-06, overnight)
+
+- **What it is:** deterministic checks on the printed PDF, available as the CLI command `ats-check` and the MCP tool `ats_check`. It checks readable characters, contact details, headings as words, all content present, reading order within each section, length against the mode norm, the embedded font, notes on two columns and photos, and optional keywords.
+  - Why deterministic in the engine: these are facts about the PDF that a model can't see reliably. The skills add the judgement on top.
+- **It reuses the app's own definitions, so it can't drift:**
+  - What prints: `visibleSections`, plus the editor's `titleKey` per section.
+  - Headings: `strings(lang)`, so a German page is checked for "Berufserfahrung".
+  - Plain text: `stripInline`.
+- **`stripInline` and `TOKEN` moved to `app/src/resume/inlineText.js`** (no React). Importing them from `inline.jsx` had pulled React into the engine bundle (9 KB became 87 KB). It's 18 KB now.
+- **The checks are pure** (`analyze(resume, {pages, fonts, pageCount})`), with rendering kept separate. So every failure path is unit-tested on hand-made text: spaced headings, bullets after the next job, lost content and contact details, broken characters, length and font warnings, and keywords.
+- **Proven against the real bug:** on a build with the old styles, `ats-check` fails "Section headings not readable" (5 headings) and "Text comes out in the wrong order". With the fixed styles, all three examples read cleanly.
+- **Keyword matching is whole-word and case-insensitive.** It never suggests adding a skill; the fix text says to use the ad's words only where they're true.

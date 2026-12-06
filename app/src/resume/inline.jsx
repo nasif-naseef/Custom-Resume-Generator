@@ -1,10 +1,10 @@
 import { normalizeUrl } from "./model";
+import { TOKEN, stripInline } from "./inlineText";
 
 // A tiny, safe subset of Markdown for resume text: **bold**, *italic* and
 // [link text](url). It renders React nodes (never HTML), so nothing typed can
 // inject markup, and only http(s), mailto and tel links become links.
 // Anything that doesn't match is left exactly as typed.
-const TOKEN = /\*\*(?=\S)([^*]*?\S)\*\*|\*(?=\S)([^*]*?\S)\*|\[([^\]\n]+)\]\(([^)\s]+)\)/g;
 const SAFE = /^(https?:|mailto:|tel:)/i;
 
 export function safeHref(raw) {
@@ -40,7 +40,4 @@ export function renderInline(text) {
   return out;
 }
 
-// The same text with the markers removed, for places that need plain text.
-export function stripInline(text) {
-  return text.replace(TOKEN, (whole, bold, italic, label) => bold ?? italic ?? label ?? whole);
-}
+export { stripInline };

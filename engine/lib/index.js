@@ -7,3 +7,4 @@ export { launchBrowser, NoBrowserError } from "./browser.js";
 export { formatGuide, describeFormat } from "./format.js";
 export { exampleText, EXAMPLE_MODES } from "./examples.js";
 export { createMcpServer } from "./mcp.js";
+export { atsCheck, analyze, expectedContent } from "./ats.js";
