@@ -17,6 +17,7 @@ const DEFAULT_SLOTS = { experience: 1, education: 1, projects: 1, certificates: 
 
 export const ENTRY_SECTIONS = Object.keys(ENTRY_FIELDS);
 export const TAG_SECTIONS = ["skills", "achievements"];
+export const SECTION_IDS = [...ENTRY_SECTIONS, ...TAG_SECTIONS];
 
 const INFO_FIELDS = [
   "photourl", "name", "subtitle", "userdesc",
@@ -70,6 +71,9 @@ export function emptyResume() {
     skills: [],
     achievements: [],
     theme: defaultTheme(),
+    // Per-resume arrangement. `order: null` follows the audience mode's order;
+    // hidden sections keep their content but leave the printed page.
+    sections: { order: null, hidden: [] },
   };
   for (const section of ENTRY_SECTIONS) {
     resume[section] = Array.from({ length: DEFAULT_SLOTS[section] }, () => blankEntry(section));
@@ -115,6 +119,28 @@ function normalizeTheme(raw) {
   return theme;
 }
 
+function normalizeSections(raw) {
+  const sections = { order: null, hidden: [] };
+  if (!isObject(raw)) return sections;
+  const valid = (list) => [...new Set(Array.isArray(list) ? list : [])].filter((id) => SECTION_IDS.includes(id));
+  const order = valid(raw.order);
+  if (order.length) sections.order = [...order, ...SECTION_IDS.filter((id) => !order.includes(id))];
+  sections.hidden = valid(raw.hidden);
+  return sections;
+}
+
+// The order sections print in: the resume's own order if it has one, else the mode's.
+export function sectionOrder(resume, mode) {
+  const order = resume.sections?.order ?? mode.order;
+  return [...order, ...SECTION_IDS.filter((id) => !order.includes(id))];
+}
+
+// The same, without the sections the user hid.
+export function visibleSections(resume, mode) {
+  const hidden = resume.sections?.hidden ?? [];
+  return sectionOrder(resume, mode).filter((id) => !hidden.includes(id));
+}
+
 function normalize(raw, { dropBlank = false } = {}) {
   const resume = emptyResume();
   if (!isObject(raw)) return resume;
@@ -127,6 +153,7 @@ function normalize(raw, { dropBlank = false } = {}) {
     if (s in raw) resume[s] = normalizeEntries(s, raw[s], { dropBlank });
   }
   resume.theme = normalizeTheme(raw.theme);
+  resume.sections = normalizeSections(raw.sections);
   return resume;
 }
 

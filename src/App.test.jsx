@@ -239,3 +239,45 @@ test("the top bar links to the landing page", () => {
   render(<App />);
   expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "welcome/");
 });
+
+test("sections can be hidden, reordered and reset to the mode's order", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(tab(/^skills/i));
+  await user.type(screen.getByLabelText(/add a skill/i), "Go{Enter}");
+  const headings = () => [...preview().querySelectorAll("h2")].map((h) => h.textContent);
+  expect(headings()).toContain("Skills");
+
+  await user.click(screen.getByRole("button", { name: "Arrange" }));
+  // Hide Skills: it leaves the page and its tab is marked, but the content stays.
+  await user.click(screen.getByLabelText("Show Skills"));
+  expect(headings()).not.toContain("Skills");
+  expect(tab(/skills.*hidden from resume/i)).toHaveAttribute("data-n", "––");
+  expect(screen.getByText(/hidden from your resume/i)).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Show on resume" }));
+  expect(headings()).toContain("Skills");
+
+  // Professional order is Experience, Skills, ...; move Skills up past Experience.
+  expect(tab(/^skills/i)).toHaveAttribute("data-n", "03");
+  await user.click(screen.getByRole("button", { name: "Move Skills up", hidden: true }));
+  expect(tab(/^skills/i)).toHaveAttribute("data-n", "02");
+  expect(tab(/^experience/i)).toHaveAttribute("data-n", "03");
+
+  // The arrangement survives a reload.
+  const saved = JSON.parse(localStorage.getItem("resume:v2"));
+  expect(saved.sections.order.slice(0, 2)).toEqual(["skills", "experience"]);
+
+  await user.click(screen.getByRole("button", { name: /use the professional order/i, hidden: true }));
+  expect(tab(/^skills/i)).toHaveAttribute("data-n", "03");
+});
+
+test("switching audience mode drops a custom order but keeps hidden sections", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(screen.getByRole("button", { name: "Arrange" }));
+  await user.click(screen.getByRole("button", { name: "Move Skills up", hidden: true }));
+  await user.click(screen.getByLabelText("Show Achievements"));
+  await user.click(screen.getByRole("radio", { name: /student/i }));
+  const saved = JSON.parse(localStorage.getItem("resume:v2"));
+  expect(saved.sections).toEqual({ order: null, hidden: ["achievements"] });
+});

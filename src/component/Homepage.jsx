@@ -10,12 +10,13 @@ import { ENTRY_EDITORS } from "./editor/sections";
 import ResumePreview from "./preview/ResumePreview";
 import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
-import { ENTRY_SECTIONS, TAG_SECTIONS, isResumeEmpty } from "../resume/model";
+import { ENTRY_SECTIONS, TAG_SECTIONS, isResumeEmpty, sectionOrder, visibleSections } from "../resume/model";
 import { Icon } from "./icons";
 import { getMode } from "../resume/modes";
 import UndoToast from "./UndoToast";
 import Tooltips from "./Tooltips";
 import ViewSwitch from "./ViewSwitch";
+import SectionArranger from "./SectionArranger";
 import { EASE_OUT, canAnimate, reducedMotion } from "../motion/motion";
 
 const TAG_EDITORS = {
@@ -59,8 +60,9 @@ function filledSections(resume) {
 function Editor({ section, store, mode }) {
   const { resume } = store;
   const hint = mode.hints[section];
-  // Position on the printed page: Profile is the header, then the mode's order.
-  const number = String(["info", ...mode.order].indexOf(section) + 1).padStart(2, "0");
+  // Position on the printed page: Profile is the header, then the visible sections.
+  const position = ["info", ...visibleSections(resume, mode)].indexOf(section);
+  const number = position === -1 ? "––" : String(position + 1).padStart(2, "0");
   if (section === "info") return <InfoEditor info={resume.info} onChange={store.setInfo} number={number} />;
   if (ENTRY_EDITORS[section]) {
     return (
@@ -196,7 +198,23 @@ function Homepage() {
         <h1 className="visually-hidden">Resume editor</h1>
         <div className="editor">
           <ModeSwitch mode={mode.id} onChange={changeMode} />
-          <SectionNav active={section} onSelect={setSection} filled={filled} order={mode.order} />
+          <SectionNav
+            active={section}
+            onSelect={setSection}
+            filled={filled}
+            order={sectionOrder(resume, mode)}
+            hidden={resume.sections.hidden}
+          >
+            <SectionArranger
+              order={sectionOrder(resume, mode)}
+              hidden={resume.sections.hidden}
+              custom={resume.sections.order !== null}
+              modeLabel={mode.label}
+              onMove={store.moveSection}
+              onToggle={store.toggleSection}
+              onReset={store.resetSections}
+            />
+          </SectionNav>
           <div
             className="editor-body"
             id="editor-panel"
@@ -204,6 +222,14 @@ function Homepage() {
             tabIndex={-1}
             aria-labelledby={`tab-${section}`}
           >
+            {resume.sections.hidden.includes(section) && (
+              <p className="hidden-note" role="note">
+                <span>This section is hidden from your resume. What you write here is kept.</span>
+                <button type="button" className="btn btn-secondary" onClick={() => store.toggleSection(section)}>
+                  Show on resume
+                </button>
+              </p>
+            )}
             <Editor section={section} store={store} mode={mode} />
           </div>
         </div>

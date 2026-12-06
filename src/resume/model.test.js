@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach } from "vitest";
+import { describe, test, it, expect, beforeEach } from "vitest";
 import {
   STORAGE_KEY,
   emptyResume,
@@ -9,7 +9,10 @@ import {
   clearResume,
   migrateLegacyStorage,
   normalizeUrl,
+  SECTION_IDS,
+  visibleSections,
 } from "./model";
+import { getMode } from "./modes";
 
 beforeEach(() => localStorage.clear());
 
@@ -201,5 +204,29 @@ describe("migrateLegacyStorage", () => {
     r.info.name = "New";
     saveResume(r);
     expect(loadResume().info.name).toBe("New");
+  });
+});
+
+describe("section arrangement", () => {
+  it("defaults to the mode's order with nothing hidden", () => {
+    expect(emptyResume().sections).toEqual({ order: null, hidden: [] });
+  });
+
+  it("cleans a stored arrangement: unknown ids dropped, missing ones appended", () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ sections: { order: ["skills", "nope", "skills", "projects"], hidden: ["x", "education"] } })
+    );
+    const { sections } = loadResume(localStorage);
+    expect(sections.order.slice(0, 2)).toEqual(["skills", "projects"]);
+    expect(sections.order).toHaveLength(SECTION_IDS.length);
+    expect(sections.hidden).toEqual(["education"]);
+  });
+
+  it("visibleSections follows the custom order and leaves hidden ones out", () => {
+    const resume = { ...emptyResume(), sections: { order: null, hidden: ["skills"] } };
+    expect(visibleSections(resume, getMode("professional"))).toEqual(
+      getMode("professional").order.filter((id) => id !== "skills")
+    );
   });
 });

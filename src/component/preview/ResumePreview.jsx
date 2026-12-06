@@ -3,6 +3,7 @@ import ContactList from "./ContactList";
 import PreviewSection from "./PreviewSection";
 import EntryItem from "./EntryItem";
 import { getMode } from "../../resume/modes";
+import { visibleSections } from "../../resume/model";
 
 const filled = (list, key) => list.filter((item) => item[key]);
 
@@ -64,8 +65,9 @@ function ResumePreview({ resume, ref }) {
   const mode = getMode(resume.mode);
   const hasHeader = info.name || info.subtitle || info.userdesc || info.photourl;
   const twoCol = mode.layout === "two-column";
-  const main = twoCol ? mode.order.filter((id) => !mode.side.includes(id)) : mode.order;
-  const side = twoCol ? mode.order.filter((id) => mode.side.includes(id)) : [];
+  const order = visibleSections(resume, mode);
+  const main = twoCol ? order.filter((id) => !mode.side.includes(id)) : order;
+  const side = twoCol ? order.filter((id) => mode.side.includes(id)) : [];
 
   return (
     <div

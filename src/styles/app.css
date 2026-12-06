@@ -1683,7 +1683,8 @@ textarea.input {
 .theme-trigger-swatch span {
   flex: 1;
 }
-.theme-panel {
+.theme-panel,
+.arrange-panel {
   position: fixed;
   inset: auto;
   top: calc(var(--topbar-h) + 4px);
@@ -1708,13 +1709,15 @@ textarea.input {
     overlay var(--pop-out) allow-discrete,
     display var(--pop-out) allow-discrete;
 }
-.theme-panel:popover-open {
+.theme-panel:popover-open,
+.arrange-panel:popover-open {
   opacity: 1;
   transform: none;
   transition-duration: var(--pop-in);
 }
 @starting-style {
-  .theme-panel:popover-open {
+  .theme-panel:popover-open,
+  .arrange-panel:popover-open {
     opacity: 0;
     transform: scale(0.97);
   }
@@ -1724,8 +1727,101 @@ textarea.input {
 .theme-panel[data-instant]:popover-open {
   transition-duration: 0ms;
 }
-.theme-panel .group-title {
+.theme-panel .group-title,
+.arrange-panel .group-title {
   margin: 16px 0 8px;
+}
+
+/* Arrange sections: hangs from the grid's last cell, so it scales from top right. */
+.arrange-panel {
+  width: 320px;
+}
+.arrange-note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+.arrange-list {
+  list-style: none;
+  margin: 0 0 12px;
+  border-top: 1px solid var(--rule);
+}
+.arrange-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto auto;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+.arrange-n {
+  font-family: var(--font-meta);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.arrange-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.arrange-label input {
+  accent-color: var(--signal);
+  width: 16px;
+  height: 16px;
+}
+.arrange-row.is-off .arrange-label span {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+.arrange-row .btn:disabled {
+  opacity: 0.35;
+}
+/* The grid's eighth cell, as a button. */
+.section-arrange {
+  gap: 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--ink-2);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .section-arrange:hover {
+    color: var(--ink);
+    background: var(--cell);
+  }
+}
+.arrange-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+.hidden-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-cell);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+/* A section hidden from the resume: still editable, visibly off the page. */
+.section-tab.is-off {
+  color: var(--ink-3);
 }
 .swatches {
   position: relative;

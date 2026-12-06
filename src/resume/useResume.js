@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DEFAULT_PALETTE, blankEntry, clearResume, emptyResume, loadResume, saveResume } from "./model";
+import { DEFAULT_PALETTE, blankEntry, clearResume, emptyResume, loadResume, saveResume, sectionOrder } from "./model";
+import { getMode } from "./modes";
 
 const isBlank = (entry) => Object.values(entry).every((v) => !v.trim());
 
@@ -127,7 +128,41 @@ export function useResume() {
     []
   );
 
-  const setMode = useCallback((mode) => setResume((r) => ({ ...r, mode })), []);
+  // A new audience brings its own section order; hidden sections stay hidden.
+  const setMode = useCallback(
+    (mode) => setResume((r) => ({ ...r, mode, sections: { ...r.sections, order: null } })),
+    []
+  );
+
+  // Moves a section one place up or down the printed page. The first move
+  // copies the mode's order, so the resume then keeps its own.
+  const moveSection = useCallback(
+    (id, step) =>
+      setResume((r) => {
+        const order = sectionOrder(r, getMode(r.mode));
+        const from = order.indexOf(id);
+        const to = from + step;
+        if (from === -1 || to < 0 || to >= order.length) return r;
+        [order[from], order[to]] = [order[to], order[from]];
+        return { ...r, sections: { ...r.sections, order } };
+      }),
+    []
+  );
+
+  const toggleSection = useCallback(
+    (id) =>
+      setResume((r) => {
+        const { hidden } = r.sections;
+        const next = hidden.includes(id) ? hidden.filter((h) => h !== id) : [...hidden, id];
+        return { ...r, sections: { ...r.sections, hidden: next } };
+      }),
+    []
+  );
+
+  const resetSections = useCallback(
+    () => setResume((r) => ({ ...r, sections: { order: null, hidden: [] } })),
+    []
+  );
 
   // Clearing content keeps the chosen audience mode. The cleared resume is
   // held for the undo toast: the one destructive action is never final at once.
@@ -144,8 +179,10 @@ export function useResume() {
       resume, saved, removed,
       setInfo, updateEntry, addEntry, removeEntry, undoRemove, dismissUndo, moveEntry,
       addTag, removeTag, setTheme, choosePalette, savePalette, removePalette, setMode, reset,
+      moveSection, toggleSection, resetSections,
     }),
     [resume, saved, removed, setInfo, updateEntry, addEntry, removeEntry, undoRemove, dismissUndo, moveEntry,
-      addTag, removeTag, setTheme, choosePalette, savePalette, removePalette, setMode, reset]
+      addTag, removeTag, setTheme, choosePalette, savePalette, removePalette, setMode, reset,
+      moveSection, toggleSection, resetSections]
   );
 }

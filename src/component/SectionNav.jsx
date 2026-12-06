@@ -21,15 +21,16 @@ const DEFAULT_ORDER = [
 
 const pad = (n) => String(n).padStart(2, "0");
 
-// Every section is shown in a grid, so none is hidden. Each tab carries its
+// Every section is shown in a grid, even ones hidden from the resume (marked "––"). Each tab carries its
 // position on the printed page (drawn from data-n), which is what the audience
 // mode changes; tabs whose position just changed flash so the reorder is visible.
 // `filled` marks sections that have content, so it's clear what's left to do.
-function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER }) {
+function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER, hidden = [], children }) {
   const SECTIONS = ["info", ...order].map((id) => ({
     id,
     label: SECTION_LABELS[id],
   }));
+  const printed = ["info", ...order.filter((id) => !hidden.includes(id))];
   const key = order.join();
   const prev = useRef(key);
   const [moved, setMoved] = useState({ ids: [], gen: 0 });
@@ -77,7 +78,7 @@ function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER }) {
         aria-label="Resume sections"
         onKeyDown={onKeyDown}
       >
-        {SECTIONS.map(({ id, label }, i) => (
+        {SECTIONS.map(({ id, label }) => (
           <li
             key={id}
             id={`tab-${id}`}
@@ -85,12 +86,14 @@ function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER }) {
             tabIndex={active === id ? 0 : -1}
             aria-selected={active === id}
             aria-controls="editor-panel"
-            data-n={pad(i + 1)}
-            className={
-              moved.ids.includes(id)
-                ? `section-tab is-moved-${moved.gen % 2}`
-                : "section-tab"
-            }
+            data-n={hidden.includes(id) ? "––" : pad(printed.indexOf(id) + 1)}
+            className={[
+              "section-tab",
+              moved.ids.includes(id) && `is-moved-${moved.gen % 2}`,
+              hidden.includes(id) && "is-off",
+            ]
+              .filter(Boolean)
+              .join(" ")}
             onClick={() => onSelect(id)}
             onKeyDown={(e) =>
               (e.key === "Enter" || e.key === " ") &&
@@ -98,6 +101,7 @@ function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER }) {
             }
           >
             {label}
+            {hidden.includes(id) && <span className="visually-hidden">, hidden from resume</span>}
             {filled[id] && (
               <>
                 <span className="tab-mark" aria-hidden="true" />
@@ -107,7 +111,7 @@ function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER }) {
           </li>
         ))}
       </ul>
-      <p className="section-nav-note">Numbers show print order</p>
+      {children ?? <p className="section-nav-note">Numbers show print order</p>}
     </div>
   );
 }

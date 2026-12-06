@@ -54,3 +54,12 @@ Each step is: implement, add or adjust tests, run the full test suite and the bu
 ## Decision log
 
 Each entry is written when its step is done: the decision, then why.
+
+### Step 1: Section visibility and order (done)
+
+- **Stored as `resume.sections = { order: null | ids[], hidden: ids[] }`.** `order: null` means "follow the audience mode", so a resume that was never arranged keeps tracking its mode. The first move copies the mode's order and the resume owns it from then on. Why: one field answers "has the user customised this?" (the Arrange dot and the reset button both need that), and older saves load unchanged.
+- **The normaliser drops unknown ids and appends missing ones.** Why: Step 3 adds section types. A saved order from before that step must still list every section, or the new ones would silently never print.
+- **Switching audience mode clears a custom order but keeps hidden sections.** Why: reordering is what a mode *is* (Student puts education first). If a custom order survived, switching mode would look broken. Hiding is about content ("I have no certificates"), which doesn't change with the audience.
+- **Hidden sections keep their tab, marked "––" and greyed, plus a note in the editor with "Show on resume".** Why: hiding is a layout choice, not deletion. The content must stay reachable, and the note explains why typing there no longer changes the page.
+- **Arrange lives in the section grid's empty eighth cell, as a popover with checkboxes and up/down buttons, and no drag.** Why: the cell already explained print order, so the control sits where the numbers it changes are. Buttons work with the keyboard and on touch with no drag library. Moves are instant (no animation), because they're repeated actions and the tab numbers already show the change.
+- **Tests:** a model test for normalising and for `visibleSections`; app tests for hide/show, reorder, persistence, reset, and mode-switch behaviour. jsdom doesn't open native popovers, so the panel's buttons are queried with `hidden: true`. Result: 64/64 pass, the build passes, and the browser check shows no console errors and no overflow.
