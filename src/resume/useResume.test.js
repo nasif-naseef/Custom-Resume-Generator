@@ -70,7 +70,7 @@ test("setTheme merges, and the font is persisted", () => {
 test("choosePalette sets colours and active index; savePalette appends", () => {
   const { result } = renderHook(() => useResume());
   act(() => result.current.choosePalette(2));
-  expect(result.current.resume.theme).toMatchObject({ primary: "black", secondary: "#cddc39", activeIndex: 2 });
+  expect(result.current.resume.theme).toMatchObject({ primary: "#1f1d1a", secondary: "#8a7d12", activeIndex: 2 });
   const before = result.current.resume.theme.palette.length;
   act(() => result.current.savePalette(["#111111", "#222222"]));
   expect(result.current.resume.theme.palette).toHaveLength(before + 1);
@@ -85,4 +85,48 @@ test("reset clears everything", () => {
   act(() => result.current.reset());
   expect(result.current.resume).toEqual(emptyResume());
   expect(localStorage.getItem("name")).toBeNull();
+});
+
+test("undoRemove puts a removed entry back where it was", () => {
+  const { result } = renderHook(() => useResume());
+  act(() => result.current.updateEntry("projects", 0, "name", "A"));
+  act(() => result.current.addEntry("projects"));
+  act(() => result.current.updateEntry("projects", 1, "name", "B"));
+  act(() => result.current.removeEntry("projects", 0));
+  expect(result.current.removed).toMatchObject({ section: "projects", index: 0 });
+  act(() => result.current.undoRemove());
+  expect(result.current.resume.projects.map((p) => p.name)).toEqual(["A", "B"]);
+  expect(result.current.removed).toBeNull();
+});
+
+test("undoing removal of the only entry replaces the blank placeholder", () => {
+  const { result } = renderHook(() => useResume());
+  act(() => result.current.updateEntry("education", 0, "school", "MIT"));
+  act(() => result.current.removeEntry("education", 0));
+  act(() => result.current.undoRemove());
+  expect(result.current.resume.education.map((e) => e.school)).toEqual(["MIT"]);
+});
+
+test("moveEntry swaps neighbours and ignores moves past the ends", () => {
+  const { result } = renderHook(() => useResume());
+  act(() => result.current.updateEntry("experience", 0, "postname", "Old"));
+  act(() => result.current.addEntry("experience"));
+  act(() => result.current.updateEntry("experience", 1, "postname", "New"));
+  act(() => result.current.moveEntry("experience", 1, -1));
+  expect(result.current.resume.experience.map((e) => e.postname)).toEqual(["New", "Old"]);
+  act(() => result.current.moveEntry("experience", 0, -1));
+  expect(result.current.resume.experience.map((e) => e.postname)).toEqual(["New", "Old"]);
+});
+
+test("savePalette does not duplicate, and only custom palettes can be removed", () => {
+  const { result } = renderHook(() => useResume());
+  const before = result.current.resume.theme.palette.length;
+  act(() => result.current.savePalette(["#111111", "#222222"]));
+  act(() => result.current.savePalette(["#111111", "#222222"]));
+  expect(result.current.resume.theme.palette).toHaveLength(before + 1);
+  act(() => result.current.removePalette(0));
+  expect(result.current.resume.theme.palette).toHaveLength(before + 1);
+  act(() => result.current.removePalette(before));
+  expect(result.current.resume.theme.palette).toHaveLength(before);
+  expect(result.current.resume.theme.activeIndex).toBe(-1);
 });

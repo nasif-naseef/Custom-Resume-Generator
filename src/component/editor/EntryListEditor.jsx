@@ -15,7 +15,7 @@ function renderField(field, entry, onChange) {
 }
 
 // Generic editor for a list of entries (experience, education, projects, certificates).
-function EntryListEditor({ config, entries, onChange, onAdd, onRemove }) {
+function EntryListEditor({ config, entries, onChange, onAdd, onRemove, onMove }) {
   return (
     <>
       <SectionHead title={config.title} hint={config.hint} />
@@ -29,9 +29,33 @@ function EntryListEditor({ config, entries, onChange, onAdd, onRemove }) {
                 <span className={title ? "entry-title" : "entry-title is-empty"}>
                   {title || `New ${config.noun}`}
                 </span>
+                {entries.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={`Move ${config.noun} ${index + 1} up`}
+                      title="Move up"
+                      disabled={index === 0}
+                      onClick={() => onMove(index, -1)}
+                    >
+                      <Icon name="up" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={`Move ${config.noun} ${index + 1} down`}
+                      title="Move down"
+                      disabled={index === entries.length - 1}
+                      onClick={() => onMove(index, 1)}
+                    >
+                      <Icon name="down" />
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
-                  className="icon-btn"
+                  className="icon-btn icon-btn-danger"
                   aria-label={`Remove ${config.noun} ${index + 1}`}
                   title="Remove"
                   onClick={() => onRemove(index)}

@@ -10,18 +10,22 @@ export const SECTIONS = [
   { id: "achievements", label: "Achievements" },
 ];
 
-function SectionNav({ active, onSelect }) {
+// Tabs wrap onto a second row rather than scrolling, so no section is hidden.
+// `filled` marks sections that have content, so it's clear what's left to do.
+function SectionNav({ active, onSelect, filled = {} }) {
+  // On phones the row scrolls; keep the active tab in view.
   useEffect(() => {
     document.getElementById(`tab-${active}`)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [active]);
 
-  // Roving focus: arrow keys move between tabs, as in a native tab list.
+  // Roving focus: arrow keys move between tabs, Home/End jump to the ends.
   const onKeyDown = (e) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
     const i = SECTIONS.findIndex((s) => s.id === active);
-    const next = SECTIONS[(i + step + SECTIONS.length) % SECTIONS.length];
+    const n = SECTIONS.length;
+    const target = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+    if (target === undefined) return;
+    e.preventDefault();
+    const next = SECTIONS[target];
     onSelect(next.id);
     document.getElementById(`tab-${next.id}`)?.focus();
   };
@@ -41,6 +45,12 @@ function SectionNav({ active, onSelect }) {
           onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect(id))}
         >
           {label}
+          {filled[id] && (
+            <>
+              <span className="tab-dot" aria-hidden="true" />
+              <span className="visually-hidden">, has content</span>
+            </>
+          )}
         </li>
       ))}
     </ul>

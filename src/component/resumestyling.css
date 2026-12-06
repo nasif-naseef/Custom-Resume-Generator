@@ -1,10 +1,15 @@
 /* The printable resume. Theme colours arrive as --r-primary / --r-secondary.
    Sizes are in px so screen and print match. */
-.resume {
+:root {
+  /* Resume document tokens: fixed ink on white paper, independent of the app theme. */
   --r-ink: #1f1d1a;
   --r-ink-2: #4a463f;
   --r-ink-3: #77716a;
   --r-line: #e7e3da;
+  --r-page: #ffffff;
+}
+
+.resume {
   padding: 48px 52px;
   color: var(--r-ink);
   font-size: 13px;
@@ -86,10 +91,9 @@
   position: relative;
   margin-bottom: 14px;
   padding-bottom: 6px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
   color: var(--r-primary);
   border-bottom: 1px solid var(--r-line);
 }
@@ -163,8 +167,20 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 500;
-  background: color-mix(in srgb, var(--r-secondary) 16%, white);
-  border: 1px solid color-mix(in srgb, var(--r-secondary) 40%, white);
+  /* A neutral chip with an accent edge: reads on any palette, prints cleanly. */
+  background: color-mix(in srgb, var(--r-secondary) 8%, var(--r-page));
+  border: 1px solid color-mix(in srgb, var(--r-secondary) 45%, var(--r-page));
+}
+
+.r-bullets {
+  display: grid;
+  gap: 3px;
+  margin-top: 4px;
+  padding-left: 16px;
+  color: var(--r-ink-2);
+}
+.r-bullets li::marker {
+  color: var(--r-secondary);
 }
 
 .r-achievements {
@@ -177,8 +193,20 @@
   color: var(--r-secondary);
 }
 
+/* Pages get a 12mm top and bottom margin from @page; together with the 3px
+   here the first line sits where it does on screen (48px). Horizontal padding
+   matches the screen exactly so lines wrap the same way. */
 @media print {
   .resume {
-    padding: 40px 44px;
+    padding: 3px 52px 0;
+  }
+  .r-items > article,
+  .r-bullets li,
+  .r-achievements li,
+  .r-header {
+    break-inside: avoid;
+  }
+  .r-heading {
+    break-after: avoid;
   }
 }

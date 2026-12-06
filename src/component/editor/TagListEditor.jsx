@@ -51,7 +51,7 @@ function TagListEditor({ title, hint, label, placeholder, empty, items, onAdd, o
               {isList ? <p>{item}</p> : item}
               <button
                 type="button"
-                className="icon-btn"
+                className="icon-btn icon-btn-danger"
                 aria-label={`Remove ${item}`}
                 onClick={() => onRemove(index)}
               >

@@ -108,3 +108,45 @@ test("data survives a reload; Clear all asks first", async () => {
   await user.click(screen.getByRole("button", { name: /clear all/i }));
   expect(screen.getByLabelText("Name")).toHaveValue("");
 });
+
+test("Home and End jump to the first and last section", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  tab("Profile").focus();
+  await user.keyboard("{End}");
+  expect(tab("Achievements")).toHaveAttribute("aria-selected", "true");
+  await user.keyboard("{Home}");
+  expect(tab("Profile")).toHaveAttribute("aria-selected", "true");
+});
+
+test("a removed entry can be brought back with Undo", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(tab("Experience"));
+  await user.type(screen.getByLabelText("Job title"), "Engineer");
+  expect(within(preview()).getByText("Engineer")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Remove experience 1" }));
+  expect(within(preview()).queryByText("Engineer")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Undo" }));
+  expect(within(preview()).getByText("Engineer")).toBeInTheDocument();
+});
+
+test("experience lines become bullets and bare links get https", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.type(screen.getByLabelText("GitHub"), "github.com/jane");
+  expect(within(preview()).getByText("github.com/jane").closest("a")).toHaveAttribute("href", "https://github.com/jane");
+  await user.click(tab("Experience"));
+  await user.type(screen.getByLabelText("Job title"), "Dev");
+  await user.type(screen.getByLabelText("What you did"), "Shipped A{Enter}- Shipped B");
+  const items = within(preview()).getAllByRole("listitem").map((li) => li.textContent);
+  expect(items).toEqual(expect.arrayContaining(["Shipped A", "Shipped B"]));
+});
+
+test("sections with content are marked in the tab list", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  expect(tab("Profile")).not.toHaveTextContent(/has content/);
+  await user.type(screen.getByLabelText("Name"), "Jane");
+  expect(screen.getByRole("tab", { name: /profile, has content/i })).toBeInTheDocument();
+});

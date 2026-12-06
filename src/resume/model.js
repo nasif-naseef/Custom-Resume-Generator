@@ -21,17 +21,33 @@ const INFO_FIELDS = [
   "email", "contact", "address", "github", "linkedin", "portfolio",
 ];
 
+// [primary, accent]. Every accent stays readable (>= 3:1) against the white page,
+// because it colours the link icons and heading rules.
 export const DEFAULT_PALETTE = [
   ["#34678c", "rgb(242, 100, 100)"],
-  ["#2b273f", "#7cff81"],
-  ["black", "#cddc39"],
-  ["rgb(0 150 151)", "#ff9800"],
-  ["rgb(70 88 178)", "#91c1dc"],
-  ["rgb(38 70 83)", "#2a9d8f"],
-  ["rgb(188 108 37)", "#dda15e"],
-  ["rgb(0 48 73)", "#d62828"],
-  ["rgb(140 47 57)", "#b23a48"],
+  ["#2b273f", "#2f9e44"],
+  ["#1f1d1a", "#8a7d12"],
+  ["#00797a", "#d9730d"],
+  ["#4658b2", "#4a8bb0"],
+  ["#264653", "#2a9d8f"],
+  ["#8f4f16", "#b9772d"],
+  ["#003049", "#d62828"],
+  ["#8c2f39", "#b23a48"],
 ];
+
+export const PALETTE_NAMES = [
+  "Harbour", "Evergreen", "Ink & olive", "Lagoon", "Periwinkle",
+  "Slate teal", "Saddle", "Navy & red", "Claret",
+];
+
+export const DEFAULT_FONT = "Instrument Sans Variable";
+
+// Make "github.com/you" a real link instead of one relative to this app.
+export function normalizeUrl(value) {
+  const v = value.trim();
+  if (!v || /^[a-z][a-z\d+.-]*:/i.test(v)) return v;
+  return `https://${v.replace(/^\/+/, "")}`;
+}
 
 const fromKeys = (keys) => Object.fromEntries(keys.map((k) => [k, ""]));
 
@@ -40,7 +56,7 @@ export const blankEntry = (section) => fromKeys(ENTRY_FIELDS[section]);
 const defaultTheme = () => ({
   primary: DEFAULT_PALETTE[0][0],
   secondary: DEFAULT_PALETTE[0][1],
-  fontFamily: "Arial",
+  fontFamily: DEFAULT_FONT,
   activeIndex: 0,
   palette: DEFAULT_PALETTE.map((pair) => [...pair]),
 });
@@ -162,8 +178,15 @@ export function loadResume(storage = window.localStorage) {
   return migrateLegacyStorage(storage) ?? emptyResume();
 }
 
+// Returns false instead of throwing when storage is full or unavailable,
+// so a failed save never takes the editor down with it.
 export function saveResume(resume, storage = window.localStorage) {
-  storage.setItem(STORAGE_KEY, JSON.stringify(resume));
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(resume));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function clearResume(storage = window.localStorage) {

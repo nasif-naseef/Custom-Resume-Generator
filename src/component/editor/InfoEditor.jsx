@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Field from "./Field";
 import SectionHead from "./SectionHead";
 import { Icon } from "../icons";
@@ -18,21 +18,47 @@ const CONTACT = [
   { key: "portfolio", label: "Website", placeholder: "https://you.dev", type: "url" },
 ];
 
-function readAsDataURL(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+const PHOTO_SIZE = 400; // px; the resume shows it at 84px, so this is ample for print
+
+// Phone photos are several MB, far too big for localStorage. Crop to a centred
+// square and re-encode as a small JPEG (typically 20-60 KB) before storing.
+async function shrinkPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const size = Math.min(PHOTO_SIZE, side);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; // transparent PNGs would turn black as JPEG
+    ctx.fillRect(0, 0, size, size);
+    ctx.drawImage(
+      img,
+      (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side,
+      0, 0, size, size
+    );
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 function InfoEditor({ info, onChange }) {
   const fileRef = useRef(null);
+  const [photoError, setPhotoError] = useState("");
   const onPhoto = async (e) => {
     const file = e.target.files?.[0];
-    if (file) onChange("photourl", await readAsDataURL(file));
     e.target.value = "";
+    if (!file) return;
+    try {
+      onChange("photourl", await shrinkPhoto(file));
+      setPhotoError("");
+    } catch {
+      setPhotoError("That file couldn't be read as an image. Try a JPEG or PNG.");
+    }
   };
   const fields = (list) =>
     list.map(({ key, ...f }) => <Field key={key} {...f} value={info[key]} onChange={(v) => onChange(key, v)} />);
@@ -63,6 +89,11 @@ function InfoEditor({ info, onChange }) {
           )}
         </div>
       </div>
+      {photoError && (
+        <p className="field-error" role="alert">
+          {photoError}
+        </p>
+      )}
 
       <h3 className="group-title">About you</h3>
       <div className="stack">{fields(BASICS)}</div>

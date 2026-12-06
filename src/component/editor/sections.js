@@ -12,7 +12,7 @@ export const ENTRY_EDITORS = {
         { key: "from", label: "From", placeholder: "Jan 2021" },
         { key: "to", label: "To", placeholder: "Present" },
       ] },
-      { key: "expdesc", label: "What you did", placeholder: "Led the redesign of…\nCut onboarding time by 30%…", multiline: true, help: "Each line becomes its own line on the resume." },
+      { key: "expdesc", label: "What you did", placeholder: "Led the redesign of…\nCut onboarding time by 30%…", multiline: true, help: "Each line becomes a bullet point." },
     ],
   },
   education: {
@@ -24,10 +24,10 @@ export const ENTRY_EDITORS = {
       { key: "school", label: "School", placeholder: "State University" },
       { key: "course", label: "Course", placeholder: "BSc Computer Science" },
       { row: [
-        { key: "from", label: "From", placeholder: "2016" },
-        { key: "to", label: "To", placeholder: "2020" },
+        { key: "from", label: "From", placeholder: "Sep 2016" },
+        { key: "to", label: "To", placeholder: "Jun 2020" },
       ] },
-      { key: "ach", label: "Highlights", placeholder: "First-class honours, thesis on…", multiline: true },
+      { key: "ach", label: "Highlights", placeholder: "First-class honours\nThesis on…", multiline: true, help: "Each line becomes a bullet point." },
     ],
   },
   projects: {

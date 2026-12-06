@@ -1,84 +1,137 @@
-import { useId, useState } from "react";
+import { useId } from "react";
+import { DEFAULT_PALETTE, PALETTE_NAMES } from "../resume/model";
+import { Icon } from "./icons";
 
+// All bundled or installed everywhere, so the PDF looks like the preview.
 const FONTS = [
-  "Arial", "Brush Script MT", "Comic Sans MS", "Courier New", "Futura", "Garamond",
-  "Georgia", "Helvetica", "Instrument Sans Variable", "Lucida Bright", "Lucida Sans",
-  "Segoe UI", "Tahoma", "Times New Roman", "Trebuchet MS", "Verdana",
+  { value: "Instrument Sans Variable", label: "Instrument Sans", note: "modern" },
+  { value: "IBM Plex Sans", label: "IBM Plex Sans", note: "technical" },
+  { value: "Source Serif 4 Variable", label: "Source Serif", note: "classic" },
+  { value: "Georgia", label: "Georgia", note: "traditional" },
+  { value: "Arial", label: "Arial", note: "plain" },
 ];
 
-function Swatch({ colors, ...props }) {
-  return (
-    <span {...props}>
-      <span style={{ background: colors[0] }} />
-      <span style={{ background: colors[1] }} />
-    </span>
-  );
+// Colour inputs only accept #rrggbb; palette colours can be any CSS colour,
+// so let the browser parse them once and remember the answer.
+const hexCache = new Map();
+const HEX = /^#[\da-f]{6}$/i;
+function toHex(color) {
+  if (HEX.test(color)) return color;
+  if (!hexCache.has(color)) {
+    const probe = document.createElement("span");
+    probe.style.color = color;
+    const m = probe.style.color.match(/\d+/g);
+    hexCache.set(color, m ? `#${m.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}` : "#000000");
+  }
+  return hexCache.get(color);
+}
+
+function paletteName(index) {
+  return PALETTE_NAMES[index] ?? `Custom ${index - DEFAULT_PALETTE.length + 1}`;
 }
 
 // Uses the native popover attribute: light-dismiss and Escape come for free.
-function ThemePicker({ theme, onChoosePalette, onSavePalette, onFontChange }) {
+function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, onThemeChange }) {
   const id = useId();
   const panelId = `theme-${id}`;
-  const [newPrimary, setNewPrimary] = useState("#2c4ea3");
-  const [newSecondary, setNewSecondary] = useState("#e2725b");
+  const isCustom = theme.activeIndex < 0 || theme.activeIndex >= theme.palette.length;
 
   return (
     <>
       <button type="button" className="btn btn-ghost" popoverTarget={panelId} aria-label="Theme">
-        <Swatch className="theme-trigger-swatch" colors={[theme.primary, theme.secondary]} />
+        <span className="theme-trigger-swatch" aria-hidden="true">
+          <span style={{ background: theme.primary }} />
+          <span style={{ background: theme.secondary }} />
+        </span>
         <span className="btn-label-sm">Theme</span>
       </button>
       <div id={panelId} popover="auto" className="theme-panel" aria-label="Theme">
-        <h3 className="group-title">Palette</h3>
+        <h3 className="group-title">Colours</h3>
         <div className="swatches">
-          {theme.palette.map((colors, index) => (
-            <button
-              key={index}
-              type="button"
-              className="swatch"
-              aria-label={`Palette ${index + 1}`}
-              aria-pressed={index === theme.activeIndex}
-              onClick={() => onChoosePalette(index)}
-            >
-              <span style={{ background: colors[0] }} />
-              <span style={{ background: colors[1] }} />
-            </button>
-          ))}
+          {theme.palette.map((colors, index) => {
+            const custom = index >= DEFAULT_PALETTE.length;
+            return (
+              <span className="swatch-wrap" key={index}>
+                <button
+                  type="button"
+                  className="swatch"
+                  aria-label={paletteName(index)}
+                  title={paletteName(index)}
+                  aria-pressed={index === theme.activeIndex}
+                  onClick={() => onChoosePalette(index)}
+                >
+                  <span style={{ background: colors[0] }} />
+                  <span style={{ background: colors[1] }} />
+                </button>
+                {custom && (
+                  <button
+                    type="button"
+                    className="swatch-remove"
+                    aria-label={`Remove ${paletteName(index)}`}
+                    onClick={() => onRemovePalette(index)}
+                  >
+                    <Icon name="x" />
+                  </button>
+                )}
+              </span>
+            );
+          })}
         </div>
 
-        <h3 className="group-title">Custom palette</h3>
         <div className="color-inputs">
           <label className="color-field">
-            <input type="color" value={newPrimary} onChange={(e) => setNewPrimary(e.target.value)} />
-            Primary
+            <input
+              type="color"
+              value={toHex(theme.primary)}
+              aria-label="Primary colour"
+              aria-describedby={`${panelId}-pri`}
+              onChange={(e) => onThemeChange({ primary: e.target.value, activeIndex: -1 })}
+            />
+            <span aria-hidden="true">
+              Primary
+              <small id={`${panelId}-pri`}>Name and headings</small>
+            </span>
           </label>
           <label className="color-field">
-            <input type="color" value={newSecondary} onChange={(e) => setNewSecondary(e.target.value)} />
-            Accent
+            <input
+              type="color"
+              value={toHex(theme.secondary)}
+              aria-label="Accent colour"
+              aria-describedby={`${panelId}-acc`}
+              onChange={(e) => onThemeChange({ secondary: e.target.value, activeIndex: -1 })}
+            />
+            <span aria-hidden="true">
+              Accent
+              <small id={`${panelId}-acc`}>Rules, links, bullets</small>
+            </span>
           </label>
         </div>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          style={{ width: "100%" }}
-          onClick={() => onSavePalette([newPrimary, newSecondary])}
-        >
-          Add to palettes
-        </button>
+        {isCustom && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-block"
+            onClick={() => onSavePalette([toHex(theme.primary), toHex(theme.secondary)])}
+          >
+            Save these colours
+          </button>
+        )}
 
         <h3 className="group-title">Font</h3>
-        <select
-          className="input"
-          aria-label="Resume font"
-          value={theme.fontFamily}
-          onChange={(e) => onFontChange(e.target.value)}
-        >
+        <div className="font-list" role="radiogroup" aria-label="Resume font">
           {FONTS.map((font) => (
-            <option key={font} value={font} style={{ fontFamily: font }}>
-              {font.replace(" Variable", "")}
-            </option>
+            <label key={font.value} className="font-option" style={{ fontFamily: font.value }}>
+              <input
+                type="radio"
+                name={`${panelId}-font`}
+                value={font.value}
+                checked={theme.fontFamily === font.value}
+                onChange={() => onThemeChange({ fontFamily: font.value })}
+              />
+              <span>{font.label}</span>
+              <small>{font.note}</small>
+            </label>
           ))}
-        </select>
+        </div>
       </div>
     </>
   );

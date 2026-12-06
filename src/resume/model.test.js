@@ -8,6 +8,7 @@ import {
   saveResume,
   clearResume,
   migrateLegacyStorage,
+  normalizeUrl,
 } from "./model";
 
 beforeEach(() => localStorage.clear());
@@ -34,7 +35,7 @@ describe("emptyResume", () => {
     expect(emptyResume().theme).toMatchObject({
       primary: "#34678c",
       secondary: "rgb(242, 100, 100)",
-      fontFamily: "Arial",
+      fontFamily: "Instrument Sans Variable",
       activeIndex: 0,
     });
     expect(emptyResume().theme.palette.length).toBeGreaterThan(0);
@@ -68,7 +69,22 @@ describe("isResumeEmpty", () => {
   });
 });
 
+describe("normalizeUrl", () => {
+  test.each([
+    ["github.com/jane", "https://github.com/jane"],
+    ["  https://x.dev ", "https://x.dev"],
+    ["mailto:a@b.c", "mailto:a@b.c"],
+    ["", ""],
+  ])("%s -> %s", (input, out) => expect(normalizeUrl(input)).toBe(out));
+});
+
 describe("save / load", () => {
+  test("saveResume reports failure instead of throwing", () => {
+    const full = { setItem: () => { throw new Error("QuotaExceededError"); } };
+    expect(saveResume(emptyResume(), full)).toBe(false);
+    expect(saveResume(emptyResume())).toBe(true);
+  });
+
   test("round-trips through localStorage", () => {
     const r = emptyResume();
     r.info.name = "Jane";

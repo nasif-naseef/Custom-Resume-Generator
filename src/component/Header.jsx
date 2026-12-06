@@ -3,7 +3,16 @@ import ThemePicker from "./ThemePicker";
 
 const REPO_URL = "https://github.com/nasif-naseef/Custom-Resume-Generator";
 
-function Header({ theme, onChoosePalette, onSavePalette, onFontChange, onClear, onPrint, canPrint }) {
+function SaveStatus({ saved }) {
+  return (
+    <span className={saved ? "save-status" : "save-status is-error"} role="status">
+      <Icon name={saved ? "check" : "alert"} />
+      <span className="save-status-text">{saved ? "Saved in this browser" : "Not saved: storage is full"}</span>
+    </span>
+  );
+}
+
+function Header({ theme, saved, themeActions, onClear, onPrint, canPrint }) {
   return (
     <header className="topbar">
       <div className="brand">
@@ -14,17 +23,19 @@ function Header({ theme, onChoosePalette, onSavePalette, onFontChange, onClear, 
         <span className="brand-badge">VTTC</span>
       </div>
       <div className="topbar-actions">
-        <a className="btn btn-ghost hide-sm" href={REPO_URL} target="_blank" rel="noreferrer">
+        <SaveStatus saved={saved} />
+        <a
+          className="btn btn-ghost btn-icon hide-sm"
+          href={REPO_URL}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Source code on GitHub"
+          title="Source code on GitHub"
+        >
           <Icon name="github" />
-          GitHub
         </a>
         <span className="topbar-divider" aria-hidden="true" />
-        <ThemePicker
-          theme={theme}
-          onChoosePalette={onChoosePalette}
-          onSavePalette={onSavePalette}
-          onFontChange={onFontChange}
-        />
+        <ThemePicker theme={theme} {...themeActions} />
         <button type="button" className="btn btn-danger-ghost" onClick={onClear} aria-label="Clear all">
           <Icon name="reset" />
           <span className="btn-label-sm">Clear all</span>
@@ -34,7 +45,6 @@ function Header({ theme, onChoosePalette, onSavePalette, onFontChange, onClear, 
           className="btn btn-primary"
           onClick={onPrint}
           disabled={!canPrint}
-          title={canPrint ? undefined : "Add some details first"}
           aria-label="Print or save as PDF"
         >
           <Icon name="printer" />

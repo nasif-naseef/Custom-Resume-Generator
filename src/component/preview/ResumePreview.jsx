@@ -39,7 +39,7 @@ function ResumePreview({ resume, ref }) {
           <PreviewSection title="Experience" show={experience.length > 0}>
             <div className="r-items">
               {experience.map((e, i) => (
-                <EntryItem key={i} title={e.postname} org={e.company} from={e.from} to={e.to} desc={e.expdesc} />
+                <EntryItem key={i} title={e.postname} org={e.company} from={e.from} to={e.to} desc={e.expdesc} bullets />
               ))}
             </div>
           </PreviewSection>
@@ -65,7 +65,7 @@ function ResumePreview({ resume, ref }) {
           <PreviewSection title="Education" show={education.length > 0}>
             <div className="r-items">
               {education.map((e, i) => (
-                <EntryItem key={i} title={e.school} org={e.course} from={e.from} to={e.to} desc={e.ach} />
+                <EntryItem key={i} title={e.school} org={e.course} from={e.from} to={e.to} desc={e.ach} bullets />
               ))}
             </div>
           </PreviewSection>

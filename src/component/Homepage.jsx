@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import Header from "./Header";
 import SectionNav from "./SectionNav";
@@ -9,7 +9,8 @@ import { ENTRY_EDITORS } from "./editor/sections";
 import ResumePreview from "./preview/ResumePreview";
 import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
-import { isResumeEmpty } from "../resume/model";
+import { ENTRY_SECTIONS, TAG_SECTIONS, isResumeEmpty } from "../resume/model";
+import { Icon } from "./icons";
 
 const TAG_EDITORS = {
   skills: {
@@ -30,10 +31,44 @@ const TAG_EDITORS = {
   },
 };
 
+// 12mm top and bottom so every page, not just the first, gets a margin.
+// Paper.jsx uses the same numbers to draw the page breaks.
 const PAGE_STYLE = `
-  @page { size: A4; margin: 0; }
+  @page { size: A4; margin: 12mm 0; }
   html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 `;
+
+const UNDO_MS = 6000;
+
+const hasText = (obj) => Object.values(obj).some((v) => v.trim() !== "");
+
+function filledSections(resume) {
+  const filled = { info: hasText(resume.info) };
+  for (const s of ENTRY_SECTIONS) filled[s] = resume[s].some(hasText);
+  for (const s of TAG_SECTIONS) filled[s] = resume[s].length > 0;
+  return filled;
+}
+
+function UndoToast({ removed, onUndo, onDismiss }) {
+  useEffect(() => {
+    if (!removed) return;
+    const t = setTimeout(onDismiss, UNDO_MS);
+    return () => clearTimeout(t);
+  }, [removed, onDismiss]);
+
+  return (
+    <div className="toast-region" role="status" aria-live="polite">
+      {removed && (
+        <div className="toast" key={`${removed.section}-${removed.index}`}>
+          <span>{ENTRY_EDITORS[removed.section].noun[0].toUpperCase() + ENTRY_EDITORS[removed.section].noun.slice(1)} removed</span>
+          <button type="button" className="toast-action" onClick={onUndo}>
+            Undo
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Editor({ section, store }) {
   const { resume } = store;
@@ -46,6 +81,7 @@ function Editor({ section, store }) {
         onChange={(index, field, value) => store.updateEntry(section, index, field, value)}
         onAdd={() => store.addEntry(section)}
         onRemove={(index) => store.removeEntry(section, index)}
+        onMove={(index, step) => store.moveEntry(section, index, step)}
       />
     );
   }
@@ -67,6 +103,30 @@ function Homepage() {
   const previewRef = useRef(null);
   const print = useReactToPrint({ contentRef: previewRef, documentTitle: resume.info.name || "Resume", pageStyle: PAGE_STYLE });
   const empty = isResumeEmpty(resume);
+  const filled = useMemo(() => filledSections(resume), [resume]);
+  const [pages, setPages] = useState(1);
+
+  // Ctrl/Cmd+P would print the whole editor; print just the resume instead.
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") {
+        e.preventDefault();
+        if (!empty) print();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [empty, print]);
+
+  const themeActions = useMemo(
+    () => ({
+      onChoosePalette: store.choosePalette,
+      onSavePalette: store.savePalette,
+      onRemovePalette: store.removePalette,
+      onThemeChange: store.setTheme,
+    }),
+    [store.choosePalette, store.savePalette, store.removePalette, store.setTheme]
+  );
 
   const clearAll = () => {
     if (window.confirm("Clear everything on your resume? This can't be undone.")) store.reset();
@@ -74,24 +134,41 @@ function Homepage() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#editor-panel">
+        Skip to editor
+      </a>
       <Header
         theme={resume.theme}
-        onChoosePalette={store.choosePalette}
-        onSavePalette={store.savePalette}
-        onFontChange={(fontFamily) => store.setTheme({ fontFamily })}
+        saved={store.saved}
+        themeActions={themeActions}
         onClear={clearAll}
         onPrint={print}
         canPrint={!empty}
       />
       <main className="workspace" data-view={view}>
         <div className="editor">
-          <SectionNav active={section} onSelect={setSection} />
-          <div className="editor-body" id="editor-panel" role="tabpanel" aria-labelledby={`tab-${section}`}>
+          <SectionNav active={section} onSelect={setSection} filled={filled} />
+          <div
+            className="editor-body"
+            id="editor-panel"
+            role="tabpanel"
+            tabIndex={-1}
+            aria-labelledby={`tab-${section}`}
+          >
             <Editor section={section} store={store} />
           </div>
         </div>
-        <div className="preview-pane" aria-label="Resume preview">
-          <Paper>
+        <section className="preview-pane" aria-label="Resume preview">
+          <div className="preview-bar">
+            <span className={pages > 1 ? "page-count is-over" : "page-count"} aria-live="polite">
+              {pages === 1 ? "1 page" : `${pages} pages`}
+            </span>
+            <span className="print-hint">
+              <Icon name="printer" />
+              To get a PDF, choose “Save as PDF” in the print dialog.
+            </span>
+          </div>
+          <Paper onPages={setPages}>
             <ResumePreview resume={resume} ref={previewRef} />
             {empty && (
               <div className="sheet-empty">
@@ -100,7 +177,7 @@ function Homepage() {
               </div>
             )}
           </Paper>
-        </div>
+        </section>
         <div className="view-switch" role="group" aria-label="View">
           <button type="button" aria-pressed={view === "edit"} onClick={() => setView("edit")}>
             Edit
@@ -110,6 +187,7 @@ function Homepage() {
           </button>
         </div>
       </main>
+      <UndoToast removed={store.removed} onUndo={store.undoRemove} onDismiss={store.dismissUndo} />
     </div>
   );
 }

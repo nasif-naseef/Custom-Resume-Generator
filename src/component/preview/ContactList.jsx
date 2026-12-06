@@ -1,12 +1,13 @@
 import { Icon } from "../icons";
+import { normalizeUrl } from "../../resume/model";
 
 const CONTACTS = [
   { key: "email", icon: "mail", href: (v) => `mailto:${v}` },
   { key: "contact", icon: "phone", href: (v) => `tel:${v.replace(/[^\d+]/g, "")}` },
   { key: "address", icon: "pin" },
-  { key: "github", icon: "github", href: (v) => v, external: true },
-  { key: "linkedin", icon: "linkedin", href: (v) => v, external: true },
-  { key: "portfolio", icon: "globe", href: (v) => v, external: true },
+  { key: "github", icon: "github", href: normalizeUrl, external: true },
+  { key: "linkedin", icon: "linkedin", href: normalizeUrl, external: true },
+  { key: "portfolio", icon: "globe", href: normalizeUrl, external: true },
 ];
 
 const pretty = (v) => v.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
