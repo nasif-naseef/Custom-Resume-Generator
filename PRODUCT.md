@@ -26,7 +26,7 @@ Situation for all three: one person, at a laptop (sometimes a phone), filling in
 
 ## Product Purpose
 
-Write a resume in a structured editor, see it live on a true A4 sheet, and print it or save it as a PDF. Success is a correct, good-looking one- or two-page PDF without an account, a server, or a template marketplace.
+Write a resume in a structured editor, see it live on a true A4 sheet, and print it or save it as a PDF. Success is a correct, good-looking one- or two-page PDF without an account, a server, or a template marketplace. Around that core, in the same local-first way: a matching cover letter, several resumes (one per kind of role), backup files, and a simple tracker of where each was sent. These features follow FlowCV, adapted to the no-server promise (see `docs/plans/2026-12-07-flowcv-features.md`).
 
 ## Positioning
 
@@ -42,7 +42,7 @@ The structure is the same in all three, so switching mode never moves the layout
 
 ## Operating Context
 
-- Single-page React 19 + Vite 8 app, no backend. Data autosaves to `localStorage` key `resume:v2`.
+- Single-page React 19 + Vite 8 app, no backend. Each resume autosaves to its own `localStorage` key: the first keeps `resume:v2`, later ones `resume:v2:<id>`, listed in `resumes:index`. Job applications live in `jobs:v1`. Backups are JSON files the user saves and opens; every stored or imported blob goes through the same normaliser.
 - The preview is laid out at 794px (A4 at 96dpi) and scaled to fit; page count and page-break markers mirror the printed pages (12mm top/bottom print margin), measured by laying a hidden copy out in page-tall columns so the browser fragments it exactly as print does. The count is flagged only past the norm: 1 page for Student, 2 otherwise.
 - Printing goes through react-to-print; Ctrl/Cmd+P prints only the resume. "Save as PDF" in the browser's print dialog is the PDF path.
 - On small screens the editor and preview are two views behind an Edit/Preview switch.
@@ -57,6 +57,14 @@ The structure is the same in all three, so switching mode never moves the layout
 - Photo upload, centre-cropped and re-encoded to a small JPEG before storage.
 - Theme popover: nine named palettes, custom primary/accent colours (saveable, removable), five bundled or universal fonts (Instrument Sans, IBM Plex Sans, Source Serif 4, Georgia, Arial).
 - Saved status ("Saved in this browser" / storage full error with the recovery step). Clear all asks for confirmation on click or Enter; holding it for two seconds clears at once. Either way the same Undo toast can bring the whole resume back.
+- Sections per resume (Add & arrange): hide/show and reorder sections (a custom order is dropped when the mode changes, hidden ones stay hidden), add optional sections (Languages, Volunteering, Interests, References), and custom sections with their own title.
+- "Present" checkbox on end dates; `**bold**`, `*italic*` and `[link](url)` in descriptions (rendered as React nodes, safe links only; Ctrl/Cmd+B/I/K).
+- Page options in the theme popover: text size, line spacing, side margins, header alignment, photo shape or hidden, and the page language (EN/DE/FR/ES/PT/NL) for headings and fixed words.
+- Several resumes from the switcher in the top bar: new, duplicate, rename, delete, and save or open a backup file (an import always becomes a new resume).
+- Cover letter per resume (Resume | Cover letter | Applications tabs at the top of the editor), in the resume's look; Print prints whichever document is showing.
+- Applications: company, role, status, date, job-ad link, resume sent, notes; filter by status.
+- Spellcheck on prose fields only, auto-growing text areas, word counts for the summary (30–80) and letter body (200–400).
+- Out of scope by principle: anything needing a server or an AI model (AI writing, PDF/DOCX import, hosted sites).
 - Tests (`vitest`) cover the behaviours above and must keep passing.
 - The printed resume template is in scope for redesign and must honour each mode's layout.
 

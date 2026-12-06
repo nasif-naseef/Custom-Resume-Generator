@@ -15,7 +15,7 @@ const layoutNote = (mode) =>
 // colour transitions per cell can never keep in sync. The clip is driven by
 // --i on the overlay itself (see .mode-overlay), so it also works when the
 // cells stack vertically on very narrow phones.
-function ModeSwitch({ mode, onChange }) {
+function ModeSwitch({ mode, onChange, legend = "Resume for" }) {
   const id = useId();
   const index = Math.max(0, MODE_IDS.indexOf(mode));
   // Arrow keys on a radio group are a keyboard action: no animation for them.
@@ -48,7 +48,7 @@ function ModeSwitch({ mode, onChange }) {
       onKeyDown={() => markInput(true)}
       onPointerDown={() => markInput(false)}
     >
-      <legend className="mode-legend">Resume for</legend>
+      <legend className="mode-legend">{legend}</legend>
       <div className="mode-options">
         {MODE_IDS.map((key) => (
           <label key={key} className="mode-option">

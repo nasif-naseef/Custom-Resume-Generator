@@ -281,6 +281,24 @@ A dark pill that enters from below in 400ms `ease`, leaves in 200ms, pauses on h
 ### Theme popover
 Hangs from the trigger's right edge and scales out of its top-right corner (180ms in, 120ms out); opened by keyboard it appears at once. Palettes in a ruled 3-column grid, custom colours, five resume fonts.
 
+### Add & arrange
+A full-width row under the section grid ("Numbers show print order · + Add & arrange") opens a popover: each section with its print number, a show/hide checkbox, up/down buttons (instant: repeated actions) and a remove button for optional and custom sections, then "Use the <mode> order" and "Add a section". Hidden sections keep their tab, greyed and numbered "––", with a dashed note in the editor offering "Show on resume". The panel moves up and scrolls inside itself rather than run off a short window.
+
+### Resume switcher
+In the top bar after the brand: "/ Jane Doe ▾" with a count when there are several. Its popover hangs from the top left (the mirror of the theme popover): the resumes as rows (title, then mode · person, a check on the open one), a name field, New / Duplicate / Delete, then Backup (Save file / Open file) with a plain-language error under it. Under 1100px the product name gives way to the resume name.
+
+### Document tabs
+Resume | Cover letter | Applications above the mode switch: plain text tabs with a 2px signal underline on the selected one. Applications takes the full width (a centred 880px column) since it has no page to preview.
+
+### Page options (in the theme popover)
+A "Page" group of segmented controls (label left, control right): text size, line spacing, side margins, header, photo, plus a page-language select with a one-line note. Selection is instant. Text size is CSS `zoom` on an inner wrapper so each mode's proportions hold; top and bottom margins never change (page breaks depend on them).
+
+### Cover letter page
+Same root classes as the resume, so each mode's header and contacts carry over; the body is a ~560px measure: date, recipient block, paragraphs, sign-off, then the name in the primary colour. A centred header never centres the body.
+
+### Applications
+Cards in the entry pattern: a status label (soft tint + the word; Rejected also struck through, colour is never the only signal), the title "Role at Company", link and remove icons, then fields. Status filters are pills with tabular counts.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -288,6 +306,8 @@ Hangs from the trigger's right edge and scales out of its top-right corner (180m
 - **Do** keep keyboard-initiated actions instant, and keep fades under reduced motion.
 - **Do** use Emil's curves only: `cubic-bezier(0.23, 1, 0.32, 1)` for enter, exit and colour, `cubic-bezier(0.77, 0, 0.175, 1)` for things that travel.
 - **Do** keep the printed resume in the user's theme colours and font in every mode.
+- **Do** scope top-bar button styles to `.topbar-actions > .btn`: popovers live inside the header and sit on page colours, not the bar's.
+- **Do** keep the English page layout fixed when adding a language: widen only for `:not([lang="en"])` after measuring the real headings.
 
 ### Don't:
 - **Don't** change a size, padding or position that frames the work per mode; the layout must not move on switch.

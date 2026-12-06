@@ -286,7 +286,7 @@ function Workspace({ storageKey, library }) {
           <h1 className="visually-hidden">Job applications</h1>
           <div className="editor jobs-view">
             <DocSwitch doc={doc} onChange={setDoc} />
-            <div className="editor-body">
+            <div className="editor-body" id="editor-panel" tabIndex={-1}>
               <JobTracker library={library} />
             </div>
           </div>
@@ -296,7 +296,8 @@ function Workspace({ storageKey, library }) {
         <h1 className="visually-hidden">Resume editor</h1>
         <div className="editor">
           <DocSwitch doc={doc} onChange={setDoc} />
-          <ModeSwitch mode={mode.id} onChange={changeMode} />
+          {/* On the letter, the mode only sets the look (the letter matches the resume). */}
+          <ModeSwitch mode={mode.id} onChange={changeMode} legend={isLetter ? "Look, matching the resume" : "Resume for"} />
           {isLetter ? (
             <div className="editor-body" id="editor-panel" tabIndex={-1}>
               <LetterEditor letter={resume.letter} onChange={store.setLetter} personName={name} language={resume.theme.language} />

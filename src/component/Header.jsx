@@ -121,7 +121,8 @@ function Header({ library, personName = "", theme, saved, themeActions, onClear,
           className="btn btn-primary"
           onClick={onPrint}
           disabled={!canPrint}
-          aria-label="Print or save as PDF"
+          aria-label="Print / PDF"
+          aria-description="Print, or save as a PDF from the print dialog"
           aria-keyshortcuts="Control+P Meta+P"
           data-tip="Print or save as PDF · Ctrl/⌘ P"
         >

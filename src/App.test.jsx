@@ -8,7 +8,7 @@ afterEach(() => vi.restoreAllMocks());
 
 const preview = () => document.querySelector(".resume");
 const tab = (name) => screen.getByRole("tab", { name });
-const printButton = () => screen.getByRole("button", { name: /print or save as pdf/i });
+const printButton = () => screen.getByRole("button", { name: "Print / PDF" });
 
 test("renders the editor with Profile selected and Print disabled while empty", () => {
   render(<App />);

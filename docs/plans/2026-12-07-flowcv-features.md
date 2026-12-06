@@ -173,3 +173,26 @@ Each entry is written when its step is done: the decision, then why.
 - **Text areas grow with their content (`field-sizing: content`).** Why: a long description no longer hides behind a scrollbar inside the already-scrolling editor. It's pure CSS with no resize observer. Browsers without support keep the old drag handle, so nothing regresses. Browser check: the summary grew from 92px to 134px with no inner scroll.
 - **Word counts with a suggested range: the summary aims for 30–80 words, the cover-letter body for 200–400.** The count is quiet, turning slightly bolder only when over the range. Why: these are the two fields where length is the most common mistake. The ranges are common recruiter guidance, framed as "aim for", never as an error, and the live count is announced politely.
 - **Tests:** 98/98 pass (new: spellcheck attributes on prose vs email, and a live word count with the short state). Fixed along the way: single-line fields rendered no `spellcheck` attribute at all, because `false || undefined` is `undefined`. The build passes.
+
+### Step 12: Final pass (done)
+
+- **Accessibility audit: axe-core in Chromium on every new surface (editor, Add & arrange, theme with page options, resume switcher, cover letter, applications), in all three modes, so 18 states.** Fixed:
+  - **Print's accessible name.** It's now "Print / PDF", matching its visible label (WCAG 2.5.3 Label in Name), with the longer explanation in `aria-description`.
+  - **The skip link's target in the Applications view.** It was missing; that also cleared the "content outside landmarks" finding there.
+  - **Remaining:** one `label-content-name-mismatch` on Clear all is a false positive. axe counts the `aria-hidden` copy of the label that the hold-to-clear fill sweeps over. The name and the visible text are both "Clear all".
+- **Critique fixes from reviewing every step's screenshots:**
+  - The mode switch now reads "Look, matching the resume" on the cover letter (it read "Resume for", logged as a limitation in Step 8).
+  - Earlier steps already fixed: the arrange panel running off short windows, the Delete button white on white in Developer, phone popover buttons squashed by top-bar rules, the Languages layout in wide columns, and a French heading breaking mid-word.
+- **Landing page copy: three small edits, each true of the app now:**
+  - The hero mentions the matching cover letter.
+  - The theme card adds text size and spacing.
+  - The storage FAQ points to backup files.
+
+  The section layout and its screen count were left alone, since they were tuned by the taste-skill pass. The landing still has no 404s and no errors, and no overflow at 1440 or 390.
+- **PRODUCT.md and DESIGN.md** now describe the storage keys, the new capabilities and the out-of-scope line, plus new component entries (Add & arrange, resume switcher, document tabs, page options, cover letter page, applications) and two new Do's learned tonight.
+- **Follow-ups worth doing next, not done tonight:**
+  - Re-shoot the landing page's product screenshots. They show the editor before tonight: no "Add & arrange" row, no resume switcher, no document tabs. They're not false, but they're dated.
+  - A real undo for deleting a resume or an application, rather than `confirm()`.
+  - Hyphenation for long headings in the Developer side column at the Large text size. Not seen to break in testing, but not measured.
+  - Translate the language-level suggestions ("Native", "Fluent") with the page language.
+- **Final state:** 101 tests across 7 files pass (59 at the start of the night), the build passes, and every step is committed and pushed separately.
