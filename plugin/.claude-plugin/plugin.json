@@ -3,8 +3,19 @@
   "displayName": "Shortlist for Claude",
   "version": "0.1.0",
   "description": "Write, tailor and check your resume with Claude, then print it on a real A4 or Letter page. Local-first: your files never leave your machine.",
-  "author": { "name": "nasif-naseef", "url": "https://github.com/nasif-naseef" },
+  "author": {
+    "name": "nasif-naseef",
+    "url": "https://github.com/nasif-naseef"
+  },
   "homepage": "https://nasif-naseef.github.io/Custom-Resume-Generator/welcome/",
   "repository": "https://github.com/nasif-naseef/Custom-Resume-Generator",
-  "keywords": ["resume", "cv", "cover-letter", "job-application", "ats", "pdf"]
+  "license": "MIT",
+  "keywords": [
+    "resume",
+    "cv",
+    "cover-letter",
+    "job-application",
+    "ats",
+    "pdf"
+  ]
 }
