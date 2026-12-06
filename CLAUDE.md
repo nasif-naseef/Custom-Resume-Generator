@@ -6,12 +6,14 @@ Shortlist (formerly Custom Resume Generator; the GitHub repo still has the old n
 
 - `npm run dev`: start the dev server.
 - `npm test`: Vitest with jsdom and Testing Library. **Run it after every change.**
-- `npm run build`: writes `build/` (gitignored). Two pages: the app (`index.html`) and the landing page (`welcome/index.html`).
+- `npm run build`: writes `build/` (gitignored). Two pages: the app (`app/index.html`) and the landing page (`app/welcome/index.html`).
 - `npm run deploy`: publishes `build/` to GitHub Pages. Only when asked.
 
 ## Where things are
 
-- `src/resume/`: the data layer, plain JS, unit-tested next to each file.
+The web app is in `app/` (Vite's `root`; `vite.config.js` and `package.json` stay at the repo root). The rest of the repo becomes the Claude plugin: `.claude-plugin/`, `skills/`, `agents/`, `evals/`.
+
+- `app/src/resume/`: the data layer, plain JS, unit-tested next to each file.
   - `model.js`: the resume shape.
     - `emptyResume`, `normalizeResume`: every load goes through `normalize`, which drops bad input.
     - Section ids: `ENTRY_SECTIONS`, `TAG_SECTIONS`, `CORE_SECTIONS`, `OPTIONAL_SECTIONS`. Custom sections use the `custom-` prefix.
@@ -20,12 +22,12 @@ Shortlist (formerly Custom Resume Generator; the GitHub repo still has the old n
   - `library.js`: multiple resumes and the backup file format (`backupFile`, `parseBackup`, `importResume`).
   - `modes.js`: the three audience modes, `student`, `professional` and `developer`. Each sets the layout and the default section order.
   - `jobs.js`: the applications tracker. `i18n.js`: headings for the page languages. `inline.jsx`: `**bold**`, `*italic*` and link formatting, with safe hrefs.
-- `src/component/`: the UI.
+- `app/src/component/`: the UI.
   - `editor/`: forms. Section configs live in `sections.js`.
   - `preview/`: the printed page (`ResumePreview`, `CoverLetter`, `Paper`).
   - `Homepage.jsx`: the workspace, with the Resume, Cover letter and Applications views.
-- `src/styles/app.css`: app chrome. `src/component/resumestyling.css`: the printed page.
-- `welcome/`: the landing page. `designs/`: four frozen redesign experiments, not the live app.
+- `app/src/styles/app.css`: app chrome. `app/src/component/resumestyling.css`: the printed page.
+- `app/welcome/`: the landing page. `designs/`: four frozen redesign experiments, not the live app.
 - `docs/plans/`: dated plans with decision logs. The current direction is `2026-12-07-plugin-brainstorm.md`, which turns this into a Claude plugin.
 - `PRODUCT.md`, `DESIGN.md`: product context and the design system. Read them before UI work.
 

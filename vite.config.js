@@ -1,6 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { cpSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+// The web app lives in app/; the rest of the repo is the Claude plugin.
+const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
 // The landing page's kit loads these at run time with
 // import(new URL(..., import.meta.url)). Vite bundles the kit's entry script
@@ -11,24 +15,26 @@ const copyLandingRuntime = () => ({
   apply: "build",
   closeBundle() {
     for (const dir of LANDING_RUNTIME) {
-      cpSync(`welcome/assets/${dir}`, `build/assets/${dir}`, { recursive: true });
+      cpSync(here(`app/welcome/assets/${dir}`), here(`build/assets/${dir}`), { recursive: true });
     }
   },
 });
 
 export default defineConfig({
+  root: here("app"),
   plugins: [react(), copyLandingRuntime()],
   // Relative asset paths so the build works under the GitHub Pages sub-path.
   base: "./",
   build: {
-    outDir: "build",
+    outDir: here("build"),
+    emptyOutDir: true,
     // Two pages: the app (index.html) and the landing page (welcome/index.html).
-    rollupOptions: { input: { app: "index.html", welcome: "welcome/index.html" } },
+    rollupOptions: { input: { app: here("app/index.html"), welcome: here("app/welcome/index.html") } },
   },
   test: {
     environment: "jsdom",
-    setupFiles: "./src/setupTests.js",
-    // The redesigns under designs/ have their own configs and test runs.
-    exclude: ["**/node_modules/**", "designs/**"],
+    setupFiles: here("app/src/setupTests.js"),
+    // Tests are found under app/ only; designs/ has its own configs and test runs.
+    exclude: ["**/node_modules/**"],
   },
 });
