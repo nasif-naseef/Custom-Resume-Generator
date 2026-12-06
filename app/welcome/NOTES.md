@@ -192,3 +192,12 @@ Every asset path in it is relative (`../assets/...`), including the share image 
 - **No diagram card**, no photographs, no proof, prices, counts or logos: the brief gives none and says to
   invent none.
 - **Canonical URL** unknown: left as a comment in `<head>`; `og:image` is relative until a domain exists.
+
+## 7. Re-shot after the rename (2026-12-06)
+
+The app pictures showed the old app ("Custom Resume Generator", the VTTC badge, no tabs). All 25 files in `shots/` were captured again from the current build, at the same sizes and with the same crops, so the page layout didn't change:
+- `designs/seed.json` with Harbour for Professional, Evergreen for Student and Lagoon for Developer;
+- captured at 2x with reduced motion: desktop at 1000x763, 1280x800 and 1440x900, and the phone at 390x844;
+- the sheets were captured from `.paper-frame .sheet`.
+
+`screens/` (full page at 1440 and 390) and `share.jpg` (1200x630) were shot again too. The page heights are unchanged (8100 and 10972 px).
