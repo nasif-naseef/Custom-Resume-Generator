@@ -402,3 +402,52 @@ test("descriptions support **bold**, *italic* and links, and Ctrl+B wraps a sele
   fireEvent.keyDown(desc, { key: "b", ctrlKey: true });
   expect(desc).toHaveValue("Shipped **fast**");
 });
+
+const switcher = () => screen.getByRole("button", { name: /switch or manage resumes/i });
+
+test("several resumes: create, switch, duplicate, rename and delete, each saved separately", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.type(screen.getByLabelText("Name"), "Jane Doe");
+  expect(switcher()).toHaveAccessibleName(/resume: jane doe/i);
+
+  // A new resume starts blank and is saved under its own key.
+  await user.click(switcher());
+  await user.click(screen.getByRole("button", { name: "New", hidden: true }));
+  expect(screen.getByLabelText("Name")).toHaveValue("");
+  await user.type(screen.getByLabelText("Name"), "Second");
+  expect(JSON.parse(localStorage.getItem("resume:v2")).info.name).toBe("Jane Doe");
+  const index = JSON.parse(localStorage.getItem("resumes:index"));
+  expect(index.items).toHaveLength(2);
+  expect(JSON.parse(localStorage.getItem(`resume:v2:${index.active}`)).info.name).toBe("Second");
+
+  // Switch back to the first.
+  await user.click(switcher());
+  await user.click(screen.getByRole("button", { name: /jane doe/i, hidden: true }));
+  expect(screen.getByLabelText("Name")).toHaveValue("Jane Doe");
+
+  // Duplicate copies the content and names the copy.
+  await user.click(switcher());
+  await user.click(screen.getByRole("button", { name: "Duplicate", hidden: true }));
+  expect(screen.getByLabelText("Name")).toHaveValue("Jane Doe");
+  expect(switcher()).toHaveAccessibleName(/jane doe \(copy\)/i);
+
+  // Rename, then delete the copy (after confirming).
+  fireEvent.change(screen.getByLabelText("Name this resume"), { target: { value: "Frontend roles" } });
+  expect(switcher()).toHaveAccessibleName(/frontend roles/i);
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  await user.click(screen.getByRole("button", { name: "Delete", hidden: true }));
+  expect(JSON.parse(localStorage.getItem("resumes:index")).items).toHaveLength(2);
+  expect(switcher()).not.toHaveAccessibleName(/frontend roles/i);
+});
+
+test("the open resume is remembered across reloads", async () => {
+  const user = userEvent.setup();
+  const { unmount } = render(<App />);
+  await user.click(switcher());
+  await user.click(screen.getByRole("button", { name: "New", hidden: true }));
+  await user.type(screen.getByLabelText("Name"), "Second");
+  unmount();
+  render(<App />);
+  expect(screen.getByLabelText("Name")).toHaveValue("Second");
+});

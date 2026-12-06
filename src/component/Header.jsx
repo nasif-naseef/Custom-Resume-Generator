@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import ThemePicker from "./ThemePicker";
+import ResumeSwitcher from "./ResumeSwitcher";
 
 const REPO_URL = "https://github.com/nasif-naseef/Custom-Resume-Generator";
 const HOLD_MS = 2000; // matches the 2s linear fill in .hold.is-holding .hold-fill
@@ -75,7 +76,7 @@ function ClearButton({ onClear, onConfirmClear }) {
   );
 }
 
-function Header({ theme, saved, themeActions, onClear, onConfirmClear, onPrint, canPrint }) {
+function Header({ library, personName = "", theme, saved, themeActions, onClear, onConfirmClear, onPrint, canPrint }) {
   return (
     <header className="topbar">
       <div className="brand">
@@ -87,6 +88,14 @@ function Header({ theme, saved, themeActions, onClear, onConfirmClear, onPrint, 
           Resume
         </span>
         <span className="brand-badge">VTTC</span>
+        {library && (
+          <>
+            <span className="brand-sep" aria-hidden="true">
+              /
+            </span>
+            <ResumeSwitcher library={library} currentName={personName} />
+          </>
+        )}
       </div>
       <div className="topbar-actions">
         <SaveStatus saved={saved} />

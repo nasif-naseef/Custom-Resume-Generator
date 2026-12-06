@@ -11,6 +11,7 @@ import Field from "./editor/Field";
 import ResumePreview from "./preview/ResumePreview";
 import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
+import { createResume, deleteResume, describe, keyFor, loadIndex, renameResume, saveIndex } from "../resume/library";
 import {
   ENTRY_SECTIONS, OPTIONAL_SECTIONS, TAG_SECTIONS, isCustom, isResumeEmpty, sectionOrder, visibleSections,
 } from "../resume/model";
@@ -139,8 +140,10 @@ function Editor({ section, store, mode }) {
   );
 }
 
-function Homepage() {
-  const store = useResume();
+// One resume's editor and preview. Remounted (by key) when the user switches
+// resume, so every piece of state starts fresh from that resume's storage.
+function Workspace({ storageKey, library }) {
+  const store = useResume(storageKey);
   const { resume } = store;
   const [chosen, setSection] = useState("info");
   const [view, setView] = useState("edit"); // small screens show one pane at a time
@@ -239,6 +242,8 @@ function Homepage() {
         Skip to editor
       </a>
       <Header
+        library={library}
+        personName={resume.info.name}
         theme={resume.theme}
         saved={store.saved}
         themeActions={themeActions}
@@ -330,6 +335,35 @@ function Homepage() {
       <Tooltips />
     </div>
   );
+}
+
+// Keeps the list of resumes and which one is open.
+function Homepage() {
+  const [index, setIndex] = useState(() => loadIndex());
+  useEffect(() => {
+    saveIndex(index);
+  }, [index]);
+
+  // create and remove write storage, so they run here, once, not inside an
+  // updater (StrictMode calls updaters twice).
+  const library = useMemo(
+    () => ({
+      index,
+      open: (id) => setIndex((i) => ({ ...i, active: id })),
+      create: (from) => setIndex(createResume(index, from ? { from, name: copyName(index, from) } : {})),
+      rename: (id, name) => setIndex((i) => renameResume(i, id, name)),
+      remove: (id) => setIndex(deleteResume(index, id)),
+    }),
+    [index]
+  );
+
+  return <Workspace key={index.active} storageKey={keyFor(index.active)} library={library} />;
+}
+
+// "Jane Doe (copy)": a duplicate is named after what it was copied from.
+function copyName(index, from) {
+  const item = index.items.find((i) => i.id === from);
+  return `${describe(item).title} (copy)`;
 }
 
 export default Homepage;

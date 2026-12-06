@@ -1,0 +1,110 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { Icon } from "./icons";
+import { describe } from "../resume/library";
+
+// Which resume is open, and the others in this browser: open, add, copy,
+// rename, delete. A native popover hanging from the brand, top left.
+// Resume details are read from storage only while the panel is open.
+function ResumeSwitcher({ library, currentName }) {
+  const { index, open, create, rename, remove } = library;
+  const id = useId();
+  const panelId = `resumes-${id}`;
+  const panelRef = useRef(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const onToggle = (e) => setIsOpen(e.newState === "open");
+    panel.addEventListener("toggle", onToggle);
+    return () => panel.removeEventListener("toggle", onToggle);
+  }, []);
+
+  const items = isOpen ? index.items.map((item) => describe(item)) : [];
+  const current = index.items.find((i) => i.id === index.active);
+  const title = current?.name.trim() || currentName.trim() || "Untitled resume";
+  const close = () => panelRef.current?.hidePopover?.();
+
+  const confirmDelete = () => {
+    const message =
+      index.items.length > 1
+        ? `Delete “${title}”? This can't be undone.`
+        : `Delete “${title}”? It's your only resume, so you'll start again with a blank one.`;
+    if (window.confirm(message)) {
+      close();
+      remove(index.active);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className="resume-switch"
+        popoverTarget={panelId}
+        onClick={() => setIsOpen(true)}
+        aria-label={`Resume: ${title}. Switch or manage resumes`}
+        data-tip="Your resumes in this browser"
+      >
+        <span className="resume-switch-name">{title}</span>
+        {index.items.length > 1 && <span className="resume-switch-count">{index.items.length}</span>}
+        <Icon name="down" />
+      </button>
+      <div ref={panelRef} id={panelId} popover="auto" className="resumes-panel" aria-label="Your resumes">
+        <h2 className="group-title">Your resumes</h2>
+        <ul className="resume-list">
+          {items.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                className="resume-item"
+                aria-current={item.id === index.active ? "true" : undefined}
+                onClick={() => {
+                  close();
+                  if (item.id !== index.active) open(item.id);
+                }}
+              >
+                <span className="resume-item-title">{item.title}</span>
+                <span className="resume-item-meta">
+                  {item.mode}
+                  {item.person && item.person !== item.title ? ` · ${item.person}` : ""}
+                </span>
+                {item.id === index.active && <Icon name="check" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="field resume-rename">
+          <label className="field-label" htmlFor={`${panelId}-name`}>
+            Name this resume
+          </label>
+          <input
+            id={`${panelId}-name`}
+            className="input"
+            value={current?.name ?? ""}
+            placeholder={currentName.trim() || "e.g. Frontend roles"}
+            onChange={(e) => rename(index.active, e.target.value)}
+          />
+        </div>
+
+        <div className="resume-actions">
+          <button type="button" className="btn btn-secondary" onClick={() => (close(), create())}>
+            <Icon name="plus" />
+            New
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => (close(), create(index.active))}>
+            <Icon name="copy" />
+            Duplicate
+          </button>
+          <button type="button" className="btn btn-danger-ghost" onClick={confirmDelete}>
+            <Icon name="trash" />
+            Delete
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default ResumeSwitcher;

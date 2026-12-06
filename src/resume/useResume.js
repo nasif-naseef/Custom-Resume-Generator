@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  DEFAULT_PALETTE, OPTIONAL_SECTIONS, blankEntry, clearResume, emptyResume, entriesOf, isCustom,
+  DEFAULT_PALETTE, OPTIONAL_SECTIONS, STORAGE_KEY, blankEntry, clearResume, emptyResume, entriesOf, isCustom,
   loadResume, newCustomSection, saveResume, sectionOrder,
 } from "./model";
 import { getMode } from "./modes";
@@ -14,17 +14,18 @@ function withEntries(r, section, list) {
 }
 
 // Holds the whole resume in one piece of state and saves it on every change.
-export function useResume() {
+// `key` is the resume's storage key (see library.js).
+export function useResume(key = STORAGE_KEY) {
   // Lazy initialiser: read storage once, synchronously, before the first render.
-  const [resume, setResume] = useState(() => loadResume());
+  const [resume, setResume] = useState(() => loadResume(window.localStorage, key));
   const [saved, setSaved] = useState(true);
   // The last removed entry (or, after Clear all, the whole resume), kept so
   // the removal can be undone.
   const [removed, setRemoved] = useState(null);
 
   useEffect(() => {
-    setSaved(saveResume(resume));
-  }, [resume]);
+    setSaved(saveResume(resume, window.localStorage, key));
+  }, [resume, key]);
 
   const setInfo = useCallback(
     (field, value) => setResume((r) => ({ ...r, info: { ...r.info, [field]: value } })),
@@ -224,12 +225,12 @@ export function useResume() {
   // Clearing content keeps the chosen audience mode. The cleared resume is
   // held for the undo toast: the one destructive action is never final at once.
   const reset = useCallback(() => {
-    clearResume();
+    clearResume(window.localStorage, key);
     setResume((r) => {
       setRemoved({ section: "all", resume: r });
       return { ...emptyResume(), mode: r.mode };
     });
-  }, []);
+  }, [key]);
 
   return useMemo(
     () => ({

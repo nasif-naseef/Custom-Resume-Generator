@@ -709,25 +709,137 @@ textarea {
   font-weight: 600;
   letter-spacing: 0.06em;
 }
+/* The open resume, after the brand: "R Custom Resume Generator / Jane Doe ▾". */
+.brand-sep {
+  color: var(--bar-ink-2);
+  opacity: 0.6;
+}
+.resume-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 260px;
+  min-height: 36px;
+  margin-left: -6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--bar-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.resume-switch svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--bar-ink-2);
+}
+@media (hover: hover) {
+  .resume-switch:hover {
+    background: color-mix(in srgb, var(--bar-ink) 7%, transparent);
+  }
+}
+.resume-switch-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.resume-switch-count {
+  padding: 0 5px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bar-ink) 10%, transparent);
+  font-family: var(--font-meta);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+/* Hangs from the brand, so it scales from the top left. (Doubled class:
+   it must beat the shared popover rule's inset further down.) */
+.resumes-panel.resumes-panel {
+  left: 8px;
+  right: auto;
+  width: 340px;
+  transform-origin: top left;
+}
+.resume-list {
+  list-style: none;
+  margin: 0 0 12px;
+  border-top: 1px solid var(--rule);
+}
+.resume-list li {
+  border-bottom: 1px solid var(--rule);
+}
+.resume-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .resume-item:hover {
+    background: var(--form);
+  }
+}
+.resume-item-title {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.resume-item-meta {
+  grid-row: 2;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.resume-item svg {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  width: 16px;
+  height: 16px;
+  color: var(--signal);
+}
+.resume-item[aria-current="true"] .resume-item-title {
+  color: var(--ink);
+}
+.resume-rename {
+  margin-bottom: 10px;
+  border-radius: var(--radius-cell);
+}
+.resume-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
 .topbar-actions {
   display: flex;
   align-items: center;
   gap: 2px;
 }
-.topbar .btn-ghost,
-.topbar .btn-danger-ghost {
+/* Only buttons in the bar itself: the popovers that live in the header
+   (theme, resumes) sit on the page colours, not the bar's. */
+.topbar-actions > .btn-ghost,
+.topbar-actions > .btn-danger-ghost {
   color: var(--bar-ink);
 }
 @media (hover: hover) and (pointer: fine) {
-  .topbar .btn-ghost:hover {
+  .topbar-actions > .btn-ghost:hover {
     background: var(--bar-hover);
   }
-  .topbar .btn-danger-ghost:hover {
+  .topbar-actions > .btn-danger-ghost:hover {
     background: var(--bar-danger-wash);
     color: var(--bar-danger);
   }
 }
-.topbar .btn-primary {
+.topbar-actions > .btn-primary {
   margin-left: 6px;
 }
 .save-status {
@@ -1708,7 +1820,8 @@ textarea.input {
   flex: 1;
 }
 .theme-panel,
-.arrange-panel {
+.arrange-panel,
+.resumes-panel {
   position: fixed;
   inset: auto;
   top: calc(var(--topbar-h) + 4px);
@@ -1734,14 +1847,16 @@ textarea.input {
     display var(--pop-out) allow-discrete;
 }
 .theme-panel:popover-open,
-.arrange-panel:popover-open {
+.arrange-panel:popover-open,
+.resumes-panel:popover-open {
   opacity: 1;
   transform: none;
   transition-duration: var(--pop-in);
 }
 @starting-style {
   .theme-panel:popover-open,
-  .arrange-panel:popover-open {
+  .arrange-panel:popover-open,
+  .resumes-panel:popover-open {
     opacity: 0;
     transform: scale(0.97);
   }
@@ -1752,7 +1867,8 @@ textarea.input {
   transition-duration: 0ms;
 }
 .theme-panel .group-title,
-.arrange-panel .group-title {
+.arrange-panel .group-title,
+.resumes-panel .group-title {
   margin: 16px 0 8px;
 }
 
@@ -2273,6 +2389,17 @@ textarea.input {
   }
 }
 
+/* With a resume name beside it, the product name gives way first. */
+@media (max-width: 1100px) {
+  .brand-name,
+  .brand-badge {
+    display: none;
+  }
+  .brand-sep {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .hide-sm,
   .btn-label-sm,
@@ -2283,12 +2410,12 @@ textarea.input {
   .topbar {
     padding: 0 6px 0 12px;
   }
-  .topbar .btn {
+  .topbar-actions > .btn {
     width: 44px;
     min-height: 44px;
     padding: 0;
   }
-  .topbar .btn-primary {
+  .topbar-actions > .btn-primary {
     margin-left: 4px;
   }
   .save-status {
@@ -2347,9 +2474,7 @@ textarea.input {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .brand-short {
-    display: inline;
-  }
+  /* The resume switcher names what's open; the short brand would repeat "Resume". */
   .section-tab {
     gap: 4px;
     padding: 0 6px 0 9px;

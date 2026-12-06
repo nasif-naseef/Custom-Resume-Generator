@@ -272,27 +272,33 @@ export function migrateLegacyStorage(storage) {
 
 // ---- persistence ----
 
-export function loadResume(storage = window.localStorage) {
-  const stored = storage.getItem(STORAGE_KEY);
+// Each resume has its own key (see library.js). The first one keeps the
+// original key, so it is also the one the legacy format migrates into.
+
+// Make any parsed blob (a stored resume, an imported backup) safe to use.
+export const normalizeResume = (raw) => normalize(raw);
+
+export function loadResume(storage = window.localStorage, key = STORAGE_KEY) {
+  const stored = storage.getItem(key);
   if (stored !== null) {
     const parsed = parseJSON(stored);
     if (parsed !== undefined) return normalize(parsed);
   }
-  return migrateLegacyStorage(storage) ?? emptyResume();
+  return (key === STORAGE_KEY && migrateLegacyStorage(storage)) || emptyResume();
 }
 
 // Returns false instead of throwing when storage is full or unavailable,
 // so a failed save never takes the editor down with it.
-export function saveResume(resume, storage = window.localStorage) {
+export function saveResume(resume, storage = window.localStorage, key = STORAGE_KEY) {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(resume));
+    storage.setItem(key, JSON.stringify(resume));
     return true;
   } catch {
     return false;
   }
 }
 
-export function clearResume(storage = window.localStorage) {
-  storage.removeItem(STORAGE_KEY);
-  for (const k of LEGACY_KEYS) storage.removeItem(k);
+export function clearResume(storage = window.localStorage, key = STORAGE_KEY) {
+  storage.removeItem(key);
+  if (key === STORAGE_KEY) for (const k of LEGACY_KEYS) storage.removeItem(k);
 }
