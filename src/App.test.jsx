@@ -356,3 +356,29 @@ test("a custom section can be named, filled, deleted and brought back", async ()
   expect(tab(/^publications/i)).toBeInTheDocument();
   expect(within(preview()).getByText("Calm interfaces")).toBeInTheDocument();
 });
+
+test("page options change the resume and are saved", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.type(screen.getByLabelText("Name"), "Jane");
+  await user.click(screen.getByRole("radio", { name: "Centred", hidden: true }));
+  await user.click(screen.getByRole("radio", { name: "Narrow", hidden: true }));
+  await user.click(screen.getByRole("radio", { name: "Large", hidden: true }));
+  await user.click(screen.getByRole("radio", { name: "Airy", hidden: true }));
+  expect(preview()).toHaveAttribute("data-align", "center");
+  expect(preview()).toHaveAttribute("data-margins", "narrow");
+  expect(preview()).toHaveAttribute("data-spacing", "relaxed");
+  expect(preview().querySelector(".r-zoom").style.zoom).toBe("1.07");
+  const { theme } = JSON.parse(localStorage.getItem("resume:v2"));
+  expect(theme).toMatchObject({ align: "center", margins: "narrow", size: "large", spacing: "relaxed", photo: "auto" });
+});
+
+test("hiding the photo removes it from the page but keeps it in the profile", async () => {
+  localStorage.setItem("resume:v2", JSON.stringify({ info: { name: "Jane", photourl: "data:image/png;base64,AAAA" } }));
+  const user = userEvent.setup();
+  render(<App />);
+  expect(preview().querySelector(".r-photo")).toBeInTheDocument();
+  await user.click(screen.getByRole("radio", { name: "Hide", hidden: true }));
+  expect(preview().querySelector(".r-photo")).not.toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem("resume:v2")).info.photourl).toContain("data:image");
+});

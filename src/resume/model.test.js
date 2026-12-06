@@ -264,3 +264,11 @@ describe("optional and custom sections", () => {
     expect(sectionOrder(emptyResume(), getMode("student"))).toEqual(getMode("student").order);
   });
 });
+
+describe("page options", () => {
+  it("default, and reject values that aren't allowed", () => {
+    expect(emptyResume().theme).toMatchObject({ size: "medium", spacing: "normal", margins: "normal", align: "left", photo: "auto" });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: { size: "huge", align: "center" } }));
+    expect(loadResume(localStorage).theme).toMatchObject({ size: "medium", align: "center" });
+  });
+});

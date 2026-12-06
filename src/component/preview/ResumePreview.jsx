@@ -5,6 +5,8 @@ import EntryItem from "./EntryItem";
 import { getMode } from "../../resume/modes";
 import { isCustom, visibleSections } from "../../resume/model";
 
+const TEXT_SIZE = { small: 0.93, medium: 1, large: 1.07 };
+
 const filled = (list, key) => list.filter((item) => item[key]);
 
 // Each section knows how to render itself; the audience mode decides the order and columns.
@@ -66,7 +68,11 @@ const SECTIONS = {
   },
   skills: { title: "Skills", items: (r) => r.skills, tags: true },
   interests: { title: "Interests", items: (r) => r.interests, tags: true },
-  achievements: { title: "Achievements", items: (r) => r.achievements, list: true },
+  achievements: {
+    title: "Achievements",
+    items: (r) => r.achievements,
+    list: true,
+  },
 };
 
 // A section the user named. Without a name it still prints, as "Other".
@@ -111,7 +117,8 @@ function Section({ id, resume }) {
 function ResumePreview({ resume, ref }) {
   const { info, theme } = resume;
   const mode = getMode(resume.mode);
-  const hasHeader = info.name || info.subtitle || info.userdesc || info.photourl;
+  const photo = theme.photo !== "hidden" && info.photourl;
+  const hasHeader = info.name || info.subtitle || info.userdesc || photo;
   const twoCol = mode.layout === "two-column";
   const order = visibleSections(resume, mode);
   const main = twoCol ? order.filter((id) => !mode.side.includes(id)) : order;
@@ -121,36 +128,47 @@ function ResumePreview({ resume, ref }) {
     <div
       className={`resume resume--${mode.id}`}
       data-layout={mode.layout}
+      data-spacing={theme.spacing}
+      data-margins={theme.margins}
+      data-align={theme.align}
+      data-photo={theme.photo}
       ref={ref}
-      style={{ "--r-primary": theme.primary, "--r-secondary": theme.secondary, fontFamily: theme.fontFamily }}
+      style={{
+        "--r-primary": theme.primary,
+        "--r-secondary": theme.secondary,
+        fontFamily: theme.fontFamily,
+      }}
     >
-      {hasHeader && (
-        <header>
-          <div className="r-header">
-            <div className="r-ident">
-              {info.name && <h1 className="r-name">{info.name}</h1>}
-              {info.subtitle && <p className="r-role">{info.subtitle}</p>}
+      {/* Text size scales everything inside the page margins, so each mode keeps its proportions. */}
+      <div className="r-zoom" style={{ zoom: TEXT_SIZE[theme.size] ?? 1 }}>
+        {hasHeader && (
+          <header>
+            <div className="r-header">
+              <div className="r-ident">
+                {info.name && <h1 className="r-name">{info.name}</h1>}
+                {info.subtitle && <p className="r-role">{info.subtitle}</p>}
+              </div>
+              {photo && <img className="r-photo" src={info.photourl} alt="" />}
             </div>
-            {info.photourl && <img className="r-photo" src={info.photourl} alt="" />}
-          </div>
-          {info.userdesc && <p className="r-summary">{info.userdesc}</p>}
-        </header>
-      )}
-      <ContactList info={info} lead={mode.id === "developer" ? "github" : null} />
+            {info.userdesc && <p className="r-summary">{info.userdesc}</p>}
+          </header>
+        )}
+        <ContactList info={info} lead={mode.id === "developer" ? "github" : null} />
 
-      <div className="r-body">
-        <div className="r-col r-main">
-          {main.map((id) => (
-            <Section key={id} id={id} resume={resume} />
-          ))}
-        </div>
-        {twoCol && (
-          <div className="r-col r-side">
-            {side.map((id) => (
+        <div className="r-body">
+          <div className="r-col r-main">
+            {main.map((id) => (
               <Section key={id} id={id} resume={resume} />
             ))}
           </div>
-        )}
+          {twoCol && (
+            <div className="r-col r-side">
+              {side.map((id) => (
+                <Section key={id} id={id} resume={resume} />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

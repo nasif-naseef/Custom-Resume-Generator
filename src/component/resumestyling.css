@@ -200,7 +200,7 @@
   --r-tint-2: color-mix(in srgb, var(--r-secondary) 12%, var(--r-page));
   font-size: 13px;
 }
-.resume--student > header {
+.resume--student .r-zoom > header {
   margin: 0 -12px; /* never above the content box: print would clip it at the page margin */
   padding: 22px 24px;
   border-radius: 18px;
@@ -239,7 +239,7 @@
   background: var(--r-tint);
   font-size: 12px;
 }
-.resume--student > header + .r-contacts {
+.resume--student .r-zoom > header + .r-contacts {
   margin-top: 14px;
 }
 .resume--student .r-contacts svg {
@@ -604,6 +604,44 @@
   top: 0.72em;
   width: 7px;
   height: 1.5px;
+}
+
+/* ---- Customize options ---------------------------------------------
+   Attribute selectors outrank the mode classes, so these win over each
+   mode's own values. Top and bottom margins stay fixed: Paper.jsx and the
+   @page rule rely on them to place page breaks. */
+.resume[data-margins="narrow"] {
+  --r-pad-x: 36px;
+}
+.resume[data-margins="wide"] {
+  --r-pad-x: 76px;
+}
+.resume[data-spacing="compact"] :is(p, li, .r-summary, .r-desc) {
+  line-height: 1.35;
+}
+.resume[data-spacing="relaxed"] :is(p, li, .r-summary, .r-desc) {
+  line-height: 1.7;
+}
+.resume[data-photo="round"] .r-photo {
+  border-radius: 50%;
+}
+.resume[data-photo="square"] .r-photo {
+  border-radius: 4px;
+}
+/* Centred header: photo above the name, contacts centred under it. */
+.resume[data-align="center"] .r-header {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.resume[data-align="center"] .r-photo {
+  order: -1;
+}
+.resume[data-align="center"] :is(.r-summary, header) {
+  text-align: center;
+}
+.resume[data-align="center"] .r-contacts {
+  justify-content: center;
 }
 
 /* Pages get a 12mm top and bottom margin from @page; together with the 3px

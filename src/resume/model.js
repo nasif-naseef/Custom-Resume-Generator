@@ -73,7 +73,18 @@ export const newCustomSection = (id = `${CUSTOM_PREFIX}${Math.random().toString(
   entries: [blankEntry(CUSTOM_PREFIX)],
 });
 
+// Page options from the Customize group. Each lists its allowed values; the
+// first is the default. "auto" means "whatever the audience mode does".
+export const PAGE_OPTIONS = {
+  size: ["medium", "small", "large"],
+  spacing: ["normal", "compact", "relaxed"],
+  margins: ["normal", "narrow", "wide"],
+  align: ["left", "center"],
+  photo: ["auto", "round", "square", "hidden"],
+};
+
 const defaultTheme = () => ({
+  ...Object.fromEntries(Object.entries(PAGE_OPTIONS).map(([k, v]) => [k, v[0]])),
   primary: DEFAULT_PALETTE[0][0],
   secondary: DEFAULT_PALETTE[0][1],
   fontFamily: DEFAULT_FONT,
@@ -149,6 +160,7 @@ function normalizeTheme(raw) {
   const theme = defaultTheme();
   if (!isObject(raw)) return theme;
   for (const k of ["primary", "secondary", "fontFamily"]) if (str(raw[k])) theme[k] = raw[k];
+  for (const [k, allowed] of Object.entries(PAGE_OPTIONS)) if (allowed.includes(raw[k])) theme[k] = raw[k];
   if (Number.isInteger(raw.activeIndex)) theme.activeIndex = raw.activeIndex;
   if (Array.isArray(raw.palette) && raw.palette.length) {
     const valid = raw.palette.filter((p) => Array.isArray(p) && p.length === 2).map((p) => p.map(String));

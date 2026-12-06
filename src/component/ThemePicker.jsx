@@ -26,6 +26,41 @@ function toHex(color) {
   return hexCache.get(color);
 }
 
+// Labels for the page options in model.js PAGE_OPTIONS, in the same order.
+const PAGE_CONTROLS = [
+  { key: "size", label: "Text size", options: [["small", "S"], ["medium", "M"], ["large", "L"]], names: ["Small", "Medium", "Large"] },
+  { key: "spacing", label: "Line spacing", options: [["compact", "Tight"], ["normal", "Normal"], ["relaxed", "Airy"]] },
+  { key: "margins", label: "Side margins", options: [["narrow", "Narrow"], ["normal", "Normal"], ["wide", "Wide"]] },
+  { key: "align", label: "Header", options: [["left", "Left"], ["center", "Centred"]] },
+  { key: "photo", label: "Photo", options: [["auto", "Mode"], ["round", "Round"], ["square", "Square"], ["hidden", "Hide"]] },
+];
+
+// A row of radio buttons drawn as a segmented control.
+function Segmented({ name, label, options, names, value, onChange }) {
+  return (
+    <div className="seg-row" role="radiogroup" aria-label={label}>
+      <span className="seg-label" aria-hidden="true">
+        {label}
+      </span>
+      <div className="seg">
+        {options.map(([v, text], i) => (
+          <label key={v} className="seg-option">
+            <input
+              type="radio"
+              name={name}
+              value={v}
+              checked={value === v}
+              onChange={() => onChange(v)}
+              aria-label={names?.[i]}
+            />
+            <span>{text}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function paletteName(index) {
   return PALETTE_NAMES[index] ?? `Custom ${index - DEFAULT_PALETTE.length + 1}`;
 }
@@ -62,7 +97,7 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
         onPointerDown={() => panelRef.current?.removeAttribute("data-instant")}
         popoverTarget={panelId}
         aria-label="Theme"
-        data-tip="Resume colours and font"
+        data-tip="Colours, font, text size and spacing"
       >
         <span className="theme-trigger-swatch" aria-hidden="true">
           <span style={{ background: theme.primary }} />
@@ -160,6 +195,19 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
               <span>{font.label}</span>
               <small>{font.note}</small>
             </label>
+          ))}
+        </div>
+
+        <h2 className="group-title">Page</h2>
+        <div className="seg-list">
+          {PAGE_CONTROLS.map((c) => (
+            <Segmented
+              key={c.key}
+              name={`${panelId}-${c.key}`}
+              {...c}
+              value={theme[c.key]}
+              onChange={(v) => onThemeChange({ [c.key]: v })}
+            />
           ))}
         </div>
       </div>
