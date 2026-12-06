@@ -117,8 +117,9 @@ What makes a good plugin name: short to type after a slash, a real word, says th
 5. **Skills:** `tailor`, `bullets`, `cover-letter`, `track`.
 6. **ATS:** `ats-check`, the `ats-parser` agent, `translate`.
 7. **Web app:** open-from-URL import; hosting on GitHub Pages.
-8. **Evals:** a few sample resumes and job ads, with expected findings. Run `claude plugin eval` so changes to the skills can be measured.
-9. **Optional:** an MCP server for Claude Desktop and claude.ai.
+8. **Career memory:** the `career/` folder, the `remember` and `recall` skills, and `import` (see "Memory" below).
+9. **Evals:** a few sample resumes and job ads, with expected findings. Run `claude plugin eval` so changes to the skills can be measured.
+10. **Optional:** an MCP server for Claude Desktop and claude.ai.
 
 ## Research (2026-12-06)
 
@@ -177,3 +178,67 @@ Lead the README with 1 and 3.
 - **Quire:** the npm name is taken (a stale 0.0.2 package), but no resume tool uses it.
 
 **Still recommend Shortlist,** for the job seeker's goal and `/shortlist:tailor` reads well. The tagline should make the side obvious: *"Get shortlisted."* If the recruiter reading is a dealbreaker, the next pick is **Quire**.
+
+## Memory: what we learn from claude-mem and agent-memory projects (2026-12-06)
+
+A resume plugin is used in bursts across weeks: write the resume, then tailor, apply, follow up, tailor again. Each session starts empty. Without memory, the user re-explains the same facts, preferences and corrections every time.
+
+### What the existing systems do
+
+| System | How it remembers | What to take | What to leave |
+|---|---|---|---|
+| **claude-mem** (plugin, Apache-2.0) | Hooks on every tool call send activity to a background worker. An "observer" model compresses it into observations kept in SQLite with FTS5 search and Chroma vectors. SessionStart injects a compact index. MCP search works in 3 layers: `search` gives an index of about 50–100 tokens per hit, `timeline` adds context, `get_observations` gives full detail. `<private>` tags are never stored. | The **3-layer progressive disclosure**, `<private>` tags, a `doctor` command, and front-loading a project (`/learn-codebase`). | Capturing every tool call costs model calls and adds noise. It also needs a background worker, Bun and uv, and on install it asks you to sign in, offers a paid trial and turns telemetry on. That's too heavy and too far from "local, no account" for us. |
+| **Claude Code auto memory** | `~/.claude/projects/<p>/memory/`. A `MEMORY.md` index, of which the first 200 lines or 25 KB load at start, plus topic files read on demand. Types are user, feedback, project and reference. | **Index plus topic files**, the size cap, and the four memory types. | It's per project and per machine, so it's not portable. A resume belongs in a folder the user owns. |
+| **Anthropic API memory tool** | A `/memories` directory driven by view/create/str_replace/insert/delete/rename. Storage is on the client. The docs tell Claude to "view memory before anything", and warn about path traversal. | **Read memory first**, plain file operations, and checking paths. | — |
+| **Cline Memory Bank / Letta MemFS / Basic Memory** | Plain Markdown files, sometimes in git, which the agent keeps up to date itself. Basic Memory adds a SQLite index. | **Human-readable Markdown that the agent curates** and the user can edit or diff. | Vector databases and knowledge graphs: our data is small, a few hundred facts at most. |
+
+### Our design: a `career/` folder the user owns
+
+It sits next to `resume.json`, in the `resumeDir` from `userConfig`:
+
+```
+career/
+  MEMORY.md          index, under 150 lines: one line per file and per open thread. Every skill reads it first.
+  facts.md           the evidence bank: achievements, numbers and stories, each with source + date + status
+  preferences.md     target roles, locations, tone, words to avoid, what never to mention
+  feedback.md        corrections the user made ("don't say spearheaded", "keep it to one page")
+  applications.json  the tracker format we already have
+  ads/<company>-<role>.md   saved job ads, so a follow-up can re-tailor or prepare for an interview
+```
+
+**Rules (they extend the iron rules):**
+
+1. **Facts have a status.** Each entry in `facts.md` is `confirmed` (the user said so) or `unconfirmed` (imported or inferred). `tailor`, `bullets` and `cover-letter` may only use what is in `resume.json` or confirmed in `facts.md`. That makes "never invent" *checkable*, which no competitor does.
+   - Example line: `- Cut checkout latency 40% (p95, 2024) — source: user, 2026-12-06 — confirmed`
+2. **Skills write memory at known moments, not on every tool call.**
+   - The end of `interview` writes facts and preferences.
+   - A user correction is written to `feedback.md` straight away.
+   - `tailor` saves the ad and offers to log the application.
+   - This replaces claude-mem's worker and observer: there's no extra model and no extra cost.
+3. **Read with progressive disclosure.** First the index, then only the files the task needs. `recall <query>` greps the files and returns matching lines with their file and line number, and only then the full entries. It's the same 3 layers, with no database: grep is enough at this size.
+4. **Private stays private.**
+   - Text inside `<private>…</private>` is never written to memory.
+   - Salary, health and immigration status are not stored unless the user asks.
+   - Nothing leaves the folder. There's no telemetry and no sync; git is the user's choice.
+5. **Memory is curated, not just appended.** `remember review`:
+   - merges duplicates,
+   - marks a fact stale when the resume contradicts it,
+   - asks the user to confirm `unconfirmed` items,
+   - keeps `MEMORY.md` under its cap.
+6. **Paths are checked.** Writes stay inside `career/`, following the memory-tool guidance on path traversal.
+
+### New skills from this
+
+| Skill | Does |
+|---|---|
+| `remember` | Saves a fact, preference or correction to the right file. `remember review` curates. |
+| `recall` | The 3-layer lookup above. Other skills call it instead of reading everything. |
+| `import` | The `/learn-codebase` idea for careers: reads old CVs (PDF or DOCX), a LinkedIn data export and a GitHub profile into `facts.md` as **unconfirmed**, then walks the user through confirming them. |
+
+**No SessionStart hook still holds.** A SessionStart hook runs in every session, coding included. The `MEMORY.md`-first rule lives in the skills, so memory loads only when resume work starts.
+
+### Not doing (and why)
+
+- **Vector search or embeddings:** hundreds of short lines don't need them, and they would add a dependency.
+- **Automatic capture of every tool call:** costly and noisy, and it would record unrelated coding sessions.
+- **A cloud sync service:** against local-first. A git repo of `career/` already gives history and sync for those who want it.
