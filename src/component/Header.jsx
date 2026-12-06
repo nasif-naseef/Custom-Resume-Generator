@@ -81,11 +81,11 @@ function Header({ library, personName = "", theme, saved, themeActions, onClear,
     <header className="topbar">
       <div className="brand">
         <span className="brand-mark" aria-hidden="true">
-          R
+          S
         </span>
-        <span className="brand-name">Custom Resume Generator</span>
+        <span className="brand-name">Shortlist</span>
         <span className="brand-short" aria-hidden="true">
-          Resume
+          Shortlist
         </span>
         {library && (
           <>

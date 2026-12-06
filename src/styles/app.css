@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   Custom Resume Generator: the combined design.
+   Shortlist: the combined design.
 
    Structure: Impeccable's "Form 01". The editor is a printed application
    form: ruled cells with the label inside the top, numbered sections, the
@@ -699,7 +699,7 @@ textarea {
   font-size: 14px;
   font-weight: var(--w-strong);
 }
-/* The open resume, after the brand: "R Custom Resume Generator / Jane Doe ▾". */
+/* The open resume, after the brand: "S Shortlist / Jane Doe ▾". */
 .brand-sep {
   color: var(--bar-ink-2);
   opacity: 0.6;

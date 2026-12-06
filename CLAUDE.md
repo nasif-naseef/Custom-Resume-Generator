@@ -1,6 +1,6 @@
-# Custom Resume Generator
+# Shortlist
 
-A local-first resume builder. React 19 and Vite 8. It edits a resume next to a live A4/Letter preview, then prints it to PDF through the browser. There is no server, account or AI call in the app. Everything lives in `localStorage`.
+Shortlist (formerly Custom Resume Generator; the GitHub repo still has the old name) is a local-first resume builder. React 19 and Vite 8. It edits a resume next to a live A4/Letter preview, then prints it to PDF through the browser. There is no server, account or AI call in the app. Everything lives in `localStorage`.
 
 ## Commands
 
@@ -35,7 +35,7 @@ A local-first resume builder. React 19 and Vite 8. It edits a resume next to a l
   - The first resume is `resume:v2`. Others are `resume:v2:<id>`, listed in `resumes:index` = `{active, items: [{id, name}]}`. The first resume's id is `"main"`.
   - Applications are under `jobs:v1`.
   - Changing a key loses users' data, so add a migration instead (see `migrateLegacyStorage`).
-- **Backup file:** `{format: "custom-resume-generator", version: 1, exportedAt, name, resume}`. Importing always creates a new resume and never overwrites one. If the format id changes, keep accepting the old one.
+- **Backup file:** `{format: "shortlist", version: 1, exportedAt, name, resume}`. The old id `"custom-resume-generator"` must keep importing (`LEGACY_BACKUP_FORMATS`). Importing always creates a new resume and never overwrites one.
 - **The preview is the PDF.** Page count in the preview must match the printed PDF. After any change to `resumestyling.css` or `preview/`, check a printed PDF in all three modes, not just the tests.
 
 ## Conventions

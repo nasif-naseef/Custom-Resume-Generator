@@ -12,7 +12,7 @@ const printButton = () => screen.getByRole("button", { name: "Print / PDF" });
 
 test("renders the editor with Profile selected and Print disabled while empty", () => {
   render(<App />);
-  expect(screen.getByText(/custom resume generator/i, { selector: "span" })).toBeInTheDocument();
+  expect(screen.getByText(/^shortlist$/i, { selector: "span.brand-name" })).toBeInTheDocument();
   expect(tab("Profile")).toHaveAttribute("aria-selected", "true");
   expect(printButton()).toBeDisabled();
   expect(screen.getByText(/your resume starts here/i)).toBeInTheDocument();

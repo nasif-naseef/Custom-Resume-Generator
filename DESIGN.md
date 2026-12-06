@@ -1,5 +1,5 @@
 ---
-name: Custom Resume Generator
+name: Shortlist
 description: One application form, filled in three hands. The look follows the audience mode; the structure never moves.
 colors:
   dev-ink: "#0b0b0b"
@@ -164,7 +164,7 @@ components:
     rounded: "{rounded.pill}"
 ---
 
-# Design System: Custom Resume Generator
+# Design System: Shortlist
 
 ## Overview
 

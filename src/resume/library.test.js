@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  INDEX_KEY, MAIN_ID, backupFile, createResume, deleteResume, importResume, keyFor, loadIndex, parseBackup, renameResume,
+  BACKUP_FORMAT, INDEX_KEY, MAIN_ID, backupFile, createResume, deleteResume, importResume, keyFor, loadIndex, parseBackup, renameResume,
 } from "./library";
 import { STORAGE_KEY, saveResume, emptyResume, loadResume } from "./model";
 
@@ -69,4 +69,15 @@ describe("backup files", () => {
 it("names an unnamed import so it can't be confused with the original", () => {
   const next = importResume(loadIndex(localStorage), parseBackup(JSON.stringify({ info: { name: "Jane" } })), localStorage);
   expect(next.items[1].name).toBe("Jane (imported)");
+});
+
+it("backups saved under the old name still import", () => {
+  const old = { format: "custom-resume-generator", version: 1, name: "Old file", resume: { info: { name: "Sam Lee" } } };
+  const { resume, name } = parseBackup(JSON.stringify(old));
+  expect(resume.info.name).toBe("Sam Lee");
+  expect(name).toBe("Old file");
+});
+
+it("new backups use the shortlist format id", () => {
+  expect(BACKUP_FORMAT).toBe("shortlist");
 });

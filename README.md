@@ -1,4 +1,6 @@
-# Custom Resume Generator
+# Shortlist
+
+*Get shortlisted.* A resume builder that runs in your browser, and soon a plugin for Claude ("Shortlist for Claude").
 
 Build a resume in the browser, pick a theme and font, and print it (or save it as PDF).
 Everything you type is saved in your browser's localStorage.

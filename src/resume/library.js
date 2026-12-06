@@ -69,7 +69,9 @@ export function deleteResume(index, id, storage = window.localStorage) {
 
 // ---- backup files ----
 
-export const BACKUP_FORMAT = "custom-resume-generator";
+export const BACKUP_FORMAT = "shortlist";
+// Files saved before the rename to Shortlist carry the old id; keep reading them.
+export const LEGACY_BACKUP_FORMATS = ["custom-resume-generator"];
 
 export function backupFile(id, name, storage = window.localStorage) {
   const resume = loadResume(storage, keyFor(id));
@@ -91,7 +93,7 @@ export function parseBackup(text) {
     throw new Error("That file isn't a resume backup: it isn't valid JSON.");
   }
   if (!isObject(data)) throw new Error("That file isn't a resume backup.");
-  const wrapped = data.format === BACKUP_FORMAT;
+  const wrapped = data.format === BACKUP_FORMAT || LEGACY_BACKUP_FORMATS.includes(data.format);
   const resume = normalizeResume(wrapped ? data.resume : data);
   if (isResumeEmpty(resume)) throw new Error("That file has no resume content in it.");
   return { resume, name: wrapped && typeof data.name === "string" ? data.name : "" };

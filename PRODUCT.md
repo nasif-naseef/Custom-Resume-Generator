@@ -70,7 +70,7 @@ The structure is the same in all three, so switching mode never moves the layout
 
 ## Brand Commitments
 
-- Name: "Custom Resume Generator". Source link to the GitHub repository in the header.
+- Name: "Shortlist" (the web app); the Claude plugin is "Shortlist for Claude". Renamed from "Custom Resume Generator" on 2026-12-06; the GitHub repository keeps its old name until the owner renames it. Source link to the GitHub repository in the header.
 - No other binding brand assets. The old warm-paper editorial look (cream, serif display, ink-blue) remains an anti-reference *(from brief)*.
 - The three source designs live, unchanged, in `designs/impeccable/`, `designs/taste/` and `designs/emil/`.
 
