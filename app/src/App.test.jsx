@@ -530,6 +530,32 @@ test("applications are tracked with status, filtered, saved and linked to a resu
   expect(JSON.parse(localStorage.getItem("jobs:v1"))).toHaveLength(1);
 });
 
+test("applications files from the plugin open, add only what's new, and keep the file name of the resume sent", async () => {
+  const user = userEvent.setup({ applyAccept: false });
+  render(<App />);
+  await user.click(screen.getByRole("button", { name: "Applications" }));
+  expect(screen.getByRole("button", { name: "Save file" })).toBeDisabled();
+
+  const file = {
+    format: "shortlist-applications",
+    version: 1,
+    applications: [{ id: "k3j9x2ab", status: "applied", company: "Acme", role: "PM", resume: "resume.acme.json" }],
+  };
+  const input = screen.getByLabelText("Open an applications file");
+  await user.upload(input, new File([JSON.stringify(file)], "applications.json", { type: "application/json" }));
+  expect(screen.getByText("Added 1 application.")).toHaveAttribute("role", "status");
+  expect(screen.getByRole("listitem", { name: "PM at Acme" })).toBeInTheDocument();
+  expect(screen.getByLabelText("Resume sent")).toHaveDisplayValue("resume.acme.json");
+
+  await user.upload(input, new File([JSON.stringify(file)], "applications.json", { type: "application/json" }));
+  expect(screen.getByText(/^Nothing new to add. 1 application was already here/)).toHaveAttribute("role", "status");
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+
+  await user.upload(input, new File(["{"], "x.json", { type: "application/json" }));
+  expect(screen.getByRole("alert")).toHaveTextContent("isn't valid JSON");
+  expect(JSON.parse(localStorage.getItem("jobs:v1"))[0].resume).toBe("resume.acme.json");
+});
+
 test("the page language translates headings and 'Present' but not what was typed", async () => {
   const user = userEvent.setup();
   render(<App />);

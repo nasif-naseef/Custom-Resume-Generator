@@ -1,7 +1,7 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import Field from "./editor/Field";
 import { Icon } from "./icons";
-import { STATUSES, STATUS_LABELS, useJobs } from "../resume/jobs";
+import { STATUSES, STATUS_LABELS, applicationsFile, parseApplications, useJobs } from "../resume/jobs";
 import { safeHref } from "../resume/inline";
 import { describe } from "../resume/library";
 
@@ -24,9 +24,12 @@ function SelectField({ label, value, onChange, children }) {
 // Applications you're tracking, across all your resumes. Filter by status;
 // each one is a card like a resume entry. Stays in this browser.
 function JobTracker({ library }) {
-  const { jobs, saved, add, update, remove } = useJobs();
+  const { jobs, saved, add, update, remove, importJobs } = useJobs();
   const [filter, setFilter] = useState("all");
+  const [fileMessage, setFileMessage] = useState({ text: "", error: false });
+  const fileRef = useRef(null);
   const resumes = library.index.items.map((item) => describe(item));
+  const resumeIds = new Set(resumes.map((r) => r.id));
   const counts = Object.fromEntries(STATUSES.map((s) => [s, jobs.filter((j) => j.status === s).length]));
   const shown = filter === "all" ? jobs : jobs.filter((j) => j.status === filter);
 
@@ -37,6 +40,34 @@ function JobTracker({ library }) {
   };
   const onRemove = (job) => {
     if (isBlank(job) || window.confirm(`Remove the application to ${job.company || "this company"}?`)) remove(job.id);
+  };
+
+  const download = () => {
+    const { filename, text } = applicationsFile(jobs);
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: filename });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+
+  const onFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // picking the same file again still fires
+    if (!file) return;
+    try {
+      const { added, skipped } = importJobs(parseApplications(await file.text()));
+      setFilter("all");
+      const plural = (n) => `${n} application${n === 1 ? "" : "s"}`;
+      const text = [
+        added ? `Added ${plural(added)}.` : "Nothing new to add.",
+        skipped ? `${plural(skipped)} ${skipped === 1 ? "was" : "were"} already here and kept as they are.` : "",
+      ];
+      setFileMessage({ text: text.filter(Boolean).join(" "), error: false });
+    } catch (err) {
+      setFileMessage({ text: err.message, error: true });
+    }
   };
 
   return (
@@ -117,6 +148,7 @@ function JobTracker({ library }) {
                   />
                   <SelectField label="Resume sent" value={job.resume} onChange={(v) => update(job.id, "resume", v)}>
                     <option value="">Not sent yet</option>
+                    {job.resume && !resumeIds.has(job.resume) && <option value={job.resume}>{job.resume}</option>}
                     {resumes.map((r) => (
                       <option key={r.id} value={r.id}>
                         {r.title}
@@ -140,6 +172,34 @@ function JobTracker({ library }) {
           })}
         </ul>
       )}
+
+      <div className="jobs-file">
+        <p className="section-hint">
+          Save a file to keep a copy. Open <code>applications.json</code> to add applications from another computer or from the
+          Shortlist plugin.
+        </p>
+        <div className="resume-actions resume-actions-2">
+          <button type="button" className="btn btn-secondary" onClick={download} disabled={jobs.length === 0}>
+            <Icon name="download" />
+            Save file
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => fileRef.current?.click()}>
+            <Icon name="upload" />
+            Open file
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            aria-label="Open an applications file"
+            onChange={onFile}
+          />
+        </div>
+        <p className={fileMessage.error ? "field-error" : "section-hint"} role={fileMessage.error ? "alert" : "status"}>
+          {fileMessage.text}
+        </p>
+      </div>
     </div>
   );
 }

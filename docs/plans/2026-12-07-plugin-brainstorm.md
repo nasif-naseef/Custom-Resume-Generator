@@ -495,3 +495,12 @@ Overall 0.98 with the plugin, **+0.32 over the baseline** (Sonnet, 2 runs per ar
   - Under `/tmp` the sandbox denies writes (`EROFS`), so set `TMPDIR` elsewhere.
   - Always pass `--no-publish`, because the default uploads the report.
 - **The evals workflow is manual (`workflow_dispatch`)** and needs an `ANTHROPIC_API_KEY` secret. Running it on every push would cost money for every typo fix.
+
+## The editor reads and writes applications.json (2026-12-06, overnight)
+
+The Applications view now has **Save file** and **Open file**, using the plugin's `applications.json` format (`{format: "shortlist-applications", version: 1, applications}`). A bare array also opens.
+
+**Decisions:**
+- **Opening a file only adds; it never overwrites.** Applications whose `id` is already here are kept as they are, and the message says how many were skipped. This matches the resume import rule (always a new resume, never a replacement). It means opening an older copy can't undo edits made in the browser.
+- **The plugin's `resume` value is a file name** (`resume.acme.json`), while the editor stores a resume id. A value that isn't one of this browser's resumes now shows as its own option in "Resume sent" instead of disappearing, so nothing the agent wrote is lost.
+- **The buttons sit in a footer under the list**, like the Backup group in the resume switcher, so "Add application" stays the one primary action. Checked at 1440px and 390px.

@@ -35,6 +35,40 @@ export function normalizeJobs(raw) {
   });
 }
 
+// ---- the applications file ----
+// The same items in a versioned wrapper. The Shortlist plugin's
+// track-applications skill writes this file, so agents and the editor share it.
+export const APPLICATIONS_FORMAT = "shortlist-applications";
+
+export function applicationsFile(jobs) {
+  return {
+    filename: "applications.json",
+    text: JSON.stringify({ format: APPLICATIONS_FORMAT, version: 1, applications: jobs }, null, 2) + "\n",
+  };
+}
+
+export function parseApplications(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("That file isn't an applications file: it isn't valid JSON.");
+  }
+  const list = isObject(data) && data.format === APPLICATIONS_FORMAT ? data.applications : data;
+  if (!Array.isArray(list)) throw new Error("That file isn't an applications file.");
+  const jobs = normalizeJobs(list);
+  if (jobs.length === 0) throw new Error("That file has no applications in it.");
+  return jobs;
+}
+
+// Adds the applications that aren't here yet; never changes one that is, so
+// opening a file twice, or an older copy, can't undo your edits.
+export function mergeJobs(current, incoming) {
+  const have = new Set(current.map((j) => j.id));
+  const added = incoming.filter((j) => !have.has(j.id));
+  return { jobs: [...added, ...current], added: added.length, skipped: incoming.length - added.length };
+}
+
 export function loadJobs(storage = window.localStorage) {
   try {
     return normalizeJobs(JSON.parse(storage.getItem(JOBS_KEY)));
@@ -68,6 +102,18 @@ export function useJobs() {
     []
   );
   const remove = useCallback((id) => setJobs((list) => list.filter((j) => j.id !== id)), []);
+  // Merges outside the updater so the counts can be returned (StrictMode runs updaters twice).
+  const importJobs = useCallback(
+    (incoming) => {
+      const result = mergeJobs(jobs, incoming);
+      setJobs(result.jobs);
+      return result;
+    },
+    [jobs]
+  );
 
-  return useMemo(() => ({ jobs, saved, add, update, remove }), [jobs, saved, add, update, remove]);
+  return useMemo(
+    () => ({ jobs, saved, add, update, remove, importJobs }),
+    [jobs, saved, add, update, remove, importJobs]
+  );
 }

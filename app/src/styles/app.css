@@ -963,6 +963,17 @@ textarea {
   gap: var(--stack-gap);
   list-style: none;
 }
+.jobs-file {
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.jobs-file p:empty {
+  display: none;
+}
 .jobs-empty {
   padding: 32px 16px;
   border: 1px dashed var(--rule-strong);
