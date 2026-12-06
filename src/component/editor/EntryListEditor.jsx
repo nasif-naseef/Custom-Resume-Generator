@@ -13,8 +13,31 @@ function renderField(field, entry, onChange) {
       </div>
     );
   }
-  const { key, ...props } = field;
+  const { key, present, ...props } = field;
+  if (present) return <EndDateField key={key} {...props} value={entry[key]} onChange={(v) => onChange(key, v)} />;
   return <Field key={key} {...props} value={entry[key]} onChange={(v) => onChange(key, v)} />;
+}
+
+export const PRESENT = "Present";
+
+// The end date of something still going on. "Present" is stored as the date
+// itself, so the resume, old saves and a hand-typed "Present" all agree.
+function EndDateField({ value, onChange, ...props }) {
+  const current = value.trim().toLowerCase() === PRESENT.toLowerCase();
+  return (
+    <Field
+      {...props}
+      value={current ? PRESENT : value}
+      onChange={onChange}
+      disabled={current}
+      aside={
+        <label className="field-check">
+          <input type="checkbox" checked={current} onChange={(e) => onChange(e.target.checked ? PRESENT : "")} />
+          <span>Present</span>
+        </label>
+      }
+    />
+  );
 }
 
 // Generic editor for a list of entries (experience, education, projects, certificates).

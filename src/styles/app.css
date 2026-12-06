@@ -1171,6 +1171,34 @@ textarea {
   color: var(--ink-2);
   cursor: text;
 }
+.field-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* A small inline checkbox opposite a field's label, e.g. "Present". */
+.field-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  /* A taller hit area than it looks, without pushing the cell taller. */
+  margin: -8px -4px;
+  padding: 8px 4px;
+  font-size: 12px;
+  font-weight: var(--label-weight);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.field-check input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--signal);
+}
+.input:disabled {
+  color: var(--ink-2);
+  cursor: not-allowed;
+}
 .input {
   width: 100%;
   min-height: 30px;

@@ -281,3 +281,20 @@ test("switching audience mode drops a custom order but keeps hidden sections", a
   const saved = JSON.parse(localStorage.getItem("resume:v2"));
   expect(saved.sections).toEqual({ order: null, hidden: ["achievements"] });
 });
+
+test("'Present' marks a current role and locks its end date", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(tab(/^experience/i));
+  await user.type(screen.getByLabelText("Job title"), "Engineer");
+  await user.type(screen.getByLabelText("From"), "2021");
+  const to = screen.getByLabelText("To");
+  await user.type(to, "2023");
+  await user.click(screen.getByRole("checkbox", { name: "Present" }));
+  expect(to).toBeDisabled();
+  expect(to).toHaveValue("Present");
+  expect(within(preview()).getByText("2021 – Present")).toBeInTheDocument();
+  await user.click(screen.getByRole("checkbox", { name: "Present" }));
+  expect(to).toBeEnabled();
+  expect(to).toHaveValue("");
+});

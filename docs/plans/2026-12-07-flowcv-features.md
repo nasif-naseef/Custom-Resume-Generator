@@ -63,3 +63,12 @@ Each entry is written when its step is done: the decision, then why.
 - **Hidden sections keep their tab, marked "––" and greyed, plus a note in the editor with "Show on resume".** Why: hiding is a layout choice, not deletion. The content must stay reachable, and the note explains why typing there no longer changes the page.
 - **Arrange lives in the section grid's empty eighth cell, as a popover with checkboxes and up/down buttons, and no drag.** Why: the cell already explained print order, so the control sits where the numbers it changes are. Buttons work with the keyboard and on touch with no drag library. Moves are instant (no animation), because they're repeated actions and the tab numbers already show the change.
 - **Tests:** a model test for normalising and for `visibleSections`; app tests for hide/show, reorder, persistence, reset, and mode-switch behaviour. jsdom doesn't open native popovers, so the panel's buttons are queried with `hidden: true`. Result: 64/64 pass, the build passes, and the browser check shows no console errors and no overflow.
+
+### Step 2: "Present" for current roles (done)
+
+- **No new field: "Present" is stored as the `to` value itself.** The checkbox is checked whenever `to` reads "present" (any case). Checking it writes "Present"; unchecking clears the field. Why: every entry field is a string, and the blank-entry, has-content and undo checks all rely on that. A boolean would have touched all of them. A hand-typed "Present" from older saves also lights the checkbox, so old data and new agree with no migration.
+- **On both experience and education.** Why: FlowCV offers it on both, and "Sep 2023 – Present" for a degree in progress is normal.
+- **The To input is disabled while "Present" is checked, rather than hidden.** Why: the cell stays the same size, so nothing shifts, and the word "Present" stays visible exactly as it will print.
+- **The checkbox sits on the label row, opposite "To", with a hit area bigger than it looks.** Why: it belongs to that one field. A separate row would make every entry taller for a control most entries don't use.
+- **The English word is stored for now.** Step 10, resume language, will translate it at render time. That's why it's a stored constant (`PRESENT`) and not free text.
+- **Tests:** checking locks and fills the field, the preview shows "2021 – Present", and unchecking clears it. 65/65 pass, the build passes, and the browser check covers all three modes with no errors.

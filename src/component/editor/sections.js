@@ -10,7 +10,7 @@ export const ENTRY_EDITORS = {
       { key: "company", label: "Company", placeholder: "Acme Inc." },
       { row: [
         { key: "from", label: "From", placeholder: "Jan 2021" },
-        { key: "to", label: "To", placeholder: "Present" },
+        { key: "to", label: "To", placeholder: "Mar 2024", present: true },
       ] },
       { key: "expdesc", label: "What you did", placeholder: "Led the redesign of…\nCut onboarding time by 30%…", multiline: true, help: "Each line becomes a bullet point." },
     ],
@@ -25,7 +25,7 @@ export const ENTRY_EDITORS = {
       { key: "course", label: "Course", placeholder: "BSc Computer Science" },
       { row: [
         { key: "from", label: "From", placeholder: "Sep 2016" },
-        { key: "to", label: "To", placeholder: "Jun 2020" },
+        { key: "to", label: "To", placeholder: "Jun 2020", present: true },
       ] },
       { key: "ach", label: "Highlights", placeholder: "First-class honours\nThesis on…", multiline: true, help: "Each line becomes a bullet point." },
     ],
