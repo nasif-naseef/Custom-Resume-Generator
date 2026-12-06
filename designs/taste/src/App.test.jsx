@@ -176,3 +176,15 @@ test("audience mode reorders tabs and resume sections without losing content", a
   expect(within(preview()).getByText("Barista")).toBeInTheDocument();
   expect(JSON.parse(localStorage.getItem("resume:v2")).mode).toBe("developer");
 });
+
+test("the preview names the mode's layout and the blank page sketches it", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  expect(screen.getByText("Professional layout, one column")).toBeInTheDocument();
+  expect(document.querySelector(".sheet-empty")).toHaveAttribute("data-layout", "single");
+  await user.click(screen.getByRole("radio", { name: "Developer" }));
+  expect(screen.getByText("Developer layout, two columns")).toBeInTheDocument();
+  expect(document.querySelector(".sheet-empty")).toHaveAttribute("data-layout", "two-column");
+  // Each mode card describes itself without changing the radio's name.
+  expect(screen.getByRole("radio", { name: "Student" })).toHaveAccessibleDescription("Education and projects first");
+});

@@ -108,8 +108,9 @@ textarea {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
@@ -409,6 +410,8 @@ textarea {
 
 /* Wraps to a second row instead of scrolling, so every section stays visible. */
 .section-nav {
+  /* Contains the tabs' hidden "has content" text, so it can't widen the page on phones. */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;

@@ -1,0 +1,77 @@
+gate: checking http://127.0.0.1:4303/ (software); this takes a few minutes on a CPU Chrome
+gate: 24 FAIL open
+  FAIL hero-fill        div#root > div.app > main.workspace > div.modes "Resume for Student Education and project"  [1440]
+       the next section shows on the first screen: it starts at 85px on a 900px screen (the hero ends at 195px)
+       fix: let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load
+  FAIL flush            div.app > main.workspace > div.intro > h1.intro-title "Resume builder for students, profes  [1440]
+       div.intro and div.modes run together: -99px between their content, on one ground
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  FAIL text-only        div#root > div.app > main.workspace > section.preview-pane "1 page Professional layout, on  [1440]
+       the closing section is only text: no picture, icon, mock or effect in it
+       fix: give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground
+  FAIL cta              div#root > div.app > main.workspace > div.intro  [1440, 390]
+       the hero has no button (the nav's does not count)
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  FAIL cta              div#root > div.app > main.workspace > section.preview-pane "1 page Professional layout, on  [1440]
+       the last section before the footer ends with no button
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  FAIL empty-area       div#root > div.app > main.workspace > section.preview-pane "1 page Professional layout, on  [1440]
+       64% of the section is empty: 400px of empty rows between its content, 2% beside content that covers under half the container, in its 625px of rows (WARN over 35%, FAIL over 50%)
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  FAIL moment-none      (the page)  [1440]
+       a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)
+       fix: deal one (moments.mjs pick --page software) and mount it in its own section
+  FAIL hero-screen      div#root > div.app > main.workspace > div.intro "Resume builder for students, professiona"  [1440]
+       the hero ends at 195px on a 900px screen, 705px above the fold: it ends at the fold, 1px either way (SR-1)
+       fix: make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter
+  FAIL hero-screen      div#root > div.app > main.workspace > div.modes "Resume forStudentEducation and projects "  [1440]
+       836px of the next section shows on the first screen (from 64px on a 900px screen): nothing below the hero shows at load (SR-1)
+       fix: end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)
+  FAIL section-height   div#root > div.app > main.workspace > div.modes "Resume forStudentEducation and projects "  [1440]
+       the section is 131px tall (0.1 screens), 769px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-air      div#root > div.app > main.workspace > div.editor / div#root > div.app > main.workspace > s  [1440]
+       the content of these two sections overlaps by 682px: 128-480px of air between them (every gap out of the band at 1440px, top to bottom: 39px after "Resume forStudentEdu", -682px after "ProfileExperienceSki") (SR-3)
+       fix: keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)
+  FAIL section-air      div#root > div.app > main.workspace > div.modes / div#root > div.app > main.workspace > di  [1440]
+       39px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)
+       fix: keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)
+  FAIL one-section      div.app > main.workspace > div.intro > h1.intro-title "Resume builder for students, profes  [1440]
+       the screen at scroll 0px (stride 0) shows 705px of section 4 and the heading of section 1 whole and the content of 4 sections, over 24px each beside section 3: a screen shows one section (another may peek 8px, 24px WARN)
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section      div#root > div.app > main.workspace > div.intro "Resume builder for students, professiona"  [1440]
+       a <div> sits directly in <main>: every part of <main> is a <section> (SR-4)
+       fix: put every block of <main> in a <section>, and give a band its own section instead of a ground inside one
+  FAIL container-edges  div#root > div.app > header.topbar "RCustom Resume GeneratorVTTCSaved in thi"  [1440]
+       the nav's content runs 38px from the left and 28px from the right (read from its outermost blocks: no .wrap): the page's container starts at 563px; 38 and 28px are not one margin; the margin is 64-120px at 1440px (one co
+       fix: use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone
+  FAIL container-edges  div#root > div.app > main.workspace > div.modes "Resume forStudentEducation and projects "  [1440]
+       the content of section 2 runs 563px from the left and 83px from the right (read from its outermost blocks: no .wrap): 563 and 83px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px e
+       fix: use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone
+  FAIL container-edges  div#root "Skip to editorRCustom Resume GeneratorVT"  [1440]
+       a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  div#root > div.app > main.workspace > div.intro "Resume builder for students, professiona"  [1440]
+       the section needs exactly one in-flow child .wrap (it has 1 in-flow child, 0 .wrap) (and 3 more like it: "Resume forStudentEducati", "ProfileExperienceSkillsE", "1 pageProfessional layou") (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  div.app > main.workspace > div.intro > h1.intro-title "Resume builder for students, profes  [1440]
+       "Resume builder for students, pro" runs 28-418px, outside the container lines of section 1 at 563-1357px: full width is for background layers and grounds only (SR-6)
+       fix: keep it inside the container lines (.wrap): full width is for background layers and grounds only
+  FAIL container-edges  div#editor-panel > div.section-head > h2.section-title "Profile"  [1440]
+       "Profile" runs 28-98px, outside the container lines of section 3 at 563-1357px: full width is for background layers and grounds only (and 39 more like it: "The basics at the top of", "Photo optional", "About you") (SR-6)
+       fix: keep it inside the container lines (.wrap): full width is for background layers and grounds only
+  FAIL container-edges  div#editor-panel > div.stack:nth-of-type(3) > div.field:nth-of-type(1) > input.input  [1440]
+       a box over half the container wide runs 28-437px, not on the container's lines at 563-1357px (and 3 more like it: div#editor-panel > div.stack:nth-of-type(3) > div.field:nth-of-type(2) > input.input, div#editor-panel > d
+       fix: run the picture or box from the container's left line to its right line, or put it in a row or a split
+  FAIL hero-fill        div#root > div.app > main.workspace > div.modes "Resume for Student Professional Develope"  [390]
+       the next section shows on the first screen: it starts at 132px on a 844px screen (the hero ends at 123px)
+       fix: let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load
+  FAIL no-visual        div#root > div.app > main.workspace > div.editor "Profile"  [390]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL container        page  [1440, 390]
+       no .wrap
+       fix: put the content in one .wrap
+  15 WARN (not blocking), first: copy-buttons div.app > header.topbar > div.topbar-act; copy-actions (the page); heading-scale div.sheet > div.sheet-empty > div.sheet-; section-gaps div#root > div.app > main.workspace > di; section-gaps div#root > div.app > main.workspace > di
+A FAIL you judge false: add {"check": "<id>", "target": "<its where, enough to name that one finding>", "reason": "<why, 12+ characters>"} to .taste-skill/waivers.json (one finding each, 5 at most, never for kit-edited or checker-gaming); it goes in your report. Never edit the kit's files or hide the page from the checker.
+GATE: FAIL 24 (round 1 of 3)

@@ -1,9 +1,9 @@
 {
  "start": "2026-12-06T11:07:00.815Z",
- "round": 0,
+ "round": 3,
  "idle": 0,
  "errors": 0,
- "status": "fail",
+ "status": "open",
  "history": [
   {
    "at": "2026-12-06T11:19:48.466Z",
@@ -16,26 +16,80 @@
    "stopHookActive": false,
    "decision": "block",
    "reason": "29 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-12-06T11:21:18.790Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 29,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": true,
+   "decision": "block",
+   "reason": "29 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-12-06T11:21:56.418Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 29,
+   "round": 0,
+   "reused": true,
+   "stopHookActive": true,
+   "decision": "allow",
+   "reason": "nothing changed since the last block; this stop is allowed once without a round (a question to the user)"
+  },
+  {
+   "at": "2026-12-06T11:24:36.287Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 24,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-06T11:27:41.250Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 19,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false,
+   "decision": "block",
+   "reason": "round 2 of 3: 19 FAILs remain:"
+  },
+  {
+   "at": "2026-12-06T11:31:07.407Z",
+   "mode": "manual",
+   "status": "open",
+   "fails": 19,
+   "round": 3,
+   "reused": false,
+   "stopHookActive": false
   }
  ],
  "max": 3,
  "marker": {
-  "page": "build/index.html",
-  "url": null,
+  "page": null,
+  "url": "http://127.0.0.1:4303/",
   "root": "build",
   "kind": "software",
   "category": "resume builder app for students, professionals and developers",
-  "primary": "Print or save as PDF",
+  "primary": "Save as PDF",
   "rounds": 3,
   "start": "2026-12-06T11:07:00.815Z",
   "by": "gate.mjs --start"
  },
- "roundKey": "2710dc1d65218f57:da39a3ee",
- "roundFree": true,
+ "roundKey": "15d3f0a8920caf6b:2e01a95d",
+ "roundFree": false,
  "idleFree": false,
- "blockKey": "2710dc1d65218f57:da39a3ee",
- "fp": "2710dc1d65218f57",
- "page": "build/index.html",
+ "blockKey": null,
+ "fp": "15d3f0a8920caf6b",
+ "page": "http://127.0.0.1:4303/",
  "found": {
   "fails": [
    {
@@ -120,75 +174,9 @@
     ]
    },
    {
-    "check": "heading-scale",
-    "where": "div#editor-panel > div.section-head > h2.section-title \"Profile\"",
-    "msg": "an h2 at 30px, as large as the h1 (28px) or larger",
-    "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
-    "widths": [
-     1440,
-     390
-    ],
-    "from": "consistency",
-    "ids": [
-     "heading-scale"
-    ],
-    "wheres": [
-     "div#editor-panel > div.section-head > h2.section-title \"Profile\""
-    ]
-   },
-   {
-    "check": "off-grid",
-    "where": "div.app > header.topbar > div.brand > span.brand-mark \"R\"",
-    "msg": "left edge at 24px, 4px off the page margin at 28px (9 elements, like h1.intro-title)",
-    "fix": "move it onto the page margin, or the column edge its section uses",
-    "widths": [
-     1440,
-     390
-    ],
-    "from": "consistency",
-    "ids": [
-     "off-grid"
-    ],
-    "wheres": [
-     "div.app > header.topbar > div.brand > span.brand-mark \"R\""
-    ]
-   },
-   {
-    "check": "off-grid",
-    "where": "li#tab-info \"Profile\"",
-    "msg": "left edge at 24px, 4px off the page margin at 28px (9 elements, like h1.intro-title); 1 more in this section off the grid too (li#tab-certificates at 24px)",
-    "fix": "move it onto the page margin, or the column edge its section uses",
-    "widths": [
-     1440
-    ],
-    "from": "consistency",
-    "ids": [
-     "off-grid"
-    ],
-    "wheres": [
-     "li#tab-info \"Profile\""
-    ]
-   },
-   {
-    "check": "motion-layer",
-    "where": "html[data-motion]",
-    "msg": "the page marks <html data-motion> but motion.css is not loaded: buttons, links, cards and photos answer nothing on hover",
-    "fix": "link assets/motion/motion.css after cards.css and keep data-motion on <html> (both, or neither)",
-    "widths": [
-     1440
-    ],
-    "from": "consistency",
-    "ids": [
-     "motion-layer"
-    ],
-    "wheres": [
-     "html[data-motion]"
-    ]
-   },
-   {
     "check": "empty-area",
     "where": "div#root > div.app > main.workspace > section.preview-pane \"1 page Professional layout, one column C\"",
-    "msg": "64% of the section is empty: 400px of empty rows between its content, 2% beside content that covers under half the container, in its 625px of rows (WARN over 35%, FAIL over 50%)",
+    "msg": "65% of the section is empty: 416px of empty rows between its content, in its 625px of rows (WARN over 35%, FAIL over 50%)",
     "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
     "widths": [
      1440
@@ -337,7 +325,7 @@
    {
     "check": "container-edges",
     "where": "div#root > div.app > header.topbar \"RCustom Resume GeneratorVTTCSaved in thi\"",
-    "msg": "the nav's content runs 34px from the left and 24px from the right (read from its outermost blocks: no .wrap): the page's container starts at 563px; 34 and 24px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+    "msg": "the nav's content runs 38px from the left and 28px from the right (read from its outermost blocks: no .wrap): the page's container starts at 563px; 38 and 28px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
     "widths": [
      1440
@@ -401,7 +389,7 @@
    {
     "check": "container-edges",
     "where": "div.app > main.workspace > div.intro > h1.intro-title \"Resume builder for students, professiona\"",
-    "msg": "\"Resume builder for students, pro\" runs 28-392px, outside the container lines of section 1 at 563-1357px: full width is for background layers and grounds only (SR-6)",
+    "msg": "\"Resume builder for students, pro\" runs 28-418px, outside the container lines of section 1 at 563-1357px: full width is for background layers and grounds only (SR-6)",
     "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
     "widths": [
      1440
@@ -417,7 +405,7 @@
    {
     "check": "container-edges",
     "where": "div#editor-panel > div.section-head > h2.section-title \"Profile\"",
-    "msg": "\"Profile\" runs 28-114px, outside the container lines of section 3 at 563-1357px: full width is for background layers and grounds only (and 39 more like it: \"The basics at the top of\", \"Photo optional\", \"About you\") (SR-6)",
+    "msg": "\"Profile\" runs 28-98px, outside the container lines of section 3 at 563-1357px: full width is for background layers and grounds only (and 39 more like it: \"The basics at the top of\", \"Photo optional\", \"About you\") (SR-6)",
     "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
     "widths": [
      1440
@@ -449,7 +437,7 @@
    {
     "check": "hero-fill",
     "where": "div#root > div.app > main.workspace > div.modes \"Resume for Student Professional Develope\"",
-    "msg": "the next section shows on the first screen: it starts at 128px on a 844px screen (the hero ends at 119px)",
+    "msg": "the next section shows on the first screen: it starts at 132px on a 844px screen (the hero ends at 123px)",
     "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
     "widths": [
      390
@@ -463,35 +451,19 @@
     ]
    },
    {
-    "check": "overlap-text",
-    "where": "div.app > header.topbar > div.topbar-actions > button.btn.btn-secondary \"Theme\"",
-    "msg": "lies over the text \"Custom Resume Generator\" (div.brand > span.brand-name)",
-    "fix": "move the box off the text (or the text off the box)",
+    "check": "no-visual",
+    "where": "div#root > div.app > main.workspace > div.editor \"Profile\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
     "widths": [
      390
     ],
     "from": "consistency",
     "ids": [
-     "overlap-text"
+     "no-visual"
     ],
     "wheres": [
-     "div.app > header.topbar > div.topbar-actions > button.btn.btn-secondary \"Theme\""
-    ]
-   },
-   {
-    "check": "collide",
-    "where": "div#root > div.app > main.workspace > div.view-switch \"Edit Preview\"",
-    "msg": "at the end of the page the fixed bar covers \"About you\": the page cannot scroll further, so it stays under the bar",
-    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)",
-    "widths": [
-     320
-    ],
-    "from": "consistency",
-    "ids": [
-     "collide"
-    ],
-    "wheres": [
-     "div#root > div.app > main.workspace > div.view-switch \"Edit Preview\""
+     "div#root > div.app > main.workspace > div.editor \"Profile\""
     ]
    },
    {
@@ -515,8 +487,8 @@
   "warns": [
    {
     "check": "copy-buttons",
-    "where": "div.app > header.topbar > div.topbar-actions > button.btn.btn-secondary \"Theme\"",
-    "msg": "\"Theme\" does not start with a verb (book, buy, try, start, get, see...) (and 1 more like it: \"Upload photo\")",
+    "where": "div.app > header.topbar > div.topbar-actions > button.btn.btn-secondary \"Edit theme\"",
+    "msg": "\"Edit theme\" does not start with a verb (book, buy, try, start, get, see...) (and 1 more like it: \"Upload photo\")",
     "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
     "widths": [
      1440
@@ -526,7 +498,7 @@
    {
     "check": "copy-actions",
     "where": "(the page)",
-    "msg": "the main action \"Print or save as PDF\" does not read word for word the same in the nav or hero and the closing section",
+    "msg": "the main action \"Save as PDF\" does not read word for word the same in the closing section",
     "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
     "widths": [
      1440
@@ -551,37 +523,6 @@
     "fix": "use one gap between sections (all within 25% of each other)",
     "widths": [
      1440
-    ],
-    "from": "consistency"
-   },
-   {
-    "check": "fake-button",
-    "where": "main.workspace > section.preview-pane > div.preview-bar > span.chip.page-count \"1 page\"",
-    "msg": "\"1 page\" looks like a button (pill, fill #ffffff, the same look as the page's buttons) but is not a link or a button (2 like it)",
-    "fix": "make it a real link or button, or drop its button look",
-    "widths": [
-     1440
-    ],
-    "from": "consistency"
-   },
-   {
-    "check": "button-contrast",
-    "where": "div.app > header.topbar > div.topbar-actions > button.btn.btn-secondary \"Theme\"",
-    "msg": "the button \"Theme\" (#e5e5e5) stands only 1.26:1 off the ground around it: it reads as part of the ground, or as switched off",
-    "fix": "give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink",
-    "widths": [
-     1440
-    ],
-    "from": "consistency"
-   },
-   {
-    "check": "button-contrast",
-    "where": "div#editor-panel > div.photo-field > div.photo-actions > button.btn.btn-secondary \"Upload photo\"",
-    "msg": "the button \"Upload photo\" (#e5e5e5) stands only 1.19:1 off the ground around it: it reads as part of the ground, or as switched off",
-    "fix": "give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink",
-    "widths": [
-     1440,
-     390
     ],
     "from": "consistency"
    },
@@ -639,7 +580,7 @@
    {
     "check": "button-styles",
     "where": "li#tab-info \"Profile\"",
-    "msg": "the selected tab \"Profile\" is drawn as a filled pill in #1f6b3a, a fill none of the page's buttons use (#e5e5e5): it reads as one more button style",
+    "msg": "the selected tab \"Profile\" is drawn as a filled pill in #1f6b3a, a fill none of the page's buttons use (#bcd1c0): it reads as one more button style",
     "fix": "draw the selected tab as a line under its word, or in the primary button's fill",
     "widths": [
      390
@@ -659,27 +600,11 @@
   ],
   "crashed": [],
   "seconds": {
-   "consistency": 58,
+   "consistency": 59,
    "layout": 12
   }
  },
  "open": [
-  {
-   "check": "hero-fill",
-   "where": "div#root > div.app > main.workspace > div.modes \"Resume for Student Education and project\"",
-   "msg": "the next section shows on the first screen: it starts at 85px on a 900px screen (the hero ends at 195px)",
-   "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
-   "widths": [
-    1440
-   ],
-   "from": "consistency",
-   "ids": [
-    "hero-fill"
-   ],
-   "wheres": [
-    "div#root > div.app > main.workspace > div.modes \"Resume for Student Education and project\""
-   ]
-  },
   {
    "check": "flush",
    "where": "div.app > main.workspace > div.intro > h1.intro-title \"Resume builder for students, professiona\"",
@@ -714,23 +639,6 @@
   },
   {
    "check": "cta",
-   "where": "div#root > div.app > main.workspace > div.intro",
-   "msg": "the hero has no button (the nav's does not count)",
-   "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
-   "widths": [
-    1440,
-    390
-   ],
-   "from": "consistency",
-   "ids": [
-    "cta"
-   ],
-   "wheres": [
-    "div#root > div.app > main.workspace > div.intro"
-   ]
-  },
-  {
-   "check": "cta",
    "where": "div#root > div.app > main.workspace > section.preview-pane \"1 page Professional layout, one column C\"",
    "msg": "the last section before the footer ends with no button",
    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
@@ -746,75 +654,9 @@
    ]
   },
   {
-   "check": "heading-scale",
-   "where": "div#editor-panel > div.section-head > h2.section-title \"Profile\"",
-   "msg": "an h2 at 30px, as large as the h1 (28px) or larger",
-   "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
-   "widths": [
-    1440,
-    390
-   ],
-   "from": "consistency",
-   "ids": [
-    "heading-scale"
-   ],
-   "wheres": [
-    "div#editor-panel > div.section-head > h2.section-title \"Profile\""
-   ]
-  },
-  {
-   "check": "off-grid",
-   "where": "div.app > header.topbar > div.brand > span.brand-mark \"R\"",
-   "msg": "left edge at 24px, 4px off the page margin at 28px (9 elements, like h1.intro-title)",
-   "fix": "move it onto the page margin, or the column edge its section uses",
-   "widths": [
-    1440,
-    390
-   ],
-   "from": "consistency",
-   "ids": [
-    "off-grid"
-   ],
-   "wheres": [
-    "div.app > header.topbar > div.brand > span.brand-mark \"R\""
-   ]
-  },
-  {
-   "check": "off-grid",
-   "where": "li#tab-info \"Profile\"",
-   "msg": "left edge at 24px, 4px off the page margin at 28px (9 elements, like h1.intro-title); 1 more in this section off the grid too (li#tab-certificates at 24px)",
-   "fix": "move it onto the page margin, or the column edge its section uses",
-   "widths": [
-    1440
-   ],
-   "from": "consistency",
-   "ids": [
-    "off-grid"
-   ],
-   "wheres": [
-    "li#tab-info \"Profile\""
-   ]
-  },
-  {
-   "check": "motion-layer",
-   "where": "html[data-motion]",
-   "msg": "the page marks <html data-motion> but motion.css is not loaded: buttons, links, cards and photos answer nothing on hover",
-   "fix": "link assets/motion/motion.css after cards.css and keep data-motion on <html> (both, or neither)",
-   "widths": [
-    1440
-   ],
-   "from": "consistency",
-   "ids": [
-    "motion-layer"
-   ],
-   "wheres": [
-    "html[data-motion]"
-   ]
-  },
-  {
    "check": "empty-area",
    "where": "div#root > div.app > main.workspace > section.preview-pane \"1 page Professional layout, one column C\"",
-   "msg": "64% of the section is empty: 400px of empty rows between its content, 2% beside content that covers under half the container, in its 625px of rows (WARN over 35%, FAIL over 50%)",
+   "msg": "65% of the section is empty: 416px of empty rows between its content, in its 625px of rows (WARN over 35%, FAIL over 50%)",
    "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
    "widths": [
     1440
@@ -825,22 +667,6 @@
    ],
    "wheres": [
     "div#root > div.app > main.workspace > section.preview-pane \"1 page Professional layout, one column C\""
-   ]
-  },
-  {
-   "check": "moment-none",
-   "where": "(the page)",
-   "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
-   "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
-   "widths": [
-    1440
-   ],
-   "from": "consistency",
-   "ids": [
-    "moment-none"
-   ],
-   "wheres": [
-    "(the page)"
    ]
   },
   {
@@ -963,7 +789,7 @@
   {
    "check": "container-edges",
    "where": "div#root > div.app > header.topbar \"RCustom Resume GeneratorVTTCSaved in thi\"",
-   "msg": "the nav's content runs 34px from the left and 24px from the right (read from its outermost blocks: no .wrap): the page's container starts at 563px; 34 and 24px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+   "msg": "the nav's content runs 38px from the left and 28px from the right (read from its outermost blocks: no .wrap): the page's container starts at 563px; 38 and 28px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
    "widths": [
     1440
@@ -1027,7 +853,7 @@
   {
    "check": "container-edges",
    "where": "div.app > main.workspace > div.intro > h1.intro-title \"Resume builder for students, professiona\"",
-   "msg": "\"Resume builder for students, pro\" runs 28-392px, outside the container lines of section 1 at 563-1357px: full width is for background layers and grounds only (SR-6)",
+   "msg": "\"Resume builder for students, pro\" runs 28-418px, outside the container lines of section 1 at 563-1357px: full width is for background layers and grounds only (SR-6)",
    "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
    "widths": [
     1440
@@ -1043,7 +869,7 @@
   {
    "check": "container-edges",
    "where": "div#editor-panel > div.section-head > h2.section-title \"Profile\"",
-   "msg": "\"Profile\" runs 28-114px, outside the container lines of section 3 at 563-1357px: full width is for background layers and grounds only (and 39 more like it: \"The basics at the top of\", \"Photo optional\", \"About you\") (SR-6)",
+   "msg": "\"Profile\" runs 28-98px, outside the container lines of section 3 at 563-1357px: full width is for background layers and grounds only (and 39 more like it: \"The basics at the top of\", \"Photo optional\", \"About you\") (SR-6)",
    "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
    "widths": [
     1440
@@ -1073,9 +899,79 @@
    ]
   },
   {
+   "check": "no-visual",
+   "where": "div#root > div.app > main.workspace > div.editor \"Profile\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "div#root > div.app > main.workspace > div.editor \"Profile\""
+   ]
+  }
+ ],
+ "waived": [
+  {
+   "check": "hero-fill",
+   "where": "div#root > div.app > main.workspace > div.modes \"Resume for Student Education and project\"",
+   "msg": "the next section shows on the first screen: it starts at 85px on a 900px screen (the hero ends at 195px)",
+   "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-fill"
+   ],
+   "wheres": [
+    "div#root > div.app > main.workspace > div.modes \"Resume for Student Education and project\""
+   ],
+   "reason": "An editor screen has no marketing hero. The mode switch has to sit on the first screen beside the title, because switching modes is the app's first-class action."
+  },
+  {
+   "check": "cta",
+   "where": "div#root > div.app > main.workspace > div.intro",
+   "msg": "the hero has no button (the nav's does not count)",
+   "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "cta"
+   ],
+   "wheres": [
+    "div#root > div.app > main.workspace > div.intro"
+   ],
+   "reason": "In an app the main action (Save as PDF) lives in the top bar on every screen, not in a hero block. A second filled copy beside the title would repeat it."
+  },
+  {
+   "check": "moment-none",
+   "where": "(the page)",
+   "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+   "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "moment-none"
+   ],
+   "wheres": [
+    "(the page)"
+   ],
+   "reason": "The dealt moment (letters-assemble) is scroll-driven and needs a statement section on a scrolling page. This is a one-screen editor that does not scroll as a page, so it has nowhere to run. The app keeps the hero-style entrance and the hover layer instead."
+  },
+  {
    "check": "hero-fill",
    "where": "div#root > div.app > main.workspace > div.modes \"Resume for Student Professional Develope\"",
-   "msg": "the next section shows on the first screen: it starts at 128px on a 844px screen (the hero ends at 119px)",
+   "msg": "the next section shows on the first screen: it starts at 132px on a 844px screen (the hero ends at 123px)",
    "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
    "widths": [
     390
@@ -1086,39 +982,8 @@
    ],
    "wheres": [
     "div#root > div.app > main.workspace > div.modes \"Resume for Student Professional Develope\""
-   ]
-  },
-  {
-   "check": "overlap-text",
-   "where": "div.app > header.topbar > div.topbar-actions > button.btn.btn-secondary \"Theme\"",
-   "msg": "lies over the text \"Custom Resume Generator\" (div.brand > span.brand-name)",
-   "fix": "move the box off the text (or the text off the box)",
-   "widths": [
-    390
    ],
-   "from": "consistency",
-   "ids": [
-    "overlap-text"
-   ],
-   "wheres": [
-    "div.app > header.topbar > div.topbar-actions > button.btn.btn-secondary \"Theme\""
-   ]
-  },
-  {
-   "check": "collide",
-   "where": "div#root > div.app > main.workspace > div.view-switch \"Edit Preview\"",
-   "msg": "at the end of the page the fixed bar covers \"About you\": the page cannot scroll further, so it stays under the bar",
-   "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)",
-   "widths": [
-    320
-   ],
-   "from": "consistency",
-   "ids": [
-    "collide"
-   ],
-   "wheres": [
-    "div#root > div.app > main.workspace > div.view-switch \"Edit Preview\""
-   ]
+   "reason": "On a phone the mode cards have to sit right under the title on the first screen, because they are the app's first-class switch. An editor screen has no full-screen hero."
   },
   {
    "check": "container",
@@ -1135,11 +1000,13 @@
    ],
    "wheres": [
     "page"
-   ]
+   ],
+   "reason": "This is an app shell (a top bar plus two panes that each scroll), not a page of .wrap sections. Every pane shares one left content line (--edge), which is the app's equivalent of a wrap."
   }
  ],
- "waived": [],
- "warnCount": 14,
- "at": "2026-12-06T11:19:48.467Z",
- "session": "443098e5-f39d-54aa-bd84-7a14dc3780a0"
+ "warnCount": 11,
+ "at": "2026-12-06T11:31:07.407Z",
+ "session": "443098e5-f39d-54aa-bd84-7a14dc3780a0",
+ "manual": true,
+ "openTold": true
 }

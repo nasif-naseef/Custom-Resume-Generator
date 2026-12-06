@@ -38,12 +38,12 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
 
   return (
     <>
-      <button type="button" className="btn btn-secondary" popoverTarget={panelId} aria-label="Theme">
+      <button type="button" className="btn btn-secondary" popoverTarget={panelId} aria-label="Edit theme">
         <span className="theme-trigger-swatch" aria-hidden="true">
           <span style={{ background: theme.primary }} />
           <span style={{ background: theme.secondary }} />
         </span>
-        <span className="btn-label-sm">Theme</span>
+        <span className="btn-label-sm">Edit theme</span>
       </button>
       <div id={panelId} popover="auto" className="theme-panel" aria-label="Theme">
         <h3 className="group-title">Colours</h3>

@@ -1,7 +1,7 @@
 {
- "page": "/home/user/Custom-Resume-Generator/designs/taste/build/index.html",
- "url": "http://127.0.0.1:5200/index.html",
- "at": "2026-12-06T11:18:38.666Z",
+ "page": "http://127.0.0.1:4303/",
+ "url": "http://127.0.0.1:4303/",
+ "at": "2026-12-06T11:29:55.596Z",
  "out": "/home/user/Custom-Resume-Generator/designs/taste/.taste-skill/gate/consistency",
  "widths": [
   {
@@ -62,62 +62,23 @@
      "fix": "add the action: a button in the hero, one on every priced item, one in the closing section"
     },
     {
-     "check": "heading-scale",
-     "sev": "FAIL",
-     "sel": "div#editor-panel > div.section-head > h2.section-title",
-     "text": "Profile",
-     "msg": "an h2 at 30px, as large as the h1 (28px) or larger",
-     "stop": 0,
-     "crop": "1440-06-heading-scale.jpg",
-     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
-    },
-    {
-     "check": "off-grid",
-     "sev": "FAIL",
-     "sel": "div.app > header.topbar > div.brand > span.brand-mark",
-     "text": "R",
-     "stop": 0,
-     "msg": "left edge at 24px, 4px off the page margin at 28px (9 elements, like h1.intro-title)",
-     "crop": "1440-07-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "FAIL",
-     "sel": "li#tab-info",
-     "text": "Profile",
-     "stop": 0,
-     "msg": "left edge at 24px, 4px off the page margin at 28px (9 elements, like h1.intro-title); 1 more in this section off the grid too (li#tab-certificates at 24px)",
-     "crop": "1440-08-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "motion-layer",
-     "sev": "FAIL",
-     "sel": "html[data-motion]",
-     "text": "",
-     "msg": "the page marks <html data-motion> but motion.css is not loaded: buttons, links, cards and photos answer nothing on hover",
-     "stop": null,
-     "fix": "link assets/motion/motion.css after cards.css and keep data-motion on <html> (both, or neither)"
-    },
-    {
      "check": "empty-area",
      "sev": "FAIL",
      "sel": "div#root > div.app > main.workspace > section.preview-pane",
      "text": "1 page Professional layout, one column C",
-     "msg": "64% of the section is empty: 400px of empty rows between its content, 2% beside content that covers under half the container, in its 625px of rows (WARN over 35%, FAIL over 50%)",
+     "msg": "65% of the section is empty: 416px of empty rows between its content, in its 625px of rows (WARN over 35%, FAIL over 50%)",
      "stop": 0,
-     "crop": "1440-09-empty-area.jpg",
+     "crop": "1440-06-empty-area.jpg",
      "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)"
     },
     {
      "check": "copy-buttons",
      "sev": "WARN",
      "sel": "div.app > header.topbar > div.topbar-actions > button.btn.btn-secondary",
-     "text": "Theme",
-     "msg": "\"Theme\" does not start with a verb (book, buy, try, start, get, see...) (and 1 more like it: \"Upload photo\")",
+     "text": "Edit theme",
+     "msg": "\"Edit theme\" does not start with a verb (book, buy, try, start, get, see...) (and 1 more like it: \"Upload photo\")",
      "stop": 0,
-     "crop": "1440-10-copy-buttons.jpg",
+     "crop": "1440-07-copy-buttons.jpg",
      "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")"
     },
     {
@@ -125,7 +86,7 @@
      "sev": "WARN",
      "sel": "(the page)",
      "text": "",
-     "msg": "the main action \"Print or save as PDF\" does not read word for word the same in the nav or hero and the closing section",
+     "msg": "the main action \"Save as PDF\" does not read word for word the same in the closing section",
      "stop": null,
      "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close"
     },
@@ -136,7 +97,7 @@
      "text": "",
      "stop": 0,
      "msg": "the sections overlap by 99px",
-     "crop": "1440-11-section-gaps.jpg",
+     "crop": "1440-08-section-gaps.jpg",
      "fix": "use one gap between sections (all within 25% of each other)"
     },
     {
@@ -146,38 +107,8 @@
      "text": "",
      "stop": 0,
      "msg": "the sections overlap by 682px",
-     "crop": "1440-12-section-gaps.jpg",
+     "crop": "1440-09-section-gaps.jpg",
      "fix": "use one gap between sections (all within 25% of each other)"
-    },
-    {
-     "check": "fake-button",
-     "sev": "WARN",
-     "sel": "main.workspace > section.preview-pane > div.preview-bar > span.chip.page-count",
-     "text": "1 page",
-     "stop": 0,
-     "msg": "\"1 page\" looks like a button (pill, fill #ffffff, the same look as the page's buttons) but is not a link or a button (2 like it)",
-     "crop": "1440-13-fake-button.jpg",
-     "fix": "make it a real link or button, or drop its button look"
-    },
-    {
-     "check": "button-contrast",
-     "sev": "WARN",
-     "sel": "div.app > header.topbar > div.topbar-actions > button.btn.btn-secondary",
-     "text": "Theme",
-     "stop": 0,
-     "msg": "the button \"Theme\" (#e5e5e5) stands only 1.26:1 off the ground around it: it reads as part of the ground, or as switched off",
-     "crop": "1440-14-button-contrast.jpg",
-     "fix": "give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink"
-    },
-    {
-     "check": "button-contrast",
-     "sev": "WARN",
-     "sel": "div#editor-panel > div.photo-field > div.photo-actions > button.btn.btn-secondary",
-     "text": "Upload photo",
-     "stop": 0,
-     "msg": "the button \"Upload photo\" (#e5e5e5) stands only 1.19:1 off the ground around it: it reads as part of the ground, or as switched off",
-     "crop": "1440-15-button-contrast.jpg",
-     "fix": "give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink"
     },
     {
      "check": "font-load",
@@ -359,7 +290,7 @@
      "sev": "FAIL",
      "sel": "div#root > div.app > header.topbar",
      "text": "RCustom Resume GeneratorVTTCSaved in thi",
-     "msg": "the nav's content runs 34px from the left and 24px from the right (read from its outermost blocks: no .wrap): the page's container starts at 563px; 34 and 24px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+     "msg": "the nav's content runs 38px from the left and 28px from the right (read from its outermost blocks: no .wrap): the page's container starts at 563px; 38 and 28px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
      "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
      "rule": "SR-6 T1-margins",
      "crop": "1440-rhythm-05-container-edges.jpg"
@@ -396,7 +327,7 @@
      "sev": "FAIL",
      "sel": "div.app > main.workspace > div.intro > h1.intro-title",
      "text": "Resume builder for students, professiona",
-     "msg": "\"Resume builder for students, pro\" runs 28-392px, outside the container lines of section 1 at 563-1357px: full width is for background layers and grounds only (SR-6)",
+     "msg": "\"Resume builder for students, pro\" runs 28-418px, outside the container lines of section 1 at 563-1357px: full width is for background layers and grounds only (SR-6)",
      "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
      "rule": "SR-6 T2-containment"
     },
@@ -405,7 +336,7 @@
      "sev": "FAIL",
      "sel": "div#editor-panel > div.section-head > h2.section-title",
      "text": "Profile",
-     "msg": "\"Profile\" runs 28-114px, outside the container lines of section 3 at 563-1357px: full width is for background layers and grounds only (and 39 more like it: \"The basics at the top of\", \"Photo optional\", \"About you\") (SR-6)",
+     "msg": "\"Profile\" runs 28-98px, outside the container lines of section 3 at 563-1357px: full width is for background layers and grounds only (and 39 more like it: \"The basics at the top of\", \"Photo optional\", \"About you\") (SR-6)",
      "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
      "rule": "SR-6 T2-containment"
     },
@@ -414,7 +345,7 @@
      "sev": "FAIL",
      "sel": "div.app > main.workspace > div.intro > h1.intro-title",
      "text": "Resume builder for students, professiona",
-     "msg": "8 text blocks start on a left line at x 28, -535px from the container's left: text starts on the container's left, or on one split line (x 904, 972, 1040) (also \"Profile\", \"The basics at the top of your re\", \"Photo optional\") (and 3 more like it: \"Resume builder for stude\", \"Profile\", x 38) (SR-6)",
+     "msg": "8 text blocks start on a left line at x 28, -535px from the container's left: text starts on the container's left, or on one split line (x 904, 972, 1040) (also \"Profile\", \"The basics at the top of your re\", \"Photo optional\") (and 3 more like it: \"Resume builder for stude\", \"Profile\", x 42) (SR-6)",
      "fix": "start the text on the container's left, or on the one split line every split shares",
      "rule": "SR-6 T3-left-lines"
     },
@@ -433,7 +364,7 @@
   {
    "width": 390,
    "height": 844,
-   "screens": 1,
+   "screens": 3,
    "held": 0,
    "errors": [],
    "findings": [
@@ -442,20 +373,20 @@
      "sev": "FAIL",
      "sel": "div#root > div.app > main.workspace > div.modes",
      "text": "Resume for Student Professional Developer",
-     "msg": "the next section shows on the first screen: it starts at 128px on a 844px screen (the hero ends at 119px)",
+     "msg": "the next section shows on the first screen: it starts at 132px on a 844px screen (the hero ends at 123px)",
      "stop": 0,
      "crop": "390-01-hero-fill.jpg",
      "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load"
     },
     {
-     "check": "overlap-text",
+     "check": "no-visual",
      "sev": "FAIL",
-     "sel": "div.app > header.topbar > div.topbar-actions > button.btn.btn-secondary",
-     "text": "Theme",
-     "msg": "lies over the text \"Custom Resume Generator\" (div.brand > span.brand-name)",
-     "stop": 0,
-     "crop": "390-02-overlap-text.jpg",
-     "fix": "move the box off the text (or the text off the box)"
+     "sel": "div#root > div.app > main.workspace > div.editor",
+     "text": "Profile",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 1,
+     "crop": "390-09-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
     },
     {
      "check": "cta",
@@ -464,28 +395,8 @@
      "text": "",
      "msg": "the hero has no button (the nav's does not count)",
      "stop": 0,
-     "crop": "390-03-cta.jpg",
+     "crop": "390-02-cta.jpg",
      "fix": "add the action: a button in the hero, one on every priced item, one in the closing section"
-    },
-    {
-     "check": "heading-scale",
-     "sev": "FAIL",
-     "sel": "div#editor-panel > div.section-head > h2.section-title",
-     "text": "Profile",
-     "msg": "an h2 at 30px, as large as the h1 (20px) or larger",
-     "stop": 0,
-     "crop": "390-04-heading-scale.jpg",
-     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
-    },
-    {
-     "check": "off-grid",
-     "sev": "FAIL",
-     "sel": "div.app > header.topbar > div.brand > span.brand-mark",
-     "text": "R",
-     "stop": 0,
-     "msg": "left edge at 12px, 4px off the page margin at 16px (11 elements, like h1.intro-title)",
-     "crop": "390-05-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
     },
     {
      "check": "flush",
@@ -494,7 +405,7 @@
      "text": "Resume builder for students, professionals and d",
      "msg": "div.intro and div.modes run together: 12px between their content, on one ground",
      "stop": 0,
-     "crop": "390-06-flush.jpg",
+     "crop": "390-03-flush.jpg",
      "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
     },
     {
@@ -504,7 +415,7 @@
      "text": "",
      "msg": "a 92x24px tap target (and 2 more like it on this screen): under the 44px a phone needs",
      "stop": 0,
-     "crop": "390-07-tap-size.jpg",
+     "crop": "390-04-tap-size.jpg",
      "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
     },
     {
@@ -514,7 +425,7 @@
      "text": "Custom Resume Generator",
      "msg": "shortened with an ellipsis",
      "stop": 0,
-     "crop": "390-08-cut-text.jpg",
+     "crop": "390-05-cut-text.jpg",
      "fix": "give the text room: no overflow clipping a line, no line past its box"
     },
     {
@@ -522,10 +433,10 @@
      "sev": "WARN",
      "sel": "li#tab-info",
      "text": "Profile",
-     "msg": "the selected tab \"Profile\" is drawn as a filled pill in #1f6b3a, a fill none of the page's buttons use (#e5e5e5): it reads as one more button style",
+     "msg": "the selected tab \"Profile\" is drawn as a filled pill in #1f6b3a, a fill none of the page's buttons use (#bcd1c0): it reads as one more button style",
      "fix": "draw the selected tab as a line under its word, or in the primary button's fill",
      "stop": 0,
-     "crop": "390-09-button-styles.jpg"
+     "crop": "390-06-button-styles.jpg"
     },
     {
      "check": "section-gaps",
@@ -534,7 +445,7 @@
      "text": "",
      "stop": 0,
      "msg": "12px between these sections, -50% against the median 24px",
-     "crop": "390-10-section-gaps.jpg",
+     "crop": "390-07-section-gaps.jpg",
      "fix": "use one gap between sections (all within 25% of each other)"
     },
     {
@@ -544,18 +455,8 @@
      "text": "",
      "stop": 0,
      "msg": "36px between these sections, +50% against the median 24px",
-     "crop": "390-11-section-gaps.jpg",
+     "crop": "390-08-section-gaps.jpg",
      "fix": "use one gap between sections (all within 25% of each other)"
-    },
-    {
-     "check": "button-contrast",
-     "sev": "WARN",
-     "sel": "div#editor-panel > div.photo-field > div.photo-actions > button.btn.btn-secondary",
-     "text": "Upload photo",
-     "stop": 0,
-     "msg": "the button \"Upload photo\" (#e5e5e5) stands only 1.19:1 off the ground around it: it reads as part of the ground, or as switched off",
-     "crop": "390-12-button-contrast.jpg",
-     "fix": "give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink"
     }
    ],
    "glAsked": 0
@@ -594,31 +495,20 @@
   "errors": [],
   "findings": [
    {
-    "check": "collide",
-    "sev": "FAIL",
-    "sel": "div#root > div.app > main.workspace > div.view-switch",
-    "text": "Edit Preview",
-    "msg": "at the end of the page the fixed bar covers \"About you\": the page cannot scroll further, so it stays under the bar",
-    "rest": "end",
-    "crop": "narrow-320-01-collide.jpg",
-    "width": 320,
-    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
-   },
-   {
     "check": "tap-size",
     "sev": "WARN",
     "sel": "fieldset.mode-switch > div.mode-options > div.mode-option:nth-of-type(1) > input",
     "text": "",
     "msg": "a 69x24px tap target (and 2 more like it on this screen): under the 44px a phone needs",
-    "crop": "narrow-320-02-tap-size.jpg",
+    "crop": "narrow-320-01-tap-size.jpg",
     "width": 320,
     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
    }
   ]
  },
  "counts": {
-  "FAIL": 40,
-  "WARN": 18
+  "FAIL": 33,
+  "WARN": 14
  },
  "checks": {
   "assets": "PASS",
@@ -637,8 +527,8 @@
   "off-viewport": "PASS",
   "fold-card": "PASS",
   "hover-spill": "not checked",
-  "overlap-text": "FAIL",
-  "collide": "FAIL",
+  "overlap-text": "PASS",
+  "collide": "PASS",
   "tap-size": "WARN",
   "row-gap": "PASS",
   "cut-text": "WARN",
@@ -651,7 +541,7 @@
   "reduced-motion": "not checked",
   "hidden-content": "PASS",
   "webgl": "PASS",
-  "no-visual": "PASS",
+  "no-visual": "FAIL",
   "text-only": "FAIL",
   "card-visual": "PASS",
   "hidden-visual": "not checked",
@@ -673,10 +563,10 @@
   "copy-headings": "PASS",
   "copy-buttons": "WARN",
   "copy-actions": "WARN",
-  "heading-scale": "FAIL",
+  "heading-scale": "PASS",
   "stagger": "PASS",
   "top-stagger": "PASS",
-  "off-grid": "FAIL",
+  "off-grid": "PASS",
   "col-edge": "PASS",
   "right-edge": "PASS",
   "centre-axis": "PASS",
@@ -698,7 +588,7 @@
   "link-styles": "PASS",
   "heading-align": "PASS",
   "label-centre": "PASS",
-  "fake-button": "WARN",
+  "fake-button": "PASS",
   "stranded-action": "PASS",
   "orphan": "PASS",
   "unit-break": "PASS",
@@ -710,7 +600,7 @@
   "nav-current": "PASS",
   "progress-bar": "PASS",
   "photo-repeat": "PASS",
-  "button-contrast": "WARN",
+  "button-contrast": "PASS",
   "photo-print": "PASS",
   "grounds": "PASS",
   "split-align": "PASS",
@@ -741,7 +631,7 @@
   "container-edges": "FAIL",
   "row-lines": "PASS",
   "split-pair": "PASS",
-  "motion-layer": "FAIL",
+  "motion-layer": "PASS",
   "count-text": "PASS",
   "loop-cycle": "PASS",
   "section-tile": "PASS",
