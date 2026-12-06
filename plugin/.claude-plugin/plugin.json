@@ -17,5 +17,10 @@
     "job-application",
     "ats",
     "pdf"
-  ]
+  ],
+  "network": {
+    "hosts": [
+      "registry.npmjs.org"
+    ]
+  }
 }

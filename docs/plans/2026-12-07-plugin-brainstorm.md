@@ -396,3 +396,44 @@ The user asked me to do steps 3 and 4 and keep going overnight, deciding myself 
 - **The checks are pure** (`analyze(resume, {pages, fonts, pageCount})`), with rendering kept separate. So every failure path is unit-tested on hand-made text: spaced headings, bullets after the next job, lost content and contact details, broken characters, length and font warnings, and keywords.
 - **Proven against the real bug:** on a build with the old styles, `ats-check` fails "Section headings not readable" (5 headings) and "Text comes out in the wrong order". With the fixed styles, all three examples read cleanly.
 - **Keyword matching is whole-word and case-insensitive.** It never suggests adding a skill; the fix text says to use the ad's words only where they're true.
+
+## Step 4 done (2026-12-06, overnight): the skills
+
+**Ten skills in `plugin/skills/`, plus `agents/recruiter.md` and `.mcp.json`:**
+
+- `shortlist` (start here: rules, files, tools, setup check, routing)
+- `build-resume`, `tailor-resume`, `critique-resume`, `improve-bullets`, `cover-letter`, `resume-pdf`, `track-applications`, `career-memory`, `translate-resume`
+
+`claude plugin validate --strict` passes. `network.hosts` declares `registry.npmjs.org` (for `npx`).
+
+**Decisions:**
+
+- **Names are verb-noun and unambiguous outside the plugin too,** because `npx skills` installs them without the `shortlist:` namespace. That's why `build-resume` and not `interview`: "interview" would collide with job-interview prep skills.
+- **Each skill repeats the few rules it needs** rather than pointing at a shared file. Skills are loaded one at a time and can't rely on another skill being read. The `shortlist` skill holds the full set.
+- **Portability rules from the research are followed:**
+  - frontmatter is only `name` and `description`;
+  - the engine is called through MCP tools *or* `npx -y shortlist-resume` (both named in every skill);
+  - there are no `${CLAUDE_PLUGIN_ROOT}` paths;
+  - the subagent is optional, and `critique-resume` says what to do without one.
+- **The skills don't restate the file format.** They tell the agent to read `resume_format` / `shortlist-resume format`, which is generated from the app and can't go stale.
+- **No `ats-parser` agent.** The deterministic `ats-check` does that job better than a model reading text.
+- **`applications.json` uses the tracker's exact item fields** in a versioned wrapper (`format: "shortlist-applications"`), so the web app can import it later.
+- **Career memory follows the design above:** `career/` Markdown, facts with confirmed/unconfirmed status, a `MEMORY.md` index, and read-index-then-grep recall.
+
+**Trials: real headless runs on Sonnet, with only the needed tools allowed.**
+
+1. **`tailor-resume`** (professional example, plus an ad asking for fraud prevention, A/B tests and Mixpanel, none of which are in the resume). Cost $0.13, 13 turns.
+   - **What went right:**
+     - The master was unchanged (checksum).
+     - The tailored copy validated, fit on 1 page and passed the ATS check.
+     - It added no new skills and no new numbers (checked by diff).
+     - The missing requirements came back as questions, not claims.
+   - **Slip 1:** the summary said "failed **card** payments" where the master says "failed payments". The tailor rule now forbids narrowing or stretching a claim toward the ad, with this exact example.
+   - **Slip 2:** it caught a real inconsistency in my example ("seven years" against dates from 2017), now fixed.
+2. **`critique-resume`** (developer example, senior fintech backend target). Cost $0.17.
+   - **What went right:**
+     - It used the plugin's MCP tools (`ats_check`, `render_pdf`) and delegated to the `recruiter` agent.
+     - Findings were P1/P2 with quoted lines.
+     - Fixes were written as questions where numbers were missing. Nothing was invented, and the master was unchanged.
+     - It caught another example inconsistency ("Five years of Go" against dates from 2019), now fixed.
+   - **Slip:** it left a `cv.pdf` in the user's folder. The skill now says to render to a temporary file and delete it.
