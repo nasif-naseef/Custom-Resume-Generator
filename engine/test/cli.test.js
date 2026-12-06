@@ -30,6 +30,14 @@ describe("shortlist-resume CLI", () => {
     expect(json.resume).toBeUndefined(); // the summary, not the whole file
   });
 
+  it("prints the format guide and the examples", () => {
+    expect(run("format").stdout).toMatch(/^# The Shortlist resume file/);
+    expect(JSON.parse(run("format", "--json").stdout).mode.options).toHaveProperty("developer");
+    expect(JSON.parse(run("example", "developer").stdout).resume.mode).toBe("developer");
+    expect(run("example", "astronaut").status).toBe(1);
+    expect(run("format", "extra").status).toBe(2);
+  });
+
   it("exits 1 with a readable error for a bad file", () => {
     const result = run("validate", "/no/such.json");
     expect(result.status).toBe(1);

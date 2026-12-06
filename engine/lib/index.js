@@ -4,3 +4,6 @@ export { pages, render, RenderError } from "./render.js";
 export { extractText, countPdfPages, listFonts } from "./text.js";
 export { openInEditor } from "./open.js";
 export { launchBrowser, NoBrowserError } from "./browser.js";
+export { formatGuide, describeFormat } from "./format.js";
+export { exampleText, EXAMPLE_MODES } from "./examples.js";
+export { createMcpServer } from "./mcp.js";

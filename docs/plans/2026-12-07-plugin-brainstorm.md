@@ -368,3 +368,18 @@ Both problems found in step 2 are fixed, measured and guarded by tests.
    - **Measured:** tracking from 0 to 0.12em in all three modes, with pdf.js and pdftotext. Up to **0.08em** both read whole words in every mode. Professional headings (0.16em) and its job title (0.14em) failed. At 0.1em pdf.js already fails in Student's font.
    - **Fix:** Professional's headings and job title go to 0.08em, and Developer goes from 0.09em to 0.08em for margin. Still visibly tracked caps (compared side by side). The limit is noted in `resumestyling.css` and the DESIGN.md token.
 3. **Guard:** `engine/test/ats.test.js`. In each mode it checks that the headings and job title extract as whole words, and that each job's bullets come after that job and before the next. It fails on the old styles in all three modes and passes now. Page counts are unchanged (2, 2, 1 on the long sample).
+
+## Step 3 done (2026-12-06, overnight): the format guide and the MCP server
+
+The user asked me to do steps 3 and 4 and keep going overnight, deciding myself and recording why.
+
+- **`shortlist-resume format` (and the MCP tool `resume_format`) describes the file format.** Why: an agent can't write `resume.json` without knowing that `expdesc` means "What you did" and that each of its lines becomes a bullet.
+  - It's generated from the app: entry fields and labels come from the editor's `sections.js`, and options from `PAGE_OPTIONS`, `MODES`, `LANGUAGES` and `FONT_OPTIONS` (moved from `ThemePicker.jsx` into the model as plain data).
+  - The profile and letter labels live in React components, so they're restated in `format.js`. A test fails if their keys stop matching the model.
+- **`examples/`:** one complete, fictional resume per mode. Each fits on one page and passes `validate` with zero changes, which a test checks. Agents copy the structure; tests render them.
+- **MCP server (`shortlist-resume mcp`, stdio) on the official SDK** (`@modelcontextprotocol/sdk`). Why the SDK rather than a hand-written JSON-RPC server: protocol versions and edge cases move, and clients are tested against it. The extra dependency weight doesn't matter for an `npx` install.
+  - **Tools:** `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `render_pdf`, `pdf_text`, `open_editor`. The read-only ones carry `readOnlyHint`.
+  - **Inputs:** a path (relative to the client's folder) or an inline object, so clients without file access, like Claude Desktop, can still validate and count pages.
+  - **Errors** come back as tool errors (`isError`) with the same plain messages as the CLI, never as crashes.
+- **Tests:** 43 engine tests. That covers the guide against the model, the examples, every MCP tool through the SDK client (in memory), and a real stdio round-trip through `cli.js mcp`.
+- **Publishing:** the package isn't on npm yet (the name `shortlist-resume` is free). The plugin's `.mcp.json` and the skills use `npx -y shortlist-resume`, so **publishing to npm is the one step that needs the owner** (an npm account). Until then, run it from the repo (`node engine/cli.js`).

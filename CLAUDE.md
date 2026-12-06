@@ -24,7 +24,7 @@ The web app is in `app/` (Vite's `root`; `vite.config.js` and `package.json` sta
   - `library.js`: multiple resumes and the backup file format (`backupFile`, `parseBackup`, `importResume`).
   - `modes.js`: the three audience modes, `student`, `professional` and `developer`. Each sets the layout and the default section order.
   - `jobs.js`: the applications tracker. `i18n.js`: headings for the page languages. `inline.jsx`: `**bold**`, `*italic*` and link formatting, with safe hrefs.
-- `engine/`: the npm package `shortlist-resume` (CLI and library): `validate`, `pages`, `render`, `text`, `open`. It renders by loading the built app in headless Chromium and printing it, so it never reimplements layout. `dist/` (gitignored) holds the app's model bundled for Node and the editor build: run `npm run build:engine` after changing the app.
+- `engine/`: the npm package `shortlist-resume` (CLI, MCP server and library): `validate`, `pages`, `render`, `text`, `open`, `format`, `example`, `mcp`. `lib/format.js` builds the file-format guide from the app's model and the editor's labels (`sections.js`); `examples/` holds one example file per mode. It renders by loading the built app in headless Chromium and printing it, so it never reimplements layout. `dist/` (gitignored) holds the app's model bundled for Node and the editor build: run `npm run build:engine` after changing the app.
 - `app/src/component/`: the UI.
   - `editor/`: forms. Section configs live in `sections.js`.
   - `preview/`: the printed page (`ResumePreview`, `CoverLetter`, `Paper`).

@@ -18,6 +18,9 @@ Commands:
   render <resume.json>     Print the PDF through the Shortlist app (--out cv.pdf)
   text <cv.pdf>            Extract the text from a PDF, as an ATS parser reads it
   open <resume.json>       Open the web editor with this file loaded (as a new resume)
+  format                   The resume file format: every field and allowed value
+  example [mode]           An example resume file (student, professional, developer)
+  mcp                      Run as an MCP server over stdio, for agents and MCP clients
 
 Options:
   --out <file>    render: where to write the PDF (default: <resume>.pdf)
@@ -63,9 +66,11 @@ if (opts.help || !command || command === "help") {
   console.log(HELP);
   process.exit(command || opts.help ? 0 : 2);
 }
-const COMMANDS = ["validate", "pages", "render", "text", "open"];
+const COMMANDS = ["validate", "pages", "render", "text", "open", "format", "example", "mcp"];
+const NO_FILE = ["format", "example", "mcp"]; // example takes an optional mode instead
 if (!COMMANDS.includes(command)) usage(`Unknown command "${command}".`);
-if (!file) usage(`${command} needs a file.`);
+if (!file && !NO_FILE.includes(command)) usage(`${command} needs a file.`);
+if ((command === "format" || command === "mcp") && file) usage(`Unexpected argument "${file}".`);
 if (extra.length) usage(`Unexpected argument "${extra[0]}".`);
 
 const print = (human, data) => console.log(opts.json ? JSON.stringify(data, null, 2) : human);
@@ -109,6 +114,26 @@ try {
     print(pages.map((t, i) => (pages.length > 1 ? `--- page ${i + 1} ---\n${t}` : t)).join("\n\n"), { file, pages });
   }
 
+  if (command === "format") {
+    const { formatGuide, describeFormat } = await import("./lib/format.js");
+    print(formatGuide(), describeFormat());
+  }
+
+  if (command === "example") {
+    const { exampleText } = await import("./lib/examples.js");
+    const text = await exampleText(file || "professional");
+    console.log(opts.json ? JSON.stringify(JSON.parse(text), null, 2) : text.trimEnd());
+  }
+
+  if (command === "mcp") {
+    const { createMcpServer } = await import("./lib/mcp.js");
+    const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");
+    const server = createMcpServer({ version });
+    await server.connect(new StdioServerTransport());
+    // stdout is the protocol channel from here on: log to stderr only.
+    console.error(`shortlist-resume ${version}: MCP server ready on stdio`);
+  }
+
   if (command === "open") {
     const port = opts.port === undefined ? 0 : Number.parseInt(opts.port, 10);
     if (!Number.isInteger(port) || port < 0 || port > 65535) usage(`--port must be a number from 0 to 65535.`);
@@ -120,7 +145,7 @@ try {
     process.on("SIGINT", () => server.close().then(() => process.exit(0)));
   }
 } catch (error) {
-  const known = ["ResumeFileError", "NoBrowserError", "RenderError"].includes(error.constructor?.name) || error.code === "ENOENT";
+  const known = ["ResumeFileError", "NoBrowserError", "RenderError", "RangeError"].includes(error.constructor?.name) || error.code === "ENOENT";
   if (opts.json) console.log(JSON.stringify({ ok: false, error: error.message }, null, 2));
   else console.error(`✖ ${known ? error.message : `Something went wrong: ${error.stack || error.message}`}`);
   process.exit(1);

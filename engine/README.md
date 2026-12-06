@@ -11,6 +11,9 @@ npx shortlist-resume render resume.json --out cv.pdf
 npx shortlist-resume render resume.json --letter   # the cover letter instead
 npx shortlist-resume text cv.pdf              # the text an ATS parser would read
 npx shortlist-resume open resume.json         # edit it in the web editor (imported as a new resume)
+npx shortlist-resume format                   # the file format: every field and allowed value
+npx shortlist-resume example developer        # a complete example file (student, professional, developer)
+npx shortlist-resume mcp                      # run as an MCP server (stdio)
 ```
 
 Add `--json` to any command for machine-readable output. Exit codes: `0` ok, `1` failed, `2` usage mistake.
@@ -18,6 +21,20 @@ Add `--json` to any command for machine-readable output. Exit codes: `0` ok, `1`
 **Resume files:** a Shortlist backup ("Save file" in the editor: `{ "format": "shortlist", "version": 1, "name", "resume" }`) or a bare resume object.
 
 **A browser for printing:** `render` and `pages` use Chrome, Edge or Chromium. If none is installed, run `npx playwright install chromium`, or set `SHORTLIST_CHROME` to a browser executable. No browser is bundled.
+
+## As an MCP server
+
+`shortlist-resume mcp` serves the same operations as MCP tools: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `render_pdf`, `pdf_text` and `open_editor`. Paths are relative to the folder the client starts it in.
+
+- **Claude Code:** `claude mcp add shortlist -- npx -y shortlist-resume mcp` (or install the Shortlist plugin, which includes it).
+- **Claude Desktop, Cursor, and other clients with an `mcpServers` JSON config:**
+  ```json
+  { "mcpServers": { "shortlist": { "command": "npx", "args": ["-y", "shortlist-resume", "mcp"] } } }
+  ```
+- **Codex:** `codex mcp add shortlist -- npx -y shortlist-resume mcp`
+- **Gemini CLI:** `gemini mcp add shortlist npx -y shortlist-resume mcp`
+
+(The Codex and Gemini commands follow their docs at the time of writing; check `--help` if they've changed.)
 
 ## As a library
 

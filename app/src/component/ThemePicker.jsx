@@ -1,16 +1,9 @@
 import { useEffect, useId, useRef } from "react";
-import { DEFAULT_PALETTE, PALETTE_NAMES } from "../resume/model";
+import { DEFAULT_PALETTE, FONT_OPTIONS, PALETTE_NAMES } from "../resume/model";
 import { Icon } from "./icons";
 import { LANGUAGES } from "../resume/i18n";
 
-// All bundled or installed everywhere, so the PDF looks like the preview.
-const FONTS = [
-  { value: "Instrument Sans Variable", label: "Instrument Sans", note: "modern" },
-  { value: "IBM Plex Sans", label: "IBM Plex Sans", note: "technical" },
-  { value: "Source Serif 4 Variable", label: "Source Serif", note: "classic" },
-  { value: "Georgia", label: "Georgia", note: "traditional" },
-  { value: "Arial", label: "Arial", note: "plain" },
-];
+const FONTS = FONT_OPTIONS;
 
 // Colour inputs only accept #rrggbb; palette colours can be any CSS colour,
 // so let the browser parse them once and remember the answer.

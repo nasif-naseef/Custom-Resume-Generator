@@ -1,0 +1,167 @@
+// The resume file format, described for people and agents. Built from the
+// app's own model and the editor's own labels (dist/model.js), so it can't
+// drift from what the editor accepts; test/format.test.js checks the parts
+// written out here against the model.
+import {
+  BACKUP_FORMAT,
+  CORE_SECTIONS,
+  CUSTOM_EDITOR,
+  DEFAULT_FONT,
+  ENTRY_EDITORS,
+  ENTRY_SECTIONS,
+  FONT_OPTIONS,
+  LANGUAGES,
+  LETTER_FIELDS,
+  MODES,
+  OPTIONAL_SECTIONS,
+  PAGE_OPTIONS,
+  PALETTE_NAMES,
+  DEFAULT_PALETTE,
+  TAG_SECTIONS,
+  emptyResume,
+} from "../dist/model.js";
+
+// Profile fields, with the label the editor shows. (The editor keeps these in
+// a React component, so they're restated here and checked by a test.)
+export const INFO_DESCRIPTIONS = {
+  name: "Name, e.g. Jane Doe",
+  subtitle: "Headline: the role you want or hold, e.g. Senior Software Engineer",
+  userdesc: "Summary: two or three sentences, 30–80 words",
+  email: "Email",
+  contact: "Phone",
+  address: "Location, e.g. City, Country",
+  github: "GitHub URL",
+  linkedin: "LinkedIn URL",
+  portfolio: "Website URL",
+  photourl: "Photo as a data: URL (usually left empty; the editor shrinks uploads)",
+};
+
+export const LETTER_DESCRIPTIONS = {
+  date: "Date line; leave empty to print today's date",
+  recipient: "Recipient, e.g. Alex Morgan, Hiring Manager",
+  company: "Company",
+  address: "Company address, one line per line",
+  greeting: "Greeting, e.g. Dear Alex,",
+  body: "The letter, paragraphs separated by blank lines; 200–400 words",
+  closing: "Sign-off, e.g. Kind regards,",
+};
+
+const TAG_DESCRIPTIONS = {
+  skills: "Skills, one short string each",
+  achievements: "Achievements: awards, prizes, wins; one sentence each",
+  interests: "Interests, one short string each",
+};
+
+const flatten = (fields) => fields.flatMap((f) => f.row ?? [f]);
+const describeFields = (fields) =>
+  Object.fromEntries(
+    flatten(fields).map((f) => [
+      f.key,
+      [
+        f.label,
+        // Placeholders cut short with "…" make poor examples; leave them out.
+        f.placeholder && !f.placeholder.includes("…") ? `e.g. ${f.placeholder.split("\n")[0]}` : "",
+        f.present ? `"Present" for a current role` : "",
+        f.options ? `one of: ${f.options.join(", ")}` : "",
+        f.help ?? "",
+      ]
+        .filter(Boolean)
+        .join("; "),
+    ])
+  );
+
+// The format as data: what each part holds and the values each option takes.
+export function describeFormat() {
+  const sections = Object.fromEntries(
+    ENTRY_SECTIONS.map((id) => [
+      id,
+      { title: ENTRY_EDITORS[id].title, hint: ENTRY_EDITORS[id].hint, optional: OPTIONAL_SECTIONS.includes(id), fields: describeFields(ENTRY_EDITORS[id].fields) },
+    ])
+  );
+  return {
+    file: `A JSON object: either { "format": "${BACKUP_FORMAT}", "version": 1, "name": "<label for this resume>", "resume": { ... } } or the resume object on its own.`,
+    rules: [
+      "Every value is a string unless shown otherwise. Missing fields are filled in empty; unknown fields are dropped (validate lists them).",
+      "Multi-line fields: each line becomes a bullet point where the field says so; otherwise lines print as written.",
+      "Inline formatting in descriptions and the summary: **bold**, *italic*, [link text](https://example.com).",
+      "Dates are free text, printed as written (e.g. Mar 2021). Use \"Present\" for a current role.",
+      "Order entries most recent first; the app prints them in array order.",
+    ],
+    mode: {
+      field: "mode",
+      default: "professional",
+      options: Object.fromEntries(Object.values(MODES).map((m) => [m.id, `${m.label}: ${m.summary} Section order: ${m.order.join(", ")}.`])),
+    },
+    info: { field: "info", fields: INFO_DESCRIPTIONS },
+    sections,
+    tags: Object.fromEntries(TAG_SECTIONS.map((id) => [id, { optional: OPTIONAL_SECTIONS.includes(id), description: TAG_DESCRIPTIONS[id] }])),
+    custom: {
+      field: "custom",
+      description: `${CUSTOM_EDITOR.hint} An array of { "id": "custom-<letters>", "title": "<section heading>", "entries": [ ... ] }.`,
+      fields: describeFields(CUSTOM_EDITOR.fields),
+    },
+    arrangement: {
+      field: "sections",
+      core: CORE_SECTIONS,
+      optional: OPTIONAL_SECTIONS,
+      fields: {
+        order: "null to follow the mode's order, or an array of section ids (custom ids included) in print order",
+        hidden: "section ids that keep their content but don't print",
+        added: `optional sections switched on (${OPTIONAL_SECTIONS.join(", ")}); one with content is added automatically`,
+      },
+    },
+    letter: { field: "letter", fields: LETTER_DESCRIPTIONS },
+    theme: {
+      field: "theme",
+      options: {
+        ...Object.fromEntries(Object.entries(PAGE_OPTIONS).map(([k, v]) => [k, v])),
+        language: Object.keys(LANGUAGES),
+        fontFamily: FONT_OPTIONS.map((f) => f.value),
+      },
+      defaults: { ...emptyResume().theme, palette: undefined },
+      notes: [
+        "size: text size (small, medium, large). spacing: space between sections. margins: page side margins.",
+        "language: the printed page's headings and fixed words (en, de, fr, es, pt, nl); the content stays as written.",
+        `primary and secondary: CSS colours for headings and accents. Palettes: ${PALETTE_NAMES.map((n, i) => `${n} (${DEFAULT_PALETTE[i].join(", ")})`).join("; ")}.`,
+        `fontFamily default: ${DEFAULT_FONT}.`,
+      ],
+    },
+  };
+}
+
+// The same, as Markdown: what `shortlist-resume format` prints, and what the
+// skills point agents to before they write a resume file.
+export function formatGuide() {
+  const f = describeFormat();
+  const list = (obj) => Object.entries(obj).map(([k, v]) => `  - \`${k}\`: ${v}`).join("\n");
+  const out = [
+    "# The Shortlist resume file",
+    "",
+    f.file,
+    "",
+    ...f.rules.map((r) => `- ${r}`),
+    "",
+    "## mode",
+    "",
+    list(f.mode.options).replace(/^ {2}/gm, ""),
+    "",
+    "## info (the header)",
+    "",
+    list(f.info.fields).replace(/^ {2}/gm, ""),
+    "",
+    "## Entry sections (arrays of objects)",
+    "",
+  ];
+  for (const [id, s] of Object.entries(f.sections)) {
+    out.push(`- \`${id}\`${s.optional ? " (optional)" : ""}: ${s.hint}`, list(s.fields));
+  }
+  out.push("", "## Tag sections (arrays of strings)", "");
+  for (const [id, t] of Object.entries(f.tags)) out.push(`- \`${id}\`${t.optional ? " (optional)" : ""}: ${t.description}`);
+  out.push("", "## custom", "", f.custom.description, "", "Entry fields:", list(f.custom.fields).replace(/^ {2}/gm, ""));
+  out.push("", "## sections (arrangement)", "", list(f.arrangement.fields).replace(/^ {2}/gm, ""));
+  out.push("", "## letter (the cover letter)", "", list(f.letter.fields).replace(/^ {2}/gm, ""));
+  out.push("", "## theme (the look)", "");
+  for (const [k, v] of Object.entries(f.theme.options)) out.push(`- \`${k}\`: ${v.join(" | ")}`);
+  out.push("", ...f.theme.notes.map((n) => `- ${n}`), "");
+  return out.join("\n");
+}

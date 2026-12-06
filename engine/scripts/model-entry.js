@@ -9,6 +9,19 @@ export {
   sectionOrder,
   visibleSections,
   PAGE_OPTIONS,
+  ENTRY_SECTIONS,
+  TAG_SECTIONS,
+  CORE_SECTIONS,
+  OPTIONAL_SECTIONS,
+  LETTER_FIELDS,
+  DEFAULT_FONT,
+  FONT_OPTIONS,
+  PALETTE_NAMES,
+  DEFAULT_PALETTE,
 } from "../../app/src/resume/model.js";
+// The editor's field labels and hints: pure data, so the format guide uses the
+// same words the editor shows.
+export { ENTRY_EDITORS, CUSTOM_EDITOR } from "../../app/src/component/editor/sections.js";
+export { LANGUAGES } from "../../app/src/resume/i18n.js";
 export { BACKUP_FORMAT, LEGACY_BACKUP_FORMATS } from "../../app/src/resume/library.js";
 export { MODES } from "../../app/src/resume/modes.js";

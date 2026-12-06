@@ -60,6 +60,16 @@ export const PALETTE_NAMES = [
 
 export const DEFAULT_FONT = "Instrument Sans Variable";
 
+// The resume fonts on offer: all bundled or installed everywhere, so the PDF
+// looks like the preview. `value` is what theme.fontFamily stores.
+export const FONT_OPTIONS = [
+  { value: "Instrument Sans Variable", label: "Instrument Sans", note: "modern" },
+  { value: "IBM Plex Sans", label: "IBM Plex Sans", note: "technical" },
+  { value: "Source Serif 4 Variable", label: "Source Serif", note: "classic" },
+  { value: "Georgia", label: "Georgia", note: "traditional" },
+  { value: "Arial", label: "Arial", note: "plain" },
+];
+
 // Make "github.com/you" a real link instead of one relative to this app.
 export function normalizeUrl(value) {
   const v = value.trim();
