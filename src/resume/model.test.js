@@ -11,6 +11,7 @@ import {
   normalizeUrl,
   SECTION_IDS,
   visibleSections,
+  sectionOrder,
 } from "./model";
 import { getMode } from "./modes";
 
@@ -209,7 +210,7 @@ describe("migrateLegacyStorage", () => {
 
 describe("section arrangement", () => {
   it("defaults to the mode's order with nothing hidden", () => {
-    expect(emptyResume().sections).toEqual({ order: null, hidden: [] });
+    expect(emptyResume().sections).toEqual({ order: null, hidden: [], added: [] });
   });
 
   it("cleans a stored arrangement: unknown ids dropped, missing ones appended", () => {
@@ -228,5 +229,38 @@ describe("section arrangement", () => {
     expect(visibleSections(resume, getMode("professional"))).toEqual(
       getMode("professional").order.filter((id) => id !== "skills")
     );
+  });
+});
+
+describe("optional and custom sections", () => {
+  it("adds an optional section that has content, even if it wasn't marked added", () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ languages: [{ name: "Welsh", level: "Native" }] }));
+    expect(loadResume(localStorage).sections.added).toEqual(["languages"]);
+  });
+
+  it("keeps valid custom sections, drops broken ones, and lets their ids be ordered", () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        custom: [
+          { id: "custom-a", title: "Talks", entries: [{ title: "Hello", extra: 1 }] },
+          { id: "custom-a", title: "Dup" },
+          { id: "bad", title: "No prefix" },
+          "nope",
+        ],
+        sections: { order: ["custom-a", "skills"], hidden: ["custom-zzz"] },
+      })
+    );
+    const r = loadResume(localStorage);
+    expect(r.custom).toEqual([
+      { id: "custom-a", title: "Talks", entries: [{ title: "Hello", subtitle: "", from: "", to: "", desc: "" }] },
+    ]);
+    expect(r.sections.order.slice(0, 2)).toEqual(["custom-a", "skills"]);
+    expect(r.sections.hidden).toEqual([]);
+    expect(sectionOrder(r, getMode("professional"))[0]).toBe("custom-a");
+  });
+
+  it("only core sections are in a new resume's order", () => {
+    expect(sectionOrder(emptyResume(), getMode("student"))).toEqual(getMode("student").order);
   });
 });

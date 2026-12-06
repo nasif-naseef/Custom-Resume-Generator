@@ -72,3 +72,24 @@ Each entry is written when its step is done: the decision, then why.
 - **The checkbox sits on the label row, opposite "To", with a hit area bigger than it looks.** Why: it belongs to that one field. A separate row would make every entry taller for a control most entries don't use.
 - **The English word is stored for now.** Step 10, resume language, will translate it at render time. That's why it's a stored constant (`PRESENT`) and not free text.
 - **Tests:** checking locks and fills the field, the preview shows "2021 – Present", and unchecking clears it. 65/65 pass, the build passes, and the browser check covers all three modes with no errors.
+
+### Step 3: More section types (done)
+
+- **Four optional built-in sections:**
+  - Languages: name and level.
+  - Volunteering: role, organisation, dates with "Present", and bullets.
+  - Interests: tags.
+  - References: name, role and company, email, phone.
+
+  Plus custom sections: a title and entries of title, subtitle, dates and bullets, as many as wanted.
+- **Optional sections join the editor only when added (`sections.added`). The six core sections are always there.** Why: eleven-plus tabs on a first visit would bury the important ones, and most resumes need none of the extras. FlowCV does the same with "Add content".
+- **Removing an optional section keeps its content. Deleting a custom section deletes it, with Undo in the toast.** Why: re-adding an optional section is one click, and getting your old content back then is what you'd expect. A custom section is something the user made, so deleting it is real deletion, and like every destructive action here it's undoable.
+- **When a stored resume has content in an optional section that isn't marked added, the normaliser adds it.** Why: a backup import (Step 7) or a hand-edited save must never hide content.
+- **Custom section ids are `custom-xxxxxx`, so they work in tab element ids.** They're valid in `sections.order` and `hidden`, and the normaliser checks them against the resume's own custom list. Entry actions go through `entriesOf`/`withEntries`, so add, remove, move and undo work for custom sections without special cases.
+- **An untitled custom section prints as "Other" and its tab reads "Untitled section".** Why: a heading-less block on a resume reads as broken, while an untitled tab is a clear nudge to name it.
+- **Language levels are suggestions (a datalist), not a fixed select.** Why: people write "C1", "Native" or "Professional working proficiency". The model stays all strings.
+- **In the Developer two-column layout, Languages, Interests and References go in the side column; Volunteering and custom sections go in the main one.** Why: short, list-like content suits the narrow column, while entries with bullets need the width.
+- **"Add & arrange" moved from the grid's eighth cell to its own full-width row under the tabs.** Why: the tab count now varies (7 to 11+) and the grid changes column count at each breakpoint, so a fixed "empty cell" no longer exists.
+- **Fixed during the browser check:** the arrange panel could open past the bottom of a short window. It now moves up and scrolls inside itself.
+- **Languages on the page:** in a wide column, inline "Spanish Fluent" pairs. In the side column, one per line with the level right-aligned. The first attempt (a stretched grid) pushed each level far from its language.
+- **Tests:** 71/71 pass (new app tests: add, type, print, remove-keeps-content; interests and volunteering bullets; custom name, fill, delete and undo. New model tests: auto-add, custom normalisation, custom ids in order). The build passes, and the browser check covers all three modes and 390px, with no overflow and no errors.

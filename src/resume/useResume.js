@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DEFAULT_PALETTE, blankEntry, clearResume, emptyResume, loadResume, saveResume, sectionOrder } from "./model";
+import {
+  DEFAULT_PALETTE, OPTIONAL_SECTIONS, blankEntry, clearResume, emptyResume, entriesOf, isCustom,
+  loadResume, newCustomSection, saveResume, sectionOrder,
+} from "./model";
 import { getMode } from "./modes";
 
 const isBlank = (entry) => Object.values(entry).every((v) => !v.trim());
+
+// Replace the entries of a section, built-in or custom.
+function withEntries(r, section, list) {
+  if (!isCustom(section)) return { ...r, [section]: list };
+  return { ...r, custom: r.custom.map((c) => (c.id === section ? { ...c, entries: list } : c)) };
+}
 
 // Holds the whole resume in one piece of state and saves it on every change.
 export function useResume() {
@@ -24,25 +33,25 @@ export function useResume() {
 
   const updateEntry = useCallback(
     (section, index, field, value) =>
-      setResume((r) => ({
-        ...r,
-        [section]: r[section].map((entry, i) => (i === index ? { ...entry, [field]: value } : entry)),
-      })),
+      setResume((r) =>
+        withEntries(r, section, entriesOf(r, section).map((entry, i) => (i === index ? { ...entry, [field]: value } : entry)))
+      ),
     []
   );
 
   const addEntry = useCallback(
-    (section) => setResume((r) => ({ ...r, [section]: [...r[section], blankEntry(section)] })),
+    (section) => setResume((r) => withEntries(r, section, [...entriesOf(r, section), blankEntry(section)])),
     []
   );
 
   const removeEntry = useCallback(
     (section, index) =>
       setResume((r) => {
-        const entry = r[section][index];
+        const list = entriesOf(r, section);
+        const entry = list[index];
         setRemoved(isBlank(entry) ? null : { section, index, entry });
-        const rest = r[section].filter((_, i) => i !== index);
-        return { ...r, [section]: rest.length ? rest : [blankEntry(section)] };
+        const rest = list.filter((_, i) => i !== index);
+        return withEntries(r, section, rest.length ? rest : [blankEntry(section)]);
       }),
     []
   );
@@ -55,11 +64,19 @@ export function useResume() {
     setRemoved(null);
     // Clear all keeps the mode the user is in now; everything else comes back.
     if (section === "all") return setResume((r) => ({ ...removed.resume, mode: r.mode }));
+    if (section === "custom") {
+      return setResume((r) => {
+        const custom = [...r.custom];
+        custom.splice(Math.min(index, custom.length), 0, entry);
+        return { ...r, custom };
+      });
+    }
     setResume((r) => {
+      const current = entriesOf(r, section);
       // Removing the only entry left a blank one in its place; replace it.
-      const list = r[section].length === 1 && isBlank(r[section][0]) ? [] : [...r[section]];
+      const list = current.length === 1 && isBlank(current[0]) ? [] : [...current];
       list.splice(Math.min(index, list.length), 0, entry);
-      return { ...r, [section]: list };
+      return withEntries(r, section, list);
     });
   }, [removed]);
 
@@ -68,11 +85,11 @@ export function useResume() {
   const moveEntry = useCallback(
     (section, index, step) =>
       setResume((r) => {
+        const list = [...entriesOf(r, section)];
         const to = index + step;
-        if (to < 0 || to >= r[section].length) return r;
-        const list = [...r[section]];
+        if (to < 0 || to >= list.length) return r;
         [list[index], list[to]] = [list[to], list[index]];
-        return { ...r, [section]: list };
+        return withEntries(r, section, list);
       }),
     []
   );
@@ -159,8 +176,48 @@ export function useResume() {
     []
   );
 
+  // Resets order and visibility; which sections the resume has stays as it is.
   const resetSections = useCallback(
-    () => setResume((r) => ({ ...r, sections: { order: null, hidden: [] } })),
+    () => setResume((r) => ({ ...r, sections: { ...r.sections, order: null, hidden: [] } })),
+    []
+  );
+
+  // Adds an optional section, or a new custom one. Returns the new section's id.
+  const addSection = useCallback((kind) => {
+    if (OPTIONAL_SECTIONS.includes(kind)) {
+      setResume((r) => ({
+        ...r,
+        sections: {
+          ...r.sections,
+          added: r.sections.added.includes(kind) ? r.sections.added : [...r.sections.added, kind],
+          hidden: r.sections.hidden.filter((h) => h !== kind),
+        },
+      }));
+      return kind;
+    }
+    const section = newCustomSection();
+    setResume((r) => ({ ...r, custom: [...r.custom, section] }));
+    return section.id;
+  }, []);
+
+  // An optional section leaves the editor but keeps its content, so adding it
+  // back restores it. A custom section is deleted, with undo.
+  const removeSection = useCallback(
+    (id) =>
+      setResume((r) => {
+        if (!isCustom(id)) return { ...r, sections: { ...r.sections, added: r.sections.added.filter((a) => a !== id) } };
+        const index = r.custom.findIndex((c) => c.id === id);
+        if (index === -1) return r;
+        const section = r.custom[index];
+        const empty = !section.title.trim() && section.entries.every(isBlank);
+        setRemoved(empty ? null : { section: "custom", index, entry: section });
+        return { ...r, custom: r.custom.filter((c) => c.id !== id) };
+      }),
+    []
+  );
+
+  const renameSection = useCallback(
+    (id, title) => setResume((r) => ({ ...r, custom: r.custom.map((c) => (c.id === id ? { ...c, title } : c)) })),
     []
   );
 
@@ -179,10 +236,10 @@ export function useResume() {
       resume, saved, removed,
       setInfo, updateEntry, addEntry, removeEntry, undoRemove, dismissUndo, moveEntry,
       addTag, removeTag, setTheme, choosePalette, savePalette, removePalette, setMode, reset,
-      moveSection, toggleSection, resetSections,
+      moveSection, toggleSection, resetSections, addSection, removeSection, renameSection,
     }),
     [resume, saved, removed, setInfo, updateEntry, addEntry, removeEntry, undoRemove, dismissUndo, moveEntry,
       addTag, removeTag, setTheme, choosePalette, savePalette, removePalette, setMode, reset,
-      moveSection, toggleSection, resetSections]
+      moveSection, toggleSection, resetSections, addSection, removeSection, renameSection]
   );
 }

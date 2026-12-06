@@ -10,14 +10,25 @@ const ENTRY_FIELDS = {
   education: ["school", "course", "from", "to", "ach"],
   projects: ["name", "link", "tech", "desc"],
   certificates: ["name", "link", "certified", "desc"],
+  languages: ["name", "level"],
+  volunteering: ["role", "org", "from", "to", "desc"],
+  references: ["name", "relation", "email", "phone"],
 };
 
-// Every entry section starts with one empty entry; users add more as needed.
-const DEFAULT_SLOTS = { experience: 1, education: 1, projects: 1, certificates: 1 };
+// Fields of an entry in a custom section (one the user names themselves).
+const CUSTOM_FIELDS = ["title", "subtitle", "from", "to", "desc"];
 
 export const ENTRY_SECTIONS = Object.keys(ENTRY_FIELDS);
-export const TAG_SECTIONS = ["skills", "achievements"];
+export const TAG_SECTIONS = ["skills", "achievements", "interests"];
 export const SECTION_IDS = [...ENTRY_SECTIONS, ...TAG_SECTIONS];
+
+// Everyone gets these. The optional ones join the editor only when added,
+// so a first resume isn't a wall of eleven tabs.
+export const CORE_SECTIONS = ["experience", "education", "skills", "projects", "certificates", "achievements"];
+export const OPTIONAL_SECTIONS = ["languages", "volunteering", "interests", "references"];
+
+export const CUSTOM_PREFIX = "custom-";
+export const isCustom = (id) => id.startsWith(CUSTOM_PREFIX);
 
 const INFO_FIELDS = [
   "photourl", "name", "subtitle", "userdesc",
@@ -54,7 +65,13 @@ export function normalizeUrl(value) {
 
 const fromKeys = (keys) => Object.fromEntries(keys.map((k) => [k, ""]));
 
-export const blankEntry = (section) => fromKeys(ENTRY_FIELDS[section]);
+export const blankEntry = (section) => fromKeys(isCustom(section) ? CUSTOM_FIELDS : ENTRY_FIELDS[section]);
+
+export const newCustomSection = (id = `${CUSTOM_PREFIX}${Math.random().toString(36).slice(2, 8)}`) => ({
+  id,
+  title: "",
+  entries: [blankEntry(CUSTOM_PREFIX)],
+});
 
 const defaultTheme = () => ({
   primary: DEFAULT_PALETTE[0][0],
@@ -70,14 +87,16 @@ export function emptyResume() {
     info: fromKeys(INFO_FIELDS),
     skills: [],
     achievements: [],
+    interests: [],
     theme: defaultTheme(),
     // Per-resume arrangement. `order: null` follows the audience mode's order;
     // hidden sections keep their content but leave the printed page.
-    sections: { order: null, hidden: [] },
+    // `added`: optional sections switched on for this resume.
+    sections: { order: null, hidden: [], added: [] },
+    custom: [],
   };
-  for (const section of ENTRY_SECTIONS) {
-    resume[section] = Array.from({ length: DEFAULT_SLOTS[section] }, () => blankEntry(section));
-  }
+  // Every entry section starts with one empty entry; users add more as needed.
+  for (const section of ENTRY_SECTIONS) resume[section] = [blankEntry(section)];
   return resume;
 }
 
@@ -86,7 +105,25 @@ const hasText = (obj) => Object.values(obj).some((v) => typeof v === "string" &&
 export function isResumeEmpty(resume) {
   if (hasText(resume.info)) return false;
   if (TAG_SECTIONS.some((s) => resume[s].length > 0)) return false;
+  if (resume.custom.some((c) => c.title.trim() || c.entries.some(hasText))) return false;
   return !ENTRY_SECTIONS.some((s) => resume[s].some(hasText));
+}
+
+// The entries of any entry section, built-in or custom.
+export function entriesOf(resume, section) {
+  if (!isCustom(section)) return resume[section];
+  return resume.custom.find((c) => c.id === section)?.entries ?? [];
+}
+
+// The sections this resume has in its editor: the core ones, the optional
+// ones it switched on, then its custom ones.
+export function availableSections(resume) {
+  const added = resume.sections?.added ?? [];
+  return [
+    ...CORE_SECTIONS,
+    ...OPTIONAL_SECTIONS.filter((id) => added.includes(id)),
+    ...(resume.custom ?? []).map((c) => c.id),
+  ];
 }
 
 // ---- normalisation: make any stored blob safe to render ----
@@ -95,6 +132,7 @@ const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 const str = (v) => (typeof v === "string" ? v : "");
 
 function normalizeEntries(section, raw, { dropBlank = false } = {}) {
+  // Each section keeps at least one (possibly blank) entry to type into.
   const list = Array.isArray(raw) ? raw : [];
   let entries = list.map((item) => {
     const base = blankEntry(section);
@@ -103,7 +141,7 @@ function normalizeEntries(section, raw, { dropBlank = false } = {}) {
   });
   // The old format always stored a fixed number of slots, mostly empty.
   if (dropBlank) entries = entries.filter(hasText);
-  while (entries.length < DEFAULT_SLOTS[section]) entries.push(blankEntry(section));
+  if (!entries.length) entries.push(blankEntry(section));
   return entries;
 }
 
@@ -119,20 +157,36 @@ function normalizeTheme(raw) {
   return theme;
 }
 
-function normalizeSections(raw) {
-  const sections = { order: null, hidden: [] };
+function normalizeCustom(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set();
+  return raw.filter(isObject).flatMap((item) => {
+    const id = str(item.id);
+    if (!isCustom(id) || seen.has(id)) return [];
+    seen.add(id);
+    return [{ id, title: str(item.title), entries: normalizeEntries(CUSTOM_PREFIX, item.entries) }];
+  });
+}
+
+// Needs the resume's custom sections, since their ids are valid too.
+function normalizeSections(raw, custom) {
+  const sections = { order: null, hidden: [], added: [] };
   if (!isObject(raw)) return sections;
-  const valid = (list) => [...new Set(Array.isArray(list) ? list : [])].filter((id) => SECTION_IDS.includes(id));
+  const known = [...SECTION_IDS, ...custom.map((c) => c.id)];
+  const valid = (list) => [...new Set(Array.isArray(list) ? list : [])].filter((id) => known.includes(id));
   const order = valid(raw.order);
-  if (order.length) sections.order = [...order, ...SECTION_IDS.filter((id) => !order.includes(id))];
+  if (order.length) sections.order = [...order, ...known.filter((id) => !order.includes(id))];
   sections.hidden = valid(raw.hidden);
+  sections.added = valid(raw.added).filter((id) => OPTIONAL_SECTIONS.includes(id));
   return sections;
 }
 
-// The order sections print in: the resume's own order if it has one, else the mode's.
+// The order this resume's sections print in: its own order if it has one,
+// else the mode's. Sections missing from that order go at the end.
 export function sectionOrder(resume, mode) {
-  const order = resume.sections?.order ?? mode.order;
-  return [...order, ...SECTION_IDS.filter((id) => !order.includes(id))];
+  const all = availableSections(resume);
+  const order = (resume.sections?.order ?? mode.order).filter((id) => all.includes(id));
+  return [...order, ...all.filter((id) => !order.includes(id))];
 }
 
 // The same, without the sections the user hid.
@@ -153,7 +207,13 @@ function normalize(raw, { dropBlank = false } = {}) {
     if (s in raw) resume[s] = normalizeEntries(s, raw[s], { dropBlank });
   }
   resume.theme = normalizeTheme(raw.theme);
-  resume.sections = normalizeSections(raw.sections);
+  resume.custom = normalizeCustom(raw.custom);
+  resume.sections = normalizeSections(raw.sections, resume.custom);
+  // An optional section with content (from a backup, say) is always in the editor.
+  for (const id of OPTIONAL_SECTIONS) {
+    const used = TAG_SECTIONS.includes(id) ? resume[id].length > 0 : resume[id].some(hasText);
+    if (used && !resume.sections.added.includes(id)) resume.sections.added.push(id);
+  }
   return resume;
 }
 

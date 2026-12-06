@@ -8,6 +8,10 @@ export const SECTION_LABELS = {
   projects: "Projects",
   certificates: "Certificates",
   achievements: "Achievements",
+  languages: "Languages",
+  volunteering: "Volunteering",
+  interests: "Interests",
+  references: "References",
 };
 
 const DEFAULT_ORDER = [
@@ -25,10 +29,11 @@ const pad = (n) => String(n).padStart(2, "0");
 // position on the printed page (drawn from data-n), which is what the audience
 // mode changes; tabs whose position just changed flash so the reorder is visible.
 // `filled` marks sections that have content, so it's clear what's left to do.
-function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER, hidden = [], children }) {
+// `labels` names sections not in SECTION_LABELS (custom ones).
+function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER, hidden = [], labels = {}, children }) {
   const SECTIONS = ["info", ...order].map((id) => ({
     id,
-    label: SECTION_LABELS[id],
+    label: labels[id] ?? SECTION_LABELS[id],
   }));
   const printed = ["info", ...order.filter((id) => !hidden.includes(id))];
   const key = order.join();
@@ -111,7 +116,7 @@ function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER, hidd
           </li>
         ))}
       </ul>
-      {children ?? <p className="section-nav-note">Numbers show print order</p>}
+      {children}
     </div>
   );
 }

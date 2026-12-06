@@ -3,7 +3,7 @@ import ContactList from "./ContactList";
 import PreviewSection from "./PreviewSection";
 import EntryItem from "./EntryItem";
 import { getMode } from "../../resume/modes";
-import { visibleSections } from "../../resume/model";
+import { isCustom, visibleSections } from "../../resume/model";
 
 const filled = (list, key) => list.filter((item) => item[key]);
 
@@ -29,12 +29,58 @@ const SECTIONS = {
     items: (r) => filled(r.certificates, "name"),
     render: (c, i) => <EntryItem key={i} title={c.name} link={c.link} metaLabel="Issued by" meta={c.certified} desc={c.desc} />,
   },
+  volunteering: {
+    title: "Volunteering",
+    items: (r) => filled(r.volunteering, "role"),
+    render: (v, i) => <EntryItem key={i} title={v.role} org={v.org} from={v.from} to={v.to} desc={v.desc} bullets />,
+  },
+  languages: {
+    title: "Languages",
+    items: (r) => filled(r.languages, "name"),
+    // A compact list: "Spanish  Fluent".
+    wrap: (children) => <ul className="r-langs">{children}</ul>,
+    render: (l, i) => (
+      <li key={i}>
+        <span className="r-lang">{l.name}</span>
+        {l.level && <span className="r-level">{l.level}</span>}
+      </li>
+    ),
+  },
+  references: {
+    title: "References",
+    items: (r) => filled(r.references, "name"),
+    wrap: (children) => <div className="r-refs">{children}</div>,
+    render: (ref, i) => (
+      <article key={i} className="r-ref">
+        <h3 className="r-item-title">{ref.name}</h3>
+        {ref.relation && <p className="r-org">{ref.relation}</p>}
+        {(ref.email || ref.phone) && (
+          <p className="r-meta">
+            {ref.email && <a href={`mailto:${ref.email.trim()}`}>{ref.email}</a>}
+            {ref.email && ref.phone && " · "}
+            {ref.phone}
+          </p>
+        )}
+      </article>
+    ),
+  },
   skills: { title: "Skills", items: (r) => r.skills, tags: true },
+  interests: { title: "Interests", items: (r) => r.interests, tags: true },
   achievements: { title: "Achievements", items: (r) => r.achievements, list: true },
 };
 
+// A section the user named. Without a name it still prints, as "Other".
+function customSection(resume, id) {
+  const section = resume.custom.find((c) => c.id === id);
+  return {
+    title: section?.title.trim() || "Other",
+    items: () => (section ? section.entries.filter((e) => e.title) : []),
+    render: (e, i) => <EntryItem key={i} title={e.title} org={e.subtitle} from={e.from} to={e.to} desc={e.desc} bullets />,
+  };
+}
+
 function Section({ id, resume }) {
-  const def = SECTIONS[id];
+  const def = isCustom(id) ? customSection(resume, id) : SECTIONS[id];
   const items = def.items(resume);
   return (
     <PreviewSection title={def.title} show={items.length > 0}>
@@ -52,6 +98,8 @@ function Section({ id, resume }) {
             <li key={i}>{a}</li>
           ))}
         </ul>
+      ) : def.wrap ? (
+        def.wrap(items.map(def.render))
       ) : (
         <div className="r-items">{items.map(def.render)}</div>
       )}

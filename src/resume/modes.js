@@ -14,6 +14,7 @@ export const MODES = {
       projects: "Coursework, hackathons and side projects all count. Link to them.",
       experience: "Part-time jobs, internships, volunteering and societies.",
       achievements: "Scholarships, prizes, competitions, leadership roles.",
+      volunteering: "Societies, clubs and causes count: say what you ran or changed.",
     },
   },
   professional: {
@@ -35,7 +36,7 @@ export const MODES = {
     order: ["projects", "skills", "experience", "education", "certificates", "achievements"],
     layout: "two-column",
     // In two-column layout, these sections go in the narrow side column.
-    side: ["skills", "education", "certificates", "achievements"],
+    side: ["skills", "education", "certificates", "achievements", "languages", "interests", "references"],
     hints: {
       projects: "Your best work first. Link the repo or the live site, and name the stack.",
       skills: "Languages, frameworks and tools you'd be happy to be quizzed on.",

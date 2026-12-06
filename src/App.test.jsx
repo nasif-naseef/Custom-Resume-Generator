@@ -248,7 +248,7 @@ test("sections can be hidden, reordered and reset to the mode's order", async ()
   const headings = () => [...preview().querySelectorAll("h2")].map((h) => h.textContent);
   expect(headings()).toContain("Skills");
 
-  await user.click(screen.getByRole("button", { name: "Arrange" }));
+  await user.click(screen.getByRole("button", { name: /add & arrange/i }));
   // Hide Skills: it leaves the page and its tab is marked, but the content stays.
   await user.click(screen.getByLabelText("Show Skills"));
   expect(headings()).not.toContain("Skills");
@@ -274,12 +274,12 @@ test("sections can be hidden, reordered and reset to the mode's order", async ()
 test("switching audience mode drops a custom order but keeps hidden sections", async () => {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(screen.getByRole("button", { name: "Arrange" }));
+  await user.click(screen.getByRole("button", { name: /add & arrange/i }));
   await user.click(screen.getByRole("button", { name: "Move Skills up", hidden: true }));
   await user.click(screen.getByLabelText("Show Achievements"));
   await user.click(screen.getByRole("radio", { name: /student/i }));
   const saved = JSON.parse(localStorage.getItem("resume:v2"));
-  expect(saved.sections).toEqual({ order: null, hidden: ["achievements"] });
+  expect(saved.sections).toEqual({ order: null, hidden: ["achievements"], added: [] });
 });
 
 test("'Present' marks a current role and locks its end date", async () => {
@@ -297,4 +297,62 @@ test("'Present' marks a current role and locks its end date", async () => {
   await user.click(screen.getByRole("checkbox", { name: "Present" }));
   expect(to).toBeEnabled();
   expect(to).toHaveValue("");
+});
+
+const openArrange = (user) => user.click(screen.getByRole("button", { name: /add & arrange/i }));
+const hiddenButton = (name) => screen.getByRole("button", { name, hidden: true });
+
+test("optional sections are added from the arrange panel and print", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  expect(screen.queryByRole("tab", { name: /languages/i })).not.toBeInTheDocument();
+  await openArrange(user);
+  await user.click(hiddenButton("Languages"));
+  // The new tab opens, ready to type in.
+  expect(tab(/^languages/i)).toHaveAttribute("aria-selected", "true");
+  await user.type(screen.getByLabelText("Language"), "Spanish");
+  await user.type(screen.getByLabelText("Level"), "Fluent");
+  expect(within(preview()).getByRole("heading", { name: "Languages" })).toBeInTheDocument();
+  expect(within(preview()).getByText("Fluent")).toBeInTheDocument();
+
+  // Removing it takes it off the page and out of the tabs, but keeps what was typed.
+  await user.click(hiddenButton("Remove Languages"));
+  expect(screen.queryByRole("tab", { name: /languages/i })).not.toBeInTheDocument();
+  expect(within(preview()).queryByText("Spanish")).not.toBeInTheDocument();
+  await user.click(hiddenButton("Languages"));
+  expect(screen.getByLabelText("Language")).toHaveValue("Spanish");
+});
+
+test("interests are tags and volunteering roles print with bullets", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await openArrange(user);
+  await user.click(hiddenButton("Interests"));
+  await user.type(screen.getByLabelText(/add an interest/i), "Chess{Enter}");
+  expect(within(preview()).getByText("Chess")).toBeInTheDocument();
+  await user.click(hiddenButton("Volunteering"));
+  await user.type(screen.getByLabelText("Role"), "Mentor");
+  await user.type(screen.getByLabelText("What you did"), "Ran sessions{Enter}Wrote guides");
+  expect(within(preview()).getByText("Wrote guides").tagName).toBe("LI");
+});
+
+test("a custom section can be named, filled, deleted and brought back", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await openArrange(user);
+  await user.click(hiddenButton("Custom section"));
+  expect(tab(/^untitled section/i)).toHaveAttribute("aria-selected", "true");
+  await user.type(screen.getByLabelText("Section title"), "Publications");
+  expect(tab(/^publications/i)).toBeInTheDocument();
+  await user.type(screen.getByLabelText("Title"), "Calm interfaces");
+  await user.type(screen.getByLabelText("Subtitle"), "UX Journal");
+  expect(within(preview()).getByRole("heading", { name: "Publications" })).toBeInTheDocument();
+  expect(within(preview()).getByText("Calm interfaces")).toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: /delete this section/i }));
+  expect(screen.queryByRole("tab", { name: /publications/i })).not.toBeInTheDocument();
+  expect(tab("Profile")).toHaveAttribute("aria-selected", "true");
+  await user.click(screen.getByRole("button", { name: "Undo" }));
+  expect(tab(/^publications/i)).toBeInTheDocument();
+  expect(within(preview()).getByText("Calm interfaces")).toBeInTheDocument();
 });

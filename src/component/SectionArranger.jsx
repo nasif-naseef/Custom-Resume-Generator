@@ -1,15 +1,20 @@
 import { useEffect, useId, useRef } from "react";
 import { Icon } from "./icons";
 import { SECTION_LABELS } from "./SectionNav";
+import { CORE_SECTIONS } from "../resume/model";
 
-// Reorder and hide sections for this resume. Sits in the last cell of the
-// section grid. A native popover: light-dismiss and Escape come for free.
+// Add, reorder, hide and remove sections for this resume. A row under the
+// section grid opens it. A native popover: light-dismiss and Escape for free.
 // Moves are instant: they're repeated, and the tab numbers already show them.
-function SectionArranger({ order, hidden, custom, modeLabel, onMove, onToggle, onReset }) {
+function SectionArranger({
+  order, hidden, labels = {}, addable = [], custom, modeLabel,
+  onMove, onToggle, onReset, onAdd, onRemove,
+}) {
   const id = useId();
   const panelId = `arrange-${id}`;
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
+  const nameOf = (sid) => labels[sid] ?? SECTION_LABELS[sid];
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -17,24 +22,35 @@ function SectionArranger({ order, hidden, custom, modeLabel, onMove, onToggle, o
     const place = (e) => {
       if (e.newState !== "open" || !triggerRef.current) return;
       const r = triggerRef.current.getBoundingClientRect();
-      panel.style.top = `${r.bottom + 6}px`;
-      panel.style.right = `${Math.max(8, window.innerWidth - r.right)}px`;
+      // Hang below the trigger, but move up rather than run off a short window.
+      const top = Math.max(8, Math.min(r.bottom + 6, window.innerHeight - 480));
+      panel.style.top = `${top}px`;
+      panel.style.maxHeight = `${window.innerHeight - top - 8}px`;
+      panel.style.left = `${Math.max(8, Math.min(r.right - 320, window.innerWidth - 328))}px`;
     };
     panel.addEventListener("beforetoggle", place);
     return () => panel.removeEventListener("beforetoggle", place);
   }, []);
 
+  // Adding closes the panel: the new section's tab opens, ready to type in.
+  const add = (kind) => {
+    panelRef.current?.hidePopover?.();
+    onAdd(kind);
+  };
+
   let n = 1; // Profile is 01
   return (
-    <>
+    <div className="section-tools">
+      <span className="section-tools-note">Numbers show print order</span>
       <button
         ref={triggerRef}
         type="button"
-        className="section-nav-note section-arrange"
+        className="section-arrange"
         popoverTarget={panelId}
-        data-tip="Numbers show print order. Reorder or hide sections."
+        data-tip="Add, reorder or hide sections"
       >
-        <span>Arrange</span>
+        <Icon name="plus" />
+        <span>Add &amp; arrange</span>
         {(custom || hidden.length > 0) && <span className="arrange-dot" aria-label="customised" />}
       </button>
       <div ref={panelRef} id={panelId} popover="auto" className="arrange-panel" aria-label="Arrange sections">
@@ -43,7 +59,7 @@ function SectionArranger({ order, hidden, custom, modeLabel, onMove, onToggle, o
         <ol className="arrange-list">
           {order.map((sid, i) => {
             const off = hidden.includes(sid);
-            const label = SECTION_LABELS[sid];
+            const label = nameOf(sid);
             if (!off) n += 1;
             return (
               <li key={sid} className={off ? "arrange-row is-off" : "arrange-row"}>
@@ -72,6 +88,18 @@ function SectionArranger({ order, hidden, custom, modeLabel, onMove, onToggle, o
                 >
                   <Icon name="down" />
                 </button>
+                {CORE_SECTIONS.includes(sid) ? (
+                  <span aria-hidden="true" />
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-icon arrange-remove"
+                    aria-label={`Remove ${label}`}
+                    onClick={() => onRemove(sid)}
+                  >
+                    <Icon name="x" />
+                  </button>
+                )}
               </li>
             );
           })}
@@ -85,8 +113,22 @@ function SectionArranger({ order, hidden, custom, modeLabel, onMove, onToggle, o
           <Icon name="reset" />
           Use the {modeLabel} order
         </button>
+
+        <h2 className="group-title">Add a section</h2>
+        <div className="add-sections">
+          {addable.map((kind) => (
+            <button key={kind} type="button" className="btn btn-ghost add-section" onClick={() => add(kind)}>
+              <Icon name="plus" />
+              {SECTION_LABELS[kind]}
+            </button>
+          ))}
+          <button type="button" className="btn btn-ghost add-section" onClick={() => add("custom")}>
+            <Icon name="plus" />
+            Custom section
+          </button>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 

@@ -54,4 +54,62 @@ export const ENTRY_EDITORS = {
       { key: "desc", label: "Description", placeholder: "Associate level, 2024.", multiline: true },
     ],
   },
+  languages: {
+    title: "Languages",
+    hint: "Languages you speak, and how well.",
+    noun: "language",
+    titleKey: "name",
+    fields: [
+      { row: [
+        { key: "name", label: "Language", placeholder: "Spanish" },
+        { key: "level", label: "Level", placeholder: "Fluent", options: ["Native", "Fluent", "Professional", "Conversational", "Basic"] },
+      ] },
+    ],
+  },
+  volunteering: {
+    title: "Volunteering",
+    hint: "Unpaid roles, causes and community work.",
+    noun: "volunteer role",
+    titleKey: "role",
+    fields: [
+      { key: "role", label: "Role", placeholder: "Mentor" },
+      { key: "org", label: "Organisation", placeholder: "Code Club" },
+      { row: [
+        { key: "from", label: "From", placeholder: "Jan 2022" },
+        { key: "to", label: "To", placeholder: "Dec 2023", present: true },
+      ] },
+      { key: "desc", label: "What you did", placeholder: "Ran weekly coding sessions for 20 kids…", multiline: true, help: "Each line becomes a bullet point." },
+    ],
+  },
+  references: {
+    title: "References",
+    hint: "People who can vouch for you. Ask them first.",
+    noun: "reference",
+    titleKey: "name",
+    fields: [
+      { key: "name", label: "Name", placeholder: "Alex Morgan" },
+      { key: "relation", label: "Role and company", placeholder: "Engineering Manager, Acme Inc." },
+      { row: [
+        { key: "email", label: "Email", placeholder: "alex@example.com", type: "email" },
+        { key: "phone", label: "Phone", placeholder: "+1 555 0100", type: "tel" },
+      ] },
+    ],
+  },
+};
+
+// Entries of a section the user names themselves: publications, talks, courses…
+export const CUSTOM_EDITOR = {
+  title: "Custom section",
+  hint: "Anything that doesn't fit elsewhere: publications, talks, courses, patents.",
+  noun: "entry",
+  titleKey: "title",
+  fields: [
+    { key: "title", label: "Title", placeholder: "Designing calm interfaces" },
+    { key: "subtitle", label: "Subtitle", placeholder: "Talk at FrontendConf" },
+    { row: [
+      { key: "from", label: "From", placeholder: "2024" },
+      { key: "to", label: "To", placeholder: "", present: true },
+    ] },
+    { key: "desc", label: "Details", placeholder: "One line per point.", multiline: true, help: "Each line becomes a bullet point." },
+  ],
 };

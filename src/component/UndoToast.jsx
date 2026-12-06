@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ENTRY_EDITORS } from "./editor/sections";
+import { CUSTOM_EDITOR, ENTRY_EDITORS } from "./editor/sections";
 
 const UNDO_MS = 6000;
 const EXIT_MS = 200; // matches .toast[data-leaving] in app.css: leaves faster than it arrives (400ms)
@@ -8,7 +8,8 @@ const SWIPE_VELOCITY = 0.11; // px/ms: a quick flick dismisses whatever the dist
 
 const label = (section) => {
   if (section === "all") return "Resume cleared";
-  const noun = ENTRY_EDITORS[section].noun;
+  if (section === "custom") return "Section removed";
+  const noun = ENTRY_EDITORS[section]?.noun ?? CUSTOM_EDITOR.noun;
   return `${noun[0].toUpperCase()}${noun.slice(1)} removed`;
 };
 

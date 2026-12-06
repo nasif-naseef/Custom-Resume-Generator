@@ -6,11 +6,14 @@ import ModeSwitch from "./ModeSwitch";
 import InfoEditor from "./editor/InfoEditor";
 import EntryListEditor from "./editor/EntryListEditor";
 import TagListEditor from "./editor/TagListEditor";
-import { ENTRY_EDITORS } from "./editor/sections";
+import { CUSTOM_EDITOR, ENTRY_EDITORS } from "./editor/sections";
+import Field from "./editor/Field";
 import ResumePreview from "./preview/ResumePreview";
 import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
-import { ENTRY_SECTIONS, TAG_SECTIONS, isResumeEmpty, sectionOrder, visibleSections } from "../resume/model";
+import {
+  ENTRY_SECTIONS, OPTIONAL_SECTIONS, TAG_SECTIONS, isCustom, isResumeEmpty, sectionOrder, visibleSections,
+} from "../resume/model";
 import { Icon } from "./icons";
 import { getMode } from "../resume/modes";
 import UndoToast from "./UndoToast";
@@ -36,6 +39,14 @@ const TAG_EDITORS = {
     empty: "Nothing here yet.",
     variant: "list",
   },
+  interests: {
+    title: "Interests",
+    hint: "What you do outside work. A few specific ones beat a long list.",
+    label: "Add an interest",
+    placeholder: "e.g. Trail running",
+    empty: "No interests yet.",
+    variant: "chips",
+  },
 };
 
 // 12mm top and bottom so every page, not just the first, gets a margin.
@@ -54,7 +65,21 @@ function filledSections(resume) {
   const filled = { info: hasText(resume.info) };
   for (const s of ENTRY_SECTIONS) filled[s] = resume[s].some(hasText);
   for (const s of TAG_SECTIONS) filled[s] = resume[s].length > 0;
+  for (const c of resume.custom) filled[c.id] = c.entries.some(hasText);
   return filled;
+}
+
+// Tab names for custom sections: their own title, or a placeholder.
+const customLabels = (resume) =>
+  Object.fromEntries(resume.custom.map((c) => [c.id, c.title.trim() || "Untitled section"]));
+
+function entryProps(store, section) {
+  return {
+    onChange: (index, field, value) => store.updateEntry(section, index, field, value),
+    onAdd: () => store.addEntry(section),
+    onRemove: (index) => store.removeEntry(section, index),
+    onMove: (index, step) => store.moveEntry(section, index, step),
+  };
 }
 
 function Editor({ section, store, mode }) {
@@ -64,17 +89,41 @@ function Editor({ section, store, mode }) {
   const position = ["info", ...visibleSections(resume, mode)].indexOf(section);
   const number = position === -1 ? "––" : String(position + 1).padStart(2, "0");
   if (section === "info") return <InfoEditor info={resume.info} onChange={store.setInfo} number={number} />;
+  if (isCustom(section)) {
+    const custom = resume.custom.find((c) => c.id === section);
+    return (
+      <>
+        <EntryListEditor
+          key={section}
+          config={{ ...CUSTOM_EDITOR, title: custom.title.trim() || CUSTOM_EDITOR.title }}
+          entries={custom.entries}
+          number={number}
+          {...entryProps(store, section)}
+        >
+          <div className="cells custom-title">
+            <Field
+              label="Section title"
+              placeholder="e.g. Publications"
+              value={custom.title}
+              onChange={(v) => store.renameSection(section, v)}
+            />
+          </div>
+        </EntryListEditor>
+        <button type="button" className="btn btn-danger-ghost remove-section" onClick={() => store.removeSection(section)}>
+          <Icon name="trash" />
+          Delete this section
+        </button>
+      </>
+    );
+  }
   if (ENTRY_EDITORS[section]) {
     return (
       <EntryListEditor
         key={section}
         config={hint ? { ...ENTRY_EDITORS[section], hint } : ENTRY_EDITORS[section]}
         entries={resume[section]}
-        onChange={(index, field, value) => store.updateEntry(section, index, field, value)}
-        onAdd={() => store.addEntry(section)}
-        onRemove={(index) => store.removeEntry(section, index)}
-        onMove={(index, step) => store.moveEntry(section, index, step)}
         number={number}
+        {...entryProps(store, section)}
       />
     );
   }
@@ -93,12 +142,16 @@ function Editor({ section, store, mode }) {
 function Homepage() {
   const store = useResume();
   const { resume } = store;
-  const [section, setSection] = useState("info");
+  const [chosen, setSection] = useState("info");
   const [view, setView] = useState("edit"); // small screens show one pane at a time
   const previewRef = useRef(null);
   const print = useReactToPrint({ contentRef: previewRef, documentTitle: resume.info.name || "Resume", pageStyle: PAGE_STYLE });
   const empty = isResumeEmpty(resume);
   const mode = getMode(resume.mode);
+  const order = sectionOrder(resume, mode);
+  // A section that was just removed falls back to Profile.
+  const section = chosen === "info" || order.includes(chosen) ? chosen : "info";
+  const labels = useMemo(() => customLabels(resume), [resume]);
   const filled = useMemo(() => filledSections(resume), [resume]);
   const [pages, setPages] = useState(1);
   // A first resume should fit one page; one or two pages is normal otherwise
@@ -202,17 +255,22 @@ function Homepage() {
             active={section}
             onSelect={setSection}
             filled={filled}
-            order={sectionOrder(resume, mode)}
+            order={order}
             hidden={resume.sections.hidden}
+            labels={labels}
           >
             <SectionArranger
-              order={sectionOrder(resume, mode)}
+              order={order}
               hidden={resume.sections.hidden}
+              labels={labels}
+              addable={OPTIONAL_SECTIONS.filter((id) => !order.includes(id))}
               custom={resume.sections.order !== null}
               modeLabel={mode.label}
               onMove={store.moveSection}
               onToggle={store.toggleSection}
               onReset={store.resetSections}
+              onAdd={(kind) => setSection(store.addSection(kind))}
+              onRemove={store.removeSection}
             />
           </SectionNav>
           <div

@@ -46,7 +46,8 @@ function EndDateField({ value, onChange, ...props }) {
 // node shows different content. FLIP makes that legible: note where every block
 // was, let React re-render, then slide each one from where its content used to
 // be. Nothing animates when the action came from the keyboard.
-function EntryListEditor({ config, entries, onChange, onAdd, onRemove, onMove, number }) {
+// `children` render between the heading and the entries (a custom section's title).
+function EntryListEditor({ config, entries, onChange, onAdd, onRemove, onMove, number, children }) {
   const cards = useRef([]);
   const pending = useRef(null); // { animate, pairs: [[newIndex, oldTop]], options, focus }
   const removing = useRef(false);
@@ -134,6 +135,7 @@ function EntryListEditor({ config, entries, onChange, onAdd, onRemove, onMove, n
     <>
       <SectionHead title={config.title} hint={config.hint} number={number} />
       <div className="stack">
+        {children}
         {entries.map((entry, index) => {
           const title = entry[config.titleKey];
           return (
