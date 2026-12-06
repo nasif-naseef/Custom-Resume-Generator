@@ -17,6 +17,7 @@ const BASICS = [
     placeholder:
       "Two or three sentences about you and what you're looking for.",
     multiline: true,
+    wordTarget: [30, 80],
   },
 ];
 

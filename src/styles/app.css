@@ -1472,6 +1472,18 @@ textarea.input {
   min-height: 92px;
   resize: vertical;
   line-height: 1.45;
+  /* Grows with what's typed, so long descriptions never hide behind a
+     scrollbar inside the page's own scroll. Browsers without it keep the
+     drag handle. */
+  field-sizing: content;
+}
+.field-count {
+  font-variant-numeric: tabular-nums;
+}
+/* Past the suggested range: a nudge in words, not an error. */
+.field-count.is-long {
+  color: var(--ink-2);
+  font-weight: 600;
 }
 .input::placeholder {
   color: #6e6e6e; /* 5:1 on white */

@@ -34,6 +34,7 @@ function LetterEditor({ letter, onChange, personName, language }) {
               placeholder={"I'm applying for the Senior Engineer role…\n\nAt Globex I…"}
               multiline
               rows={12}
+              wordTarget={[200, 400]}
               help="Leave an empty line between paragraphs. Aim for three or four short ones."
               {...field("body")}
             />

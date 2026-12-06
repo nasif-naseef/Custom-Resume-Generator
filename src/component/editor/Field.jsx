@@ -18,9 +18,18 @@ function wrapSelection(e, onChange) {
 
 // A labelled text input or textarea. `aside` sits opposite the label (e.g. a checkbox).
 // `options` become suggestions (a datalist): the field still takes any text.
+const words = (text) => text.trim().split(/\s+/).filter(Boolean).length;
+
 // `formatting={false}` for multiline text that prints as typed (an address).
-function Field({ label, value, onChange, multiline, help, type = "text", aside, options, formatting = true, ...rest }) {
+// `wordTarget` ([min, max]) shows a live word count against a suggested range.
+function Field({
+  label, value, onChange, multiline, help, type = "text", aside, options, formatting = true, wordTarget, ...rest
+}) {
   const fmt = multiline && formatting;
+  // Spellcheck prose; never links, emails or phone numbers.
+  const spellCheck = ["text", "search"].includes(type) || Boolean(multiline);
+  const count = wordTarget ? words(value) : 0;
+  const countState = !wordTarget || count === 0 ? "" : count < wordTarget[0] ? "is-short" : count > wordTarget[1] ? "is-long" : "is-ok";
   const id = useId();
   const Input = multiline ? "textarea" : "input";
   const labelEl = (
@@ -43,6 +52,7 @@ function Field({ label, value, onChange, multiline, help, type = "text", aside, 
         className="input"
         type={multiline ? undefined : type}
         value={value}
+        spellCheck={spellCheck}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={fmt ? (e) => wrapSelection(e, onChange) : undefined}
         aria-describedby={[help && `${id}-help`, fmt && `${id}-fmt`].filter(Boolean).join(" ") || undefined}
@@ -60,6 +70,11 @@ function Field({ label, value, onChange, multiline, help, type = "text", aside, 
       {help && (
         <p className="field-help" id={`${id}-help`}>
           {help}
+        </p>
+      )}
+      {wordTarget && (
+        <p className={`field-help field-count ${countState}`} aria-live="polite">
+          {count === 1 ? "1 word" : `${count} words`} · aim for {wordTarget[0]}–{wordTarget[1]}
         </p>
       )}
       {fmt && (

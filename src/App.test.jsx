@@ -551,3 +551,14 @@ test("the page language translates headings and 'Present' but not what was typed
   expect(within(preview()).getByText("Sehr geehrte Damen und Herren,")).toBeInTheDocument();
   expect(within(preview()).getByText("Mit freundlichen Grüßen")).toBeInTheDocument();
 });
+
+test("prose is spellchecked, links aren't, and the summary counts its words", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  expect(screen.getByLabelText("Summary")).toHaveAttribute("spellcheck", "true");
+  expect(screen.getByLabelText("Headline")).toHaveAttribute("spellcheck", "true");
+  expect(screen.getByLabelText("Email")).toHaveAttribute("spellcheck", "false");
+  expect(screen.getByText("0 words · aim for 30–80")).toBeInTheDocument();
+  await user.type(screen.getByLabelText("Summary"), "Engineer who ships calm software.");
+  expect(screen.getByText("5 words · aim for 30–80")).toHaveClass("is-short");
+});
