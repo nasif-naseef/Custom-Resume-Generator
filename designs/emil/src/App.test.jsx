@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, test, expect, vi } from "vitest";
 import App from "./App";
@@ -175,4 +175,38 @@ test("audience mode reorders tabs and resume sections without losing content", a
   expect(preview()).toHaveAttribute("data-layout", "two-column");
   expect(within(preview()).getByText("Barista")).toBeInTheDocument();
   expect(JSON.parse(localStorage.getItem("resume:v2")).mode).toBe("developer");
+});
+
+test("holding Clear all for two seconds clears without asking; letting go early does nothing", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.type(screen.getByLabelText("Name"), "Jane");
+  const confirm = vi.spyOn(window, "confirm");
+  vi.useFakeTimers();
+  try {
+    const clear = screen.getByRole("button", { name: /clear all/i });
+    fireEvent.pointerDown(clear, { button: 0, isPrimary: true });
+    act(() => vi.advanceTimersByTime(1000));
+    fireEvent.pointerUp(clear);
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.getByLabelText("Name")).toHaveValue("Jane");
+
+    fireEvent.pointerDown(clear, { button: 0, isPrimary: true });
+    act(() => vi.advanceTimersByTime(2000));
+    fireEvent.pointerUp(clear);
+    fireEvent.click(clear);
+    expect(screen.getByLabelText("Name")).toHaveValue("");
+    expect(confirm).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("the audience mode can be changed with the arrow keys", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  screen.getByRole("radio", { name: "Professional" }).focus();
+  await user.keyboard("{ArrowRight}");
+  expect(screen.getByRole("radio", { name: "Developer" })).toBeChecked();
+  expect(preview()).toHaveAttribute("data-layout", "two-column");
 });

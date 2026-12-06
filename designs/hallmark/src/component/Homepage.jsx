@@ -151,8 +151,8 @@ function Homepage() {
         canPrint={!empty}
       />
       <main className="workspace" data-view={view}>
+        <ModeSwitch mode={mode.id} onChange={store.setMode} />
         <div className="editor">
-          <ModeSwitch mode={mode.id} onChange={store.setMode} />
           <SectionNav active={section} onSelect={setSection} filled={filled} order={mode.order} />
           <div
             className="editor-body"
@@ -168,6 +168,9 @@ function Homepage() {
           <div className="preview-bar">
             <span className={pages > 1 ? "page-count is-over" : "page-count"} aria-live="polite">
               {pages === 1 ? "1 page" : `${pages} pages`}
+            </span>
+            <span className="preview-layout">
+              {mode.label}, {mode.layout === "two-column" ? "two columns" : "one column"}
             </span>
             <span className="print-hint">
               <Icon name="printer" />

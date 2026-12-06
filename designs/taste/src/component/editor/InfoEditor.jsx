@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import Field from "./Field";
 import SectionHead from "./SectionHead";
 import { Icon } from "../icons";
@@ -11,7 +11,7 @@ const BASICS = [
 
 const CONTACT = [
   { key: "email", label: "Email", placeholder: "jane@example.com", type: "email", autoComplete: "email" },
-  { key: "contact", label: "Phone", placeholder: "+1 555 0100", type: "tel", autoComplete: "tel" },
+  { key: "contact", label: "Phone", placeholder: "Number with area code", type: "tel", autoComplete: "tel" },
   { key: "address", label: "Location", placeholder: "City, Country", autoComplete: "address-level2" },
   { key: "github", label: "GitHub", placeholder: "https://github.com/you", type: "url" },
   { key: "linkedin", label: "LinkedIn", placeholder: "https://linkedin.com/in/you", type: "url" },
@@ -48,6 +48,7 @@ async function shrinkPhoto(file) {
 
 function InfoEditor({ info, onChange }) {
   const fileRef = useRef(null);
+  const photoId = useId();
   const [photoError, setPhotoError] = useState("");
   const onPhoto = async (e) => {
     const file = e.target.files?.[0];
@@ -65,17 +66,20 @@ function InfoEditor({ info, onChange }) {
 
   return (
     <>
-      <SectionHead title="Profile" hint="The basics at the top of your resume." />
+      <SectionHead title="Profile" hint="The basics at the top of your resume. Start with your name; everything else can wait." />
 
       <div className="photo-field">
+        <label className="field-label photo-label" htmlFor={photoId}>
+          Photo <span className="optional">optional</span>
+        </label>
         <div className="avatar">{info.photourl ? <img src={info.photourl} alt="" /> : <Icon name="user" />}</div>
         <div className="photo-actions">
           <input
             ref={fileRef}
+            id={photoId}
             type="file"
             accept="image/*"
             className="visually-hidden"
-            aria-label="Photo"
             tabIndex={-1}
             onChange={onPhoto}
           />

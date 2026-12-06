@@ -75,7 +75,9 @@ function UndoToast({ removed, onUndo, onDismiss }) {
 function Editor({ section, store, mode }) {
   const { resume } = store;
   const hint = mode.hints[section];
-  if (section === "info") return <InfoEditor info={resume.info} onChange={store.setInfo} />;
+  // Position on the printed page: Profile is the header, then the mode's order.
+  const number = String(["info", ...mode.order].indexOf(section) + 1).padStart(2, "0");
+  if (section === "info") return <InfoEditor info={resume.info} onChange={store.setInfo} number={number} />;
   if (ENTRY_EDITORS[section]) {
     return (
       <EntryListEditor
@@ -85,6 +87,7 @@ function Editor({ section, store, mode }) {
         onAdd={() => store.addEntry(section)}
         onRemove={(index) => store.removeEntry(section, index)}
         onMove={(index, step) => store.moveEntry(section, index, step)}
+        number={number}
       />
     );
   }
@@ -93,6 +96,7 @@ function Editor({ section, store, mode }) {
       {...TAG_EDITORS[section]}
       {...(hint ? { hint } : {})}
       items={resume[section]}
+      number={number}
       onAdd={(text) => store.addTag(section, text)}
       onRemove={(index) => store.removeTag(section, index)}
     />
@@ -166,12 +170,25 @@ function Homepage() {
         </div>
         <section className="preview-pane" aria-label="Resume preview">
           <div className="preview-bar">
-            <span className={pages > 1 ? "page-count is-over" : "page-count"} aria-live="polite">
-              {pages === 1 ? "1 page" : `${pages} pages`}
-            </span>
+            <dl className="preview-facts">
+              <div>
+                <dt>Sheet</dt>
+                <dd>A4, 210 × 297 mm</dd>
+              </div>
+              <div>
+                <dt>Layout</dt>
+                <dd>{mode.layout === "two-column" ? "Two columns" : "One column"}</dd>
+              </div>
+              <div>
+                <dt>Length</dt>
+                <dd className={pages > 1 ? "page-count is-over" : "page-count"} aria-live="polite">
+                  {pages === 1 ? "1 page" : `${pages} pages`}
+                </dd>
+              </div>
+            </dl>
             <span className="print-hint">
               <Icon name="printer" />
-              To get a PDF, choose “Save as PDF” in the print dialog.
+              For a PDF, pick “Save as PDF” in the print dialog.
             </span>
           </div>
           <Paper onPages={setPages}>

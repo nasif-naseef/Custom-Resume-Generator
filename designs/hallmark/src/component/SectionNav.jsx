@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Icon } from "./icons";
 
 export const SECTION_LABELS = {
   info: "Profile",
@@ -12,7 +13,7 @@ export const SECTION_LABELS = {
 
 const DEFAULT_ORDER = ["experience", "education", "skills", "projects", "certificates", "achievements"];
 
-// Tabs wrap onto a second row rather than scrolling, so no section is hidden.
+// A numbered index of the sections: a column on desktop, a sideways strip on phones.
 // `filled` marks sections that have content, so it's clear what's left to do.
 function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER }) {
   const SECTIONS = ["info", ...order].map((id) => ({ id, label: SECTION_LABELS[id] }));
@@ -25,7 +26,10 @@ function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER }) {
   const onKeyDown = (e) => {
     const i = SECTIONS.findIndex((s) => s.id === active);
     const n = SECTIONS.length;
-    const target = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+    // Up/Down as well as Left/Right: the index stands as a column on desktop.
+    const next1 = (i + 1) % n;
+    const prev1 = (i - 1 + n) % n;
+    const target = { ArrowRight: next1, ArrowDown: next1, ArrowLeft: prev1, ArrowUp: prev1, Home: 0, End: n - 1 }[e.key];
     if (target === undefined) return;
     e.preventDefault();
     const next = SECTIONS[target];
@@ -35,7 +39,7 @@ function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER }) {
 
   return (
     <ul className="section-nav" role="tablist" aria-label="Resume sections" onKeyDown={onKeyDown}>
-      {SECTIONS.map(({ id, label }) => (
+      {SECTIONS.map(({ id, label }, i) => (
         <li
           key={id}
           id={`tab-${id}`}
@@ -47,10 +51,13 @@ function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER }) {
           onClick={() => onSelect(id)}
           onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect(id))}
         >
-          {label}
+          <span className="tab-num" aria-hidden="true">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+          <span className="tab-label">{label}</span>
           {filled[id] && (
             <>
-              <span className="tab-dot" aria-hidden="true" />
+              <Icon name="check" className="tab-done" />
               <span className="visually-hidden">, has content</span>
             </>
           )}

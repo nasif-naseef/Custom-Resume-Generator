@@ -15,10 +15,10 @@ function renderField(field, entry, onChange) {
 }
 
 // Generic editor for a list of entries (experience, education, projects, certificates).
-function EntryListEditor({ config, entries, onChange, onAdd, onRemove, onMove }) {
+function EntryListEditor({ config, entries, onChange, onAdd, onRemove, onMove, number }) {
   return (
     <>
-      <SectionHead title={config.title} hint={config.hint} />
+      <SectionHead title={config.title} hint={config.hint} number={number} />
       <div className="stack">
         {entries.map((entry, index) => {
           const title = entry[config.titleKey];
@@ -63,7 +63,7 @@ function EntryListEditor({ config, entries, onChange, onAdd, onRemove, onMove })
                   <Icon name="trash" />
                 </button>
               </div>
-              <div className="stack">
+              <div className="cells">
                 {config.fields.map((field) => renderField(field, entry, (key, value) => onChange(index, key, value)))}
               </div>
             </section>

@@ -41,9 +41,9 @@ describe("emptyResume", () => {
 
   test("has the default theme", () => {
     expect(emptyResume().theme).toMatchObject({
-      primary: "#34678c",
-      secondary: "rgb(242, 100, 100)",
-      fontFamily: "Instrument Sans Variable",
+      primary: "#161616",
+      secondary: "#8a8a85",
+      fontFamily: "Geist Variable",
       activeIndex: 0,
     });
     expect(emptyResume().theme.palette.length).toBeGreaterThan(0);
@@ -121,7 +121,7 @@ describe("save / load", () => {
     expect(r.info.email).toBe("");
     expect(r.projects).toEqual([{ ...blankEntry("projects"), name: "A" }]);
     expect(r.experience).toHaveLength(1);
-    expect(r.theme.primary).toBe("#34678c");
+    expect(r.theme.primary).toBe("#161616");
   });
 
   test("clearResume removes new and legacy keys", () => {

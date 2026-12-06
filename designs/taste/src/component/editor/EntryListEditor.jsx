@@ -69,7 +69,7 @@ function EntryListEditor({ config, entries, onChange, onAdd, onRemove, onMove })
             </section>
           );
         })}
-        <button type="button" className="btn btn-add" onClick={onAdd}>
+        <button type="button" className="btn btn-secondary btn-add" onClick={onAdd}>
           <Icon name="plus" />
           Add {config.noun}
         </button>

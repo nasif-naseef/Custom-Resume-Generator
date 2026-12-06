@@ -38,7 +38,7 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
 
   return (
     <>
-      <button type="button" className="btn btn-ghost" popoverTarget={panelId} aria-label="Theme">
+      <button type="button" className="btn btn-secondary" popoverTarget={panelId} aria-label="Theme">
         <span className="theme-trigger-swatch" aria-hidden="true">
           <span style={{ background: theme.primary }} />
           <span style={{ background: theme.secondary }} />
@@ -47,6 +47,7 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
       </button>
       <div id={panelId} popover="auto" className="theme-panel" aria-label="Theme">
         <h3 className="group-title">Colours</h3>
+        <p className="panel-note">Pick a pair, or mix your own below. Only the resume changes colour.</p>
         <div className="swatches">
           {theme.palette.map((colors, index) => {
             const custom = index >= DEFAULT_PALETTE.length;
@@ -55,13 +56,14 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
                 <button
                   type="button"
                   className="swatch"
-                  aria-label={paletteName(index)}
-                  title={paletteName(index)}
                   aria-pressed={index === theme.activeIndex}
                   onClick={() => onChoosePalette(index)}
                 >
-                  <span style={{ background: colors[0] }} />
-                  <span style={{ background: colors[1] }} />
+                  <span className="swatch-dot" aria-hidden="true">
+                    <span style={{ background: colors[0] }} />
+                    <span style={{ background: colors[1] }} />
+                  </span>
+                  <span className="swatch-name">{paletteName(index)}</span>
                 </button>
                 {custom && (
                   <button

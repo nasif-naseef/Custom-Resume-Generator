@@ -4,6 +4,7 @@ import { Icon } from "../icons";
 
 // Free-text list editor: type, press Enter (or Add) to add; × removes.
 // variant "chips" is used for skills, "list" for achievements.
+// Tags are added with Enter, a keyboard action, so they appear without animation.
 function TagListEditor({ title, hint, label, placeholder, empty, items, onAdd, onRemove, variant = "chips" }) {
   const id = useId();
   const [text, setText] = useState("");
@@ -35,7 +36,7 @@ function TagListEditor({ title, hint, label, placeholder, empty, items, onAdd, o
               }
             }}
           />
-          <button type="button" className="btn btn-secondary" onClick={add} disabled={text.trim() === ""}>
+          <button type="button" className="btn btn-outline" onClick={add} disabled={text.trim() === ""}>
             <Icon name="plus" />
             Add
           </button>
@@ -47,7 +48,8 @@ function TagListEditor({ title, hint, label, placeholder, empty, items, onAdd, o
       ) : (
         <ul className={isList ? "list-items" : "chips"}>
           {items.map((item, index) => (
-            <li className={isList ? "list-item" : "chip"} key={`${index}-${item}`}>
+            // Keyed by text (and repeat count), so removing one tag never remounts the rest.
+            <li className={isList ? "list-item" : "chip"} key={`${item}-${items.slice(0, index).filter((i) => i === item).length}`}>
               {isList ? <p>{item}</p> : item}
               <button
                 type="button"

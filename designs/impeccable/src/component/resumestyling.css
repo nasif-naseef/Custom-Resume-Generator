@@ -1,50 +1,58 @@
 /* The printable resume. Theme colours arrive as --r-primary / --r-secondary.
-   Sizes are in px so screen and print match. */
+   Sizes are in px so screen and print match. A strict, ruled layout:
+   single-column modes hang section labels in a left gutter; the developer
+   mode splits into a main and a side column. */
 :root {
-  /* Resume document tokens: fixed ink on white paper, independent of the app theme. */
-  --r-ink: #1f1d1a;
-  --r-ink-2: #4a463f;
-  --r-ink-3: #77716a;
-  --r-line: #e7e3da;
+  /* Resume document tokens: fixed ink on white paper, independent of the app. */
+  --r-ink: #141414;
+  --r-ink-2: #3f3f3f;
+  --r-ink-3: #6a6a6a;
+  --r-line: #d6d6d6;
   --r-page: #ffffff;
+  --r-gutter: 116px;
 }
 
 .resume {
-  padding: 48px 52px;
+  padding: 48px 56px;
   color: var(--r-ink);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.5;
   overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Header */
 .r-header {
   display: flex;
-  align-items: center;
-  gap: 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.r-ident {
+  min-width: 0;
 }
 .r-photo {
-  width: 84px;
-  height: 84px;
+  width: 76px;
+  height: 76px;
   flex: none;
-  border-radius: 50%;
+  border-radius: 2px;
   object-fit: cover;
 }
 .r-name {
-  font-size: 32px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   color: var(--r-primary);
 }
 .r-role {
-  margin-top: 4px;
-  font-size: 15px;
+  margin-top: 5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--r-ink-2);
 }
 .r-summary {
-  margin-top: 16px;
+  margin-top: 12px;
   color: var(--r-ink-2);
   white-space: pre-line;
 }
@@ -52,67 +60,91 @@
 .r-contacts {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
-  margin-top: 18px;
-  padding: 12px 0;
-  border-top: 1px solid var(--r-line);
-  border-bottom: 1px solid var(--r-line);
+  gap: 4px 18px;
+  margin-top: 16px;
+  padding: 8px 0;
+  border-top: 2px solid var(--r-primary);
   list-style: none;
 }
 .r-contacts a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   color: var(--r-ink-2);
-  font-size: 12px;
+  font-size: 11.5px;
   text-decoration: none;
 }
 .r-contacts svg {
-  width: 14px;
-  height: 14px;
-  color: var(--r-primary);
+  width: 12px;
+  height: 12px;
+  color: var(--r-secondary);
 }
 
 /* Body */
 .r-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 36px;
-  margin-top: 28px;
-}
-.resume[data-layout="two-column"] .r-body {
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 14px;
 }
 .r-col {
   display: grid;
   align-content: start;
-  gap: 26px;
+  gap: 18px;
   min-width: 0;
 }
 
-.r-heading {
-  position: relative;
-  margin-bottom: 14px;
-  padding-bottom: 6px;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.005em;
-  color: var(--r-primary);
-  border-bottom: 1px solid var(--r-line);
+.r-section {
+  padding-top: 9px;
+  border-top: 1px solid var(--r-line);
 }
-.r-heading::after {
+.r-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--r-primary);
+}
+.r-heading::before {
   content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 28px;
-  height: 2px;
+  width: 6px;
+  height: 6px;
+  flex: none;
   background: var(--r-secondary);
+}
+
+/* One column (student, professional): labels hang in a left gutter. */
+.resume[data-layout="single"] .r-section {
+  display: grid;
+  grid-template-columns: var(--r-gutter) minmax(0, 1fr);
+  column-gap: 20px;
+}
+.resume[data-layout="single"] .r-heading {
+  align-items: flex-start;
+}
+.resume[data-layout="single"] .r-heading::before {
+  margin-top: 6px;
+}
+
+/* Two columns (developer): main work left, reference material right. */
+.resume[data-layout="two-column"] .r-body {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.resume[data-layout="two-column"] .r-side {
+  padding-left: 20px;
+  border-left: 1px solid var(--r-line);
+}
+.resume[data-layout="two-column"] .r-heading {
+  margin-bottom: 8px;
 }
 
 .r-items {
   display: grid;
-  gap: 16px;
+  gap: 12px;
 }
 .r-item-head {
   display: flex;
@@ -125,75 +157,87 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 18px;
 }
 .r-link {
   display: inline-flex;
   color: var(--r-secondary);
 }
 .r-link svg {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
 }
 .r-dates {
   flex: none;
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--r-ink-3);
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .r-org {
   font-weight: 500;
   color: var(--r-ink-2);
 }
 .r-meta {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--r-ink-3);
 }
 .r-meta span {
   color: var(--r-ink-2);
+  font-weight: 500;
 }
 .r-desc {
-  margin-top: 4px;
+  margin-top: 3px;
   color: var(--r-ink-2);
   white-space: pre-line;
 }
 
+/* Skills: a plain slash-separated run, readable by people and parsers. */
 .r-skills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  row-gap: 2px;
   list-style: none;
 }
 .r-skill {
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
   font-weight: 500;
-  /* A neutral chip with an accent edge: reads on any palette, prints cleanly. */
-  background: color-mix(in srgb, var(--r-secondary) 8%, var(--r-page));
-  border: 1px solid color-mix(in srgb, var(--r-secondary) 45%, var(--r-page));
 }
-
-.r-bullets {
-  display: grid;
-  gap: 3px;
-  margin-top: 4px;
-  padding-left: 16px;
-  color: var(--r-ink-2);
-}
-.r-bullets li::marker {
+.r-skill:not(:last-child)::after {
+  content: "/";
+  margin: 0 7px;
   color: var(--r-secondary);
+  font-weight: 400;
 }
 
+.r-bullets,
 .r-achievements {
   display: grid;
-  gap: 6px;
-  padding-left: 16px;
+  gap: 2px;
+  list-style: none;
   color: var(--r-ink-2);
 }
-.r-achievements li::marker {
-  color: var(--r-secondary);
+.r-bullets {
+  margin-top: 3px;
+}
+.r-bullets li,
+.r-achievements li {
+  position: relative;
+  padding-left: 14px;
+}
+.r-bullets li::before,
+.r-achievements li::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 0.72em;
+  width: 7px;
+  height: 1.5px;
+  background: var(--r-secondary);
+}
+.r-achievements {
+  gap: 4px;
 }
 
 /* Pages get a 12mm top and bottom margin from @page; together with the 3px
@@ -201,7 +245,7 @@
    matches the screen exactly so lines wrap the same way. */
 @media print {
   .resume {
-    padding: 3px 52px 0;
+    padding: 3px 56px 0;
   }
   .r-items > article,
   .r-bullets li,

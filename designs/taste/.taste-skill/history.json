@@ -1,0 +1,20 @@
+{
+ "palettes": [
+  "mint-pink-accounts"
+ ],
+ "types": [
+  "funnel"
+ ],
+ "dealt": [
+  "funnel",
+  "gabarito",
+  "instrument"
+ ],
+ "moments": [
+  {
+   "id": "letters-assemble",
+   "at": "2026-12-06T11:07:19.724Z",
+   "seed": "fc38bb01"
+  }
+ ]
+}

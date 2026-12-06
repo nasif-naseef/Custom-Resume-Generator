@@ -1,19 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="round" data-buttons="tonal" data-ground="sage" data-motion>
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f3f0e9" />
-    <meta name="description" content="Write your resume, see it laid out on a real A4 page as you type, and save it as a PDF. Free, and it all stays in your browser." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <meta name="theme-color" content="#f8f8f8" />
+    <title>Custom Resume Generator: a resume builder for students, professionals and developers</title>
+    <meta name="description" content="Write your resume, watch it fill a real A4 page as you type, and save it as a PDF. Free, and it stays in your browser." />
     <meta property="og:title" content="Custom Resume Generator" />
-    <meta property="og:description" content="Write your resume and save it as a PDF, right in your browser." />
+    <meta property="og:description" content="Pick who the resume is for, fill in the sections and save an A4 PDF, right in your browser." />
     <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- og:image and rel="canonical" wait for the app's public URL (see NOTES.md). -->
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
-    <title>Custom Resume Generator</title>
+    <!-- tasteskill entrance head line (motion.md). The entrance itself is the app's own CSS. -->
+    <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
   </head>
   <body>
+    <!-- tasteskill deal: kind software · hero triptych (not applicable: app screen) · palette mint-pink-accounts
+         · type funnel · radius round · nav-centre / footer-columns / close-word (not applicable: no page chrome)
+         · rhythm space · buttons tonal · mark initial · ground sage · moment letters-assemble (not applicable: no scroll page) -->
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

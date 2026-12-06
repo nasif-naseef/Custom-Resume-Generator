@@ -99,6 +99,41 @@ function Editor({ section, store, mode }) {
   );
 }
 
+// The blank page sketches the chosen layout in soft bars, so a new resume
+// already shows what the mode does before anything is typed.
+function EmptySheet({ layout }) {
+  const bars = (n, prefix) =>
+    Array.from({ length: n }, (_, i) => <span key={i} className={`ghost-bar ${prefix}-${i % 3}`} />);
+  return (
+    <div className="sheet-empty" data-layout={layout}>
+      <div className="ghost" aria-hidden="true">
+        <div className="ghost-head">
+          <span className="ghost-avatar" />
+          <span className="ghost-lines">{bars(2, "h")}</span>
+        </div>
+        <div className="ghost-body">
+          <div className="ghost-col">
+            <span className="ghost-title" />
+            {bars(4, "b")}
+            <span className="ghost-title" />
+            {bars(3, "b")}
+          </div>
+          {layout === "two-column" && (
+            <div className="ghost-col ghost-side">
+              <span className="ghost-title" />
+              <span className="ghost-chips">{bars(5, "c")}</span>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="sheet-empty-text">
+        <strong>Your resume starts here</strong>
+        <span>Fill in your profile and it shows up on this page as you type.</span>
+      </div>
+    </div>
+  );
+}
+
 function Homepage() {
   const store = useResume();
   const { resume } = store;
@@ -150,9 +185,14 @@ function Homepage() {
         onPrint={print}
         canPrint={!empty}
       />
-      <main className="workspace" data-view={view}>
-        <div className="editor">
+      <main className="workspace" data-view={view} data-mode={mode.id}>
+        <div className="intro" data-enter>
+          <h1 className="intro-title">Resume builder for students, professionals and developers</h1>
+        </div>
+        <div className="modes">
           <ModeSwitch mode={mode.id} onChange={store.setMode} />
+        </div>
+        <div className="editor">
           <SectionNav active={section} onSelect={setSection} filled={filled} order={mode.order} />
           <div
             className="editor-body"
@@ -166,22 +206,18 @@ function Homepage() {
         </div>
         <section className="preview-pane" aria-label="Resume preview">
           <div className="preview-bar">
-            <span className={pages > 1 ? "page-count is-over" : "page-count"} aria-live="polite">
+            <span className={pages > 1 ? "chip page-count is-over" : "chip page-count"} aria-live="polite">
               {pages === 1 ? "1 page" : `${pages} pages`}
             </span>
-            <span className="print-hint">
-              <Icon name="printer" />
-              To get a PDF, choose “Save as PDF” in the print dialog.
+            <span className="chip layout-chip">
+              <Icon name={mode.id} />
+              {mode.layoutLabel}
             </span>
+            <span className="print-hint">Choose “Save as PDF” in the print window to get a file.</span>
           </div>
           <Paper onPages={setPages}>
             <ResumePreview resume={resume} ref={previewRef} />
-            {empty && (
-              <div className="sheet-empty">
-                <strong>Your resume starts here</strong>
-                <span>Fill in your profile and it appears on this page as you type.</span>
-              </div>
-            )}
+            {empty && <EmptySheet layout={mode.layout} />}
           </Paper>
         </section>
         <div className="view-switch" role="group" aria-label="View">

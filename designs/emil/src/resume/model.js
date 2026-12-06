@@ -25,24 +25,26 @@ const INFO_FIELDS = [
 
 // [primary, accent]. Every accent stays readable (>= 3:1) against the white page,
 // because it colours the link icons and heading rules.
+// Restrained pairs: a near-black primary for the name and headings, and a quiet
+// accent for rules and markers. Every pair prints well in greyscale.
 export const DEFAULT_PALETTE = [
-  ["#34678c", "rgb(242, 100, 100)"],
-  ["#2b273f", "#2f9e44"],
-  ["#1f1d1a", "#8a7d12"],
-  ["#00797a", "#d9730d"],
-  ["#4658b2", "#4a8bb0"],
-  ["#264653", "#2a9d8f"],
-  ["#8f4f16", "#b9772d"],
-  ["#003049", "#d62828"],
-  ["#8c2f39", "#b23a48"],
+  ["#161616", "#8a8a85"],
+  ["#1b2433", "#5f7189"],
+  ["#2b1d1b", "#94503f"],
+  ["#1d2a23", "#5b7a64"],
+  ["#12283a", "#3b6a8a"],
+  ["#2a241e", "#9a7448"],
+  ["#261d2b", "#76587f"],
+  ["#202528", "#64727c"],
+  ["#000000", "#000000"],
 ];
 
 export const PALETTE_NAMES = [
-  "Harbour", "Evergreen", "Ink & olive", "Lagoon", "Periwinkle",
-  "Slate teal", "Saddle", "Navy & red", "Claret",
+  "Graphite", "Midnight", "Oxblood", "Fern", "Harbour",
+  "Umber", "Mulberry", "Pewter", "Pure black",
 ];
 
-export const DEFAULT_FONT = "Instrument Sans Variable";
+export const DEFAULT_FONT = "Geist Variable";
 
 // Make "github.com/you" a real link instead of one relative to this app.
 export function normalizeUrl(value) {

@@ -69,6 +69,10 @@ function InfoEditor({ info, onChange }) {
 
       <div className="photo-field">
         <div className="avatar">{info.photourl ? <img src={info.photourl} alt="" /> : <Icon name="user" />}</div>
+        <div className="photo-copy">
+          <span className="photo-label">Photo</span>
+          <span className="photo-note">Optional. Cropped square and compressed here, in your browser.</span>
+        </div>
         <div className="photo-actions">
           <input
             ref={fileRef}
@@ -79,11 +83,11 @@ function InfoEditor({ info, onChange }) {
             tabIndex={-1}
             onChange={onPhoto}
           />
-          <button type="button" className="btn btn-secondary" onClick={() => fileRef.current?.click()}>
+          <button type="button" className="btn btn-outline" onClick={() => fileRef.current?.click()}>
             {info.photourl ? "Change photo" : "Upload photo"}
           </button>
           {info.photourl && (
-            <button type="button" className="btn btn-ghost" onClick={() => onChange("photourl", "")}>
+            <button type="button" className="btn btn-quiet" onClick={() => onChange("photourl", "")}>
               Remove
             </button>
           )}
@@ -95,10 +99,10 @@ function InfoEditor({ info, onChange }) {
         </p>
       )}
 
-      <h3 className="group-title">About you</h3>
+      <h3 className="micro group-title">About you</h3>
       <div className="stack">{fields(BASICS)}</div>
 
-      <h3 className="group-title">Contact & links</h3>
+      <h3 className="micro group-title">Contact & links</h3>
       <div className="stack">{fields(CONTACT)}</div>
     </>
   );

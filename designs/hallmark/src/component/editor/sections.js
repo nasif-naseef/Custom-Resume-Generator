@@ -7,7 +7,7 @@ export const ENTRY_EDITORS = {
     titleKey: "postname",
     fields: [
       { key: "postname", label: "Job title", placeholder: "Senior Product Designer" },
-      { key: "company", label: "Company", placeholder: "Acme Inc." },
+      { key: "company", label: "Company", placeholder: "Harbour Lane Bakery" },
       { row: [
         { key: "from", label: "From", placeholder: "Jan 2021" },
         { key: "to", label: "To", placeholder: "Present" },

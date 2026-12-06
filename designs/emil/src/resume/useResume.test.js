@@ -63,14 +63,14 @@ test("setTheme merges, and the font is persisted", () => {
   const { result } = renderHook(() => useResume());
   act(() => result.current.setTheme({ fontFamily: "Georgia" }));
   expect(result.current.resume.theme.fontFamily).toBe("Georgia");
-  expect(result.current.resume.theme.primary).toBe("#34678c");
+  expect(result.current.resume.theme.primary).toBe("#161616");
   expect(stored().theme.fontFamily).toBe("Georgia");
 });
 
 test("choosePalette sets colours and active index; savePalette appends", () => {
   const { result } = renderHook(() => useResume());
   act(() => result.current.choosePalette(2));
-  expect(result.current.resume.theme).toMatchObject({ primary: "#1f1d1a", secondary: "#8a7d12", activeIndex: 2 });
+  expect(result.current.resume.theme).toMatchObject({ primary: "#2b1d1b", secondary: "#94503f", activeIndex: 2 });
   const before = result.current.resume.theme.palette.length;
   act(() => result.current.savePalette(["#111111", "#222222"]));
   expect(result.current.resume.theme.palette).toHaveLength(before + 1);

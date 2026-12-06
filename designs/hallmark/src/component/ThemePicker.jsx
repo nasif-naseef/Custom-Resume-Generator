@@ -38,7 +38,7 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
 
   return (
     <>
-      <button type="button" className="btn btn-ghost" popoverTarget={panelId} aria-label="Theme">
+      <button type="button" className="bar-cell" popoverTarget={panelId} aria-label="Theme">
         <span className="theme-trigger-swatch" aria-hidden="true">
           <span style={{ background: theme.primary }} />
           <span style={{ background: theme.secondary }} />

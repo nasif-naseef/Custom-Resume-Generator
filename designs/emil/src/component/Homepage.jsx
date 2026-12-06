@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import Header from "./Header";
 import SectionNav from "./SectionNav";
@@ -11,7 +11,10 @@ import ResumePreview from "./preview/ResumePreview";
 import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
 import { ENTRY_SECTIONS, TAG_SECTIONS, isResumeEmpty } from "../resume/model";
-import { Icon } from "./icons";
+import UndoToast from "./UndoToast";
+import Tooltips from "./Tooltips";
+import ViewSwitch from "./ViewSwitch";
+import { EASE_OUT, canAnimate, reducedMotion } from "../motion/motion";
 import { getMode } from "../resume/modes";
 
 const TAG_EDITORS = {
@@ -40,8 +43,6 @@ const PAGE_STYLE = `
   html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 `;
 
-const UNDO_MS = 6000;
-
 const hasText = (obj) => Object.values(obj).some((v) => v.trim() !== "");
 
 function filledSections(resume) {
@@ -51,27 +52,6 @@ function filledSections(resume) {
   return filled;
 }
 
-function UndoToast({ removed, onUndo, onDismiss }) {
-  useEffect(() => {
-    if (!removed) return;
-    const t = setTimeout(onDismiss, UNDO_MS);
-    return () => clearTimeout(t);
-  }, [removed, onDismiss]);
-
-  return (
-    <div className="toast-region" role="status" aria-live="polite">
-      {removed && (
-        <div className="toast" key={`${removed.section}-${removed.index}`}>
-          <span>{ENTRY_EDITORS[removed.section].noun[0].toUpperCase() + ENTRY_EDITORS[removed.section].noun.slice(1)} removed</span>
-          <button type="button" className="toast-action" onClick={onUndo}>
-            Undo
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function Editor({ section, store, mode }) {
   const { resume } = store;
   const hint = mode.hints[section];
@@ -79,6 +59,7 @@ function Editor({ section, store, mode }) {
   if (ENTRY_EDITORS[section]) {
     return (
       <EntryListEditor
+        key={section}
         config={hint ? { ...ENTRY_EDITORS[section], hint } : ENTRY_EDITORS[section]}
         entries={resume[section]}
         onChange={(index, field, value) => store.updateEntry(section, index, field, value)}
@@ -133,9 +114,36 @@ function Homepage() {
     [store.choosePalette, store.savePalette, store.removePalette, store.setTheme]
   );
 
-  const clearAll = () => {
+  const confirmClear = () => {
     if (window.confirm("Clear everything on your resume? This can't be undone.")) store.reset();
   };
+
+  // Switching audience re-lays-out the whole sheet. A hard cut between two
+  // layouts reads as a glitch, and a plain crossfade shows two documents
+  // overlapping; a short blur bridges them into one change. Pointer only.
+  const modeByKeyboard = useRef(false);
+  const changeMode = useCallback(
+    (id, keyboard) => {
+      modeByKeyboard.current = keyboard;
+      store.setMode(id);
+    },
+    [store]
+  );
+  const firstMode = useRef(true);
+  useLayoutEffect(() => {
+    if (firstMode.current) {
+      firstMode.current = false;
+      return;
+    }
+    const el = previewRef.current;
+    if (modeByKeyboard.current || !canAnimate(el)) return;
+    el.animate(
+      reducedMotion()
+        ? [{ opacity: 0.4 }, { opacity: 1 }]
+        : [{ opacity: 0.4, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0px)" }],
+      { duration: 280, easing: EASE_OUT }
+    );
+  }, [mode.id]);
 
   return (
     <div className="app">
@@ -146,13 +154,14 @@ function Homepage() {
         theme={resume.theme}
         saved={store.saved}
         themeActions={themeActions}
-        onClear={clearAll}
+        onClear={store.reset}
+        onConfirmClear={confirmClear}
         onPrint={print}
         canPrint={!empty}
       />
       <main className="workspace" data-view={view}>
         <div className="editor">
-          <ModeSwitch mode={mode.id} onChange={store.setMode} />
+          <ModeSwitch mode={mode.id} onChange={changeMode} />
           <SectionNav active={section} onSelect={setSection} filled={filled} order={mode.order} />
           <div
             className="editor-body"
@@ -166,13 +175,16 @@ function Homepage() {
         </div>
         <section className="preview-pane" aria-label="Resume preview">
           <div className="preview-bar">
-            <span className={pages > 1 ? "page-count is-over" : "page-count"} aria-live="polite">
-              {pages === 1 ? "1 page" : `${pages} pages`}
+            <span className="preview-meta">
+              <span className="preview-mode">{mode.label}</span>
+              <span className="preview-sep" aria-hidden="true" />
+              <span>{mode.layout === "two-column" ? "Two columns" : "One column"}</span>
+              <span className="preview-sep" aria-hidden="true" />
+              <span className={pages > 1 ? "page-count is-over" : "page-count"} aria-live="polite">
+                {pages === 1 ? "1 page" : `${pages} pages`}
+              </span>
             </span>
-            <span className="print-hint">
-              <Icon name="printer" />
-              To get a PDF, choose “Save as PDF” in the print dialog.
-            </span>
+            <span className="print-hint">For a PDF, choose “Save as PDF” in the print dialog.</span>
           </div>
           <Paper onPages={setPages}>
             <ResumePreview resume={resume} ref={previewRef} />
@@ -184,16 +196,10 @@ function Homepage() {
             )}
           </Paper>
         </section>
-        <div className="view-switch" role="group" aria-label="View">
-          <button type="button" aria-pressed={view === "edit"} onClick={() => setView("edit")}>
-            Edit
-          </button>
-          <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")}>
-            Preview
-          </button>
-        </div>
+        <ViewSwitch view={view} onChange={setView} />
       </main>
       <UndoToast removed={store.removed} onUndo={store.undoRemove} onDismiss={store.dismissUndo} />
+      <Tooltips />
     </div>
   );
 }

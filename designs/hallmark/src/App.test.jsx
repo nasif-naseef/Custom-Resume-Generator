@@ -41,6 +41,17 @@ test("arrow keys move between section tabs", async () => {
   expect(tab("Experience")).toHaveFocus();
 });
 
+test("up and down arrows move through the section index too", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  tab("Profile").focus();
+  await user.keyboard("{ArrowDown}");
+  expect(tab("Experience")).toHaveAttribute("aria-selected", "true");
+  expect(tab("Experience")).toHaveFocus();
+  await user.keyboard("{ArrowUp}");
+  expect(tab("Profile")).toHaveAttribute("aria-selected", "true");
+});
+
 test("a later certificate can be edited and 'Certified by' is shown", async () => {
   const user = userEvent.setup();
   render(<App />);
@@ -155,7 +166,8 @@ test("sections with content are marked in the tab list", async () => {
 test("audience mode reorders tabs and resume sections without losing content", async () => {
   const user = userEvent.setup();
   render(<App />);
-  const tabNames = () => screen.getAllByRole("tab").map((t) => t.textContent.replace(/, has content/, ""));
+  // Each tab shows its position ("02") beside the label; compare the labels.
+  const tabNames = () => screen.getAllByRole("tab").map((t) => t.querySelector(".tab-label").textContent);
   const headings = () => within(preview()).queryAllByRole("heading", { level: 2 }).map((h) => h.textContent);
   expect(tabNames()[1]).toBe("Experience");
 

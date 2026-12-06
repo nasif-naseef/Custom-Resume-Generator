@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource/instrument-serif/400.css";
+// Instrument Sans stays: it is the default resume font (model.js DEFAULT_FONT).
 import "@fontsource-variable/instrument-sans";
 // Resume fonts are bundled so the preview and the PDF match on every machine.
 import "@fontsource-variable/source-serif-4";

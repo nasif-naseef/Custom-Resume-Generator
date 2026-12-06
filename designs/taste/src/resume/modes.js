@@ -6,6 +6,8 @@ export const MODES = {
     id: "student",
     label: "Student",
     summary: "Education and projects first, for a first job or internship.",
+    short: "Education and projects first",
+    layoutLabel: "Student layout, one column",
     // Editor tab order after Profile, and the order sections print in.
     order: ["education", "projects", "skills", "experience", "achievements", "certificates"],
     layout: "single",
@@ -20,6 +22,8 @@ export const MODES = {
     id: "professional",
     label: "Professional",
     summary: "Experience first in a single column that applicant-tracking systems read cleanly.",
+    short: "Experience first, one column",
+    layoutLabel: "Professional layout, one column",
     order: ["experience", "skills", "education", "certificates", "achievements", "projects"],
     layout: "single",
     hints: {
@@ -32,6 +36,8 @@ export const MODES = {
     id: "developer",
     label: "Developer",
     summary: "Projects and skills up front in two columns, with your GitHub prominent.",
+    short: "Projects and skills, two columns",
+    layoutLabel: "Developer layout, two columns",
     order: ["projects", "skills", "experience", "education", "certificates", "achievements"],
     layout: "two-column",
     // In two-column layout, these sections go in the narrow side column.

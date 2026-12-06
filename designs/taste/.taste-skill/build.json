@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://127.0.0.1:4303/",
+ "root": "build",
+ "kind": "software",
+ "category": "resume builder app for students, professionals and developers",
+ "primary": "Save as PDF",
+ "rounds": 3,
+ "start": "2026-12-06T11:07:00.815Z",
+ "by": "gate.mjs --start"
+}

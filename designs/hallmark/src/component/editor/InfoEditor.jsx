@@ -4,13 +4,13 @@ import SectionHead from "./SectionHead";
 import { Icon } from "../icons";
 
 const BASICS = [
-  { key: "name", label: "Name", placeholder: "Jane Doe", autoComplete: "name" },
+  { key: "name", label: "Name", placeholder: "Priya Raman", autoComplete: "name" },
   { key: "subtitle", label: "Headline", placeholder: "Software Engineer", autoComplete: "organization-title" },
   { key: "userdesc", label: "Summary", placeholder: "Two or three sentences about you and what you're looking for.", multiline: true },
 ];
 
 const CONTACT = [
-  { key: "email", label: "Email", placeholder: "jane@example.com", type: "email", autoComplete: "email" },
+  { key: "email", label: "Email", placeholder: "priya@example.com", type: "email", autoComplete: "email" },
   { key: "contact", label: "Phone", placeholder: "+1 555 0100", type: "tel", autoComplete: "tel" },
   { key: "address", label: "Location", placeholder: "City, Country", autoComplete: "address-level2" },
   { key: "github", label: "GitHub", placeholder: "https://github.com/you", type: "url" },

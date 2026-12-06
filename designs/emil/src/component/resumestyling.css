@@ -1,50 +1,61 @@
 /* The printable resume. Theme colours arrive as --r-primary / --r-secondary.
-   Sizes are in px so screen and print match. */
+   Sizes are in px so screen and print match.
+
+   One quiet system, three arrangements:
+   - professional: one column, section labels in a narrow left rail
+     (reading order stays heading → content, so ATS parsers read it cleanly);
+   - student: one column, centred masthead, headings stacked above content;
+   - developer: two columns, GitHub first, monospaced metadata. */
 :root {
-  /* Resume document tokens: fixed ink on white paper, independent of the app theme. */
-  --r-ink: #1f1d1a;
-  --r-ink-2: #4a463f;
-  --r-ink-3: #77716a;
-  --r-line: #e7e3da;
+  --r-ink: #111113;
+  --r-ink-2: #45454a;
+  --r-ink-3: #6e6e74;
+  --r-line: #e6e6e8;
   --r-page: #ffffff;
+  --r-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
 }
 
 .resume {
-  padding: 48px 52px;
+  padding: 48px 56px;
   color: var(--r-ink);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 1.55;
   overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Header */
+/* Masthead */
 .r-header {
   display: flex;
   align-items: center;
   gap: 20px;
 }
 .r-photo {
-  width: 84px;
-  height: 84px;
+  width: 72px;
+  height: 72px;
   flex: none;
   border-radius: 50%;
   object-fit: cover;
 }
 .r-name {
-  font-size: 32px;
-  font-weight: 600;
+  font-size: 30px;
+  font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
   color: var(--r-primary);
 }
 .r-role {
-  margin-top: 4px;
-  font-size: 15px;
+  margin-top: 6px;
+  font-size: 10.5px;
   font-weight: 500;
-  color: var(--r-ink-2);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--r-ink-3);
 }
 .r-summary {
+  max-width: 62ch;
   margin-top: 16px;
+  font-size: 13px;
   color: var(--r-ink-2);
   white-space: pre-line;
 }
@@ -52,25 +63,25 @@
 .r-contacts {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
-  margin-top: 18px;
-  padding: 12px 0;
-  border-top: 1px solid var(--r-line);
-  border-bottom: 1px solid var(--r-line);
-  list-style: none;
+  gap: 4px 0;
+  margin-top: 16px;
+  font-size: 11.5px;
 }
-.r-contacts a {
+.r-contacts li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--r-ink-2);
-  font-size: 12px;
-  text-decoration: none;
 }
-.r-contacts svg {
-  width: 14px;
-  height: 14px;
-  color: var(--r-primary);
+.r-contacts li + li::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  margin: 0 10px;
+  border-radius: 50%;
+  background: var(--r-secondary);
+}
+.r-contacts a {
+  color: var(--r-ink-2);
+  text-decoration: none;
 }
 
 /* Body */
@@ -78,10 +89,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 36px;
-  margin-top: 28px;
-}
-.resume[data-layout="two-column"] .r-body {
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  margin-top: 32px;
 }
 .r-col {
   display: grid;
@@ -91,23 +99,13 @@
 }
 
 .r-heading {
-  position: relative;
-  margin-bottom: 14px;
-  padding-bottom: 6px;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.005em;
+  margin-bottom: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--r-primary);
-  border-bottom: 1px solid var(--r-line);
-}
-.r-heading::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 28px;
-  height: 2px;
-  background: var(--r-secondary);
 }
 
 .r-items {
@@ -118,36 +116,35 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
 .r-item-title {
   min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  letter-spacing: -0.005em;
 }
 .r-link {
   display: inline-flex;
   color: var(--r-secondary);
 }
 .r-link svg {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
 }
 .r-dates {
   flex: none;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--r-ink-3);
-  font-variant-numeric: tabular-nums;
 }
 .r-org {
-  font-weight: 500;
   color: var(--r-ink-2);
 }
 .r-meta {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--r-ink-3);
 }
 .r-meta span {
@@ -158,42 +155,139 @@
   color: var(--r-ink-2);
   white-space: pre-line;
 }
+.r-bullets,
+.r-achievements {
+  display: grid;
+  gap: 3px;
+  margin-top: 5px;
+  padding-left: 14px;
+  color: var(--r-ink-2);
+  list-style: none;
+}
+.r-bullets li,
+.r-achievements li {
+  position: relative;
+}
+.r-bullets li::before,
+.r-achievements li::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: 0.72em;
+  width: 6px;
+  height: 1px;
+  background: var(--r-secondary);
+}
+.r-achievements {
+  margin-top: 0;
+  gap: 5px;
+}
 
+/* Skills read as a quiet line of words, not a row of pills. */
 .r-skills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 2px 0;
+  color: var(--r-ink-2);
   list-style: none;
 }
 .r-skill {
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
-  /* A neutral chip with an accent edge: reads on any palette, prints cleanly. */
-  background: color-mix(in srgb, var(--r-secondary) 8%, var(--r-page));
-  border: 1px solid color-mix(in srgb, var(--r-secondary) 45%, var(--r-page));
+  display: inline-flex;
+  align-items: center;
+}
+.r-skill + .r-skill::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  margin: 0 9px;
+  border-radius: 50%;
+  background: var(--r-secondary);
 }
 
-.r-bullets {
-  display: grid;
-  gap: 3px;
-  margin-top: 4px;
-  padding-left: 16px;
-  color: var(--r-ink-2);
+/* ---- Professional: label rail ---------------------------------- */
+.resume--professional .r-contacts {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--r-line);
 }
-.r-bullets li::marker {
-  color: var(--r-secondary);
+.resume--professional .r-col {
+  gap: 22px;
+}
+.resume--professional section {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 0 24px;
+}
+.resume--professional section + section {
+  padding-top: 22px;
+  border-top: 1px solid var(--r-line);
+}
+.resume--professional .r-heading {
+  margin: 1px 0 0;
 }
 
-.r-achievements {
-  display: grid;
+/* ---- Student: centred masthead, stacked sections ---------------- */
+.resume--student header {
+  text-align: center;
+}
+.resume--student .r-header {
+  flex-direction: column;
+  gap: 14px;
+}
+.resume--student .r-summary {
+  margin-inline: auto;
+}
+.resume--student .r-contacts {
+  justify-content: center;
+}
+.resume--student .r-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.resume--student .r-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--r-line);
+}
+
+/* ---- Developer: two columns, mono metadata ----------------------- */
+.resume[data-layout="two-column"] .r-body {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 32px;
+}
+.resume--developer .r-contacts {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--r-line);
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+}
+.resume--developer .r-col + .r-col {
+  padding-left: 28px;
+  border-left: 1px solid var(--r-line);
+}
+.resume--developer .r-dates,
+.resume--developer .r-meta {
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+}
+/* The side column is narrow: dates sit under the title instead of beside it. */
+.resume--developer .r-col + .r-col .r-item-head {
+  flex-direction: column;
+  gap: 0;
+}
+.resume--developer .r-skills {
   gap: 6px;
-  padding-left: 16px;
-  color: var(--r-ink-2);
 }
-.r-achievements li::marker {
-  color: var(--r-secondary);
+.resume--developer .r-skill {
+  padding: 1px 7px;
+  border: 1px solid var(--r-line);
+  border-radius: 4px;
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+}
+.resume--developer .r-skill + .r-skill::before {
+  content: none;
 }
 
 /* Pages get a 12mm top and bottom margin from @page; together with the 3px
@@ -201,7 +295,7 @@
    matches the screen exactly so lines wrap the same way. */
 @media print {
   .resume {
-    padding: 3px 52px 0;
+    padding: 3px 56px 0;
   }
   .r-items > article,
   .r-bullets li,

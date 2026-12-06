@@ -4,7 +4,7 @@ import { Icon } from "../icons";
 
 // Free-text list editor: type, press Enter (or Add) to add; × removes.
 // variant "chips" is used for skills, "list" for achievements.
-function TagListEditor({ title, hint, label, placeholder, empty, items, onAdd, onRemove, variant = "chips" }) {
+function TagListEditor({ title, hint, label, placeholder, empty, items, onAdd, onRemove, variant = "chips", number }) {
   const id = useId();
   const [text, setText] = useState("");
   const add = () => {
@@ -15,8 +15,8 @@ function TagListEditor({ title, hint, label, placeholder, empty, items, onAdd, o
 
   return (
     <>
-      <SectionHead title={title} hint={hint} />
-      <div className="field">
+      <SectionHead title={title} hint={hint} number={number} />
+      <div className="field tag-field">
         <label className="field-label" htmlFor={id}>
           {label}
         </label>

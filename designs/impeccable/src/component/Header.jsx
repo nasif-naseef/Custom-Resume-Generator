@@ -7,7 +7,7 @@ function SaveStatus({ saved }) {
   return (
     <span className={saved ? "save-status" : "save-status is-error"} role="status">
       <Icon name={saved ? "check" : "alert"} />
-      <span className="save-status-text">{saved ? "Saved in this browser" : "Not saved: storage is full"}</span>
+      <span className="save-status-text">{saved ? "Saved in this browser" : "Not saved: browser storage is full"}</span>
     </span>
   );
 }

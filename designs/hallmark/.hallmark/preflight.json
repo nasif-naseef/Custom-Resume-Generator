@@ -1,0 +1,29 @@
+{
+  "scanned": "2026-12-06",
+  "target": "designs/hallmark (standalone Vite copy of the app, one route: /)",
+  "findings": {
+    "design_md": "none (no design.md / DESIGN.md at the root or in the target)",
+    "brand": "none chosen: no brand file or logo asset; the 'R' tile in Header.jsx:19 and the VTTC badge (Header.jsx:24) are text; .hallmark/brand-spec.md absent",
+    "fonts": "Instrument Serif 400 (display) + Instrument Sans Variable (UI) for the app, main.jsx:3-4; resume fonts Source Serif 4 Variable + IBM Plex Sans 400/500/600 bundled, main.jsx:6-9; Georgia and Arial as system resume fonts (ThemePicker.jsx:6-12)",
+    "palette": "hex custom properties at src/styles/app.css:5-27 (warm paper #f3f0e9, ink #1f1d1a, ink-blue accent #2c4ea3); resume ink tokens src/component/resumestyling.css:3-10; user resume palettes in src/resume/model.js:26-36 (9 named pairs)",
+    "motion": "no motion library; CSS transitions 100-200ms with a strong ease-out (app.css:31-35), popover @starting-style (app.css:850-860), reduced-motion block (app.css:1137)",
+    "spacing": "ad hoc px values, no scale (sloplint 24b x43 in before.txt)",
+    "framework": "React 19 + Vite 8, no router, no Tailwind (../../package.json); react-to-print for printing (Homepage.jsx:2)",
+    "product": "runs with one command (npx vite in designs/hallmark), captured on port 4302: .hallmark/before/ (unseeded, render tier) and .hallmark/before-seeded/ (seed.json)",
+    "signal_8_inspo": "absent (no mcp__inspo__* tools)",
+    "signal_9_together": "absent (TOGETHER_API_KEY unset)",
+    "render_tier": "puppeteer-core is not installed and npm install is forbidden by the brief; the render tier ran through a local puppeteer-core facade over the preinstalled Playwright + Chromium (scratchpad, outside the project)"
+  },
+  "preserve": [
+    "every handler, field, label, aria name, id, role and test hook the tests read",
+    "the resume data model, storage key resume:v2, modes.js and all logic",
+    "the bundled resume fonts (the PDF must match the preview) and the 9 named resume palettes, which are user content",
+    "the printed resume's per-mode layout (single column vs two-column developer)"
+  ],
+  "introduce": [
+    "a dealt theme (brutalist tone) replacing the warm-paper editorial system",
+    "Hallmark tokens.css + base.css, stamp, app-scope type scale",
+    "a recomposed editor: the audience mode as the first-class lead control",
+    "a redesigned printed template honouring each mode"
+  ]
+}

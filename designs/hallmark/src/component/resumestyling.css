@@ -1,50 +1,69 @@
-/* The printable resume. Theme colours arrive as --r-primary / --r-secondary.
-   Sizes are in px so screen and print match. */
+/* Hallmark · shape: app screen · genre: editorial · theme: Brutal (deal 1/3, seed brutalist-resume-builder-tool-1355·8f05c93d·2026-12-06·r0) · redesign: full
+ * nav: masthead top bar, wordmark left, actions as ruled cells, Print the ink cell · signature: the mode band, three word cells that re-lay the A4 sheet · states: empty, full, error (storage full, unreadable photo), undo
+ * axes: light/grotesk-heavy/chromatic-yellow · posture: committed · contrast: pass · draw: 132d16 (shape, hero, footer refused by app scope) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V4 · weakest: P, a brutal skin alone argues nothing; the mode band leads the screen at full width so the audience choice is the first decision, and the sheet's own page count is set big */
+/* Hallmark · this file is the printed resume template of the same build; its tokens are the resume's own ink, the user's palette arrives inline */
+/* The printable resume. Theme colours arrive as --r-primary / --r-secondary, the
+   font as an inline font-family on .resume. Sizes are in px so screen and print match.
+   The sheet borrows the app's structure (a bar rule under the name, ruled section
+   heads, square marks, no radius) but stays quiet enough for a recruiter and an ATS. */
 :root {
   /* Resume document tokens: fixed ink on white paper, independent of the app theme. */
-  --r-ink: #1f1d1a;
-  --r-ink-2: #4a463f;
-  --r-ink-3: #77716a;
-  --r-line: #e7e3da;
-  --r-page: #ffffff;
+  --r-ink: oklch(20% 0.006 95);
+  --r-ink-2: oklch(36% 0.006 95);
+  --r-ink-3: oklch(47% 0.006 95);
+  --r-line: oklch(86% 0.006 95);
+  --r-page: oklch(99.6% 0.002 95);
+  --r-bar: 3px;
+  --r-hair: 1px;
+  --r-pad-top: calc(var(--space-xl) + var(--space-xs)); /* 48px: Paper.jsx CONTENT_TOP */
+  --r-pad-side: calc(var(--space-xl) + var(--space-sm)); /* 52px */
 }
 
 .resume {
-  padding: 48px 52px;
+  padding: var(--r-pad-top) var(--r-pad-side);
   color: var(--r-ink);
   font-size: 13px;
   line-height: 1.5;
   overflow-wrap: break-word;
 }
 
-/* Header */
+/* Header: the name, the role, then one bar rule in the primary colour. */
+.resume > header {
+  padding-bottom: var(--space-md);
+  border-bottom: var(--r-bar) solid var(--r-primary);
+}
 .r-header {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: var(--space-lg);
 }
 .r-photo {
-  width: 84px;
-  height: 84px;
+  width: 88px;
+  height: 88px;
   flex: none;
-  border-radius: 50%;
+  border-radius: 0;
   object-fit: cover;
 }
 .r-name {
-  font-size: 32px;
+  max-width: none;
+  font-family: inherit;
+  font-size: 34px;
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: none;
   color: var(--r-primary);
 }
 .r-role {
-  margin-top: 4px;
+  margin-top: var(--space-2xs);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--r-ink-2);
 }
 .r-summary {
-  margin-top: 16px;
+  max-width: none;
+  margin-top: var(--space-sm);
   color: var(--r-ink-2);
   white-space: pre-line;
 }
@@ -52,89 +71,93 @@
 .r-contacts {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
-  margin-top: 18px;
-  padding: 12px 0;
-  border-top: 1px solid var(--r-line);
-  border-bottom: 1px solid var(--r-line);
+  gap: var(--space-2xs) var(--space-lg);
+  margin: 0;
+  padding: var(--space-sm) 0 0;
   list-style: none;
 }
 .r-contacts a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-xs);
   color: var(--r-ink-2);
   font-size: 12px;
   text-decoration: none;
 }
 .r-contacts svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
+  flex: none;
   color: var(--r-primary);
 }
 
-/* Body */
+/* Body: one column, or two for the developer layout, split by a hairline. */
 .r-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 36px;
-  margin-top: 28px;
+  gap: var(--space-xl);
+  margin-top: var(--space-lg);
 }
 .resume[data-layout="two-column"] .r-body {
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 0;
+}
+.resume[data-layout="two-column"] .r-col + .r-col {
+  padding-left: var(--space-lg);
+  margin-left: var(--space-lg);
+  border-left: var(--r-hair) solid var(--r-line);
 }
 .r-col {
   display: grid;
   align-content: start;
-  gap: 26px;
+  gap: var(--space-lg);
   min-width: 0;
 }
 
+/* Section heads sit on a bar rule, like the app's group titles. */
 .r-heading {
-  position: relative;
-  margin-bottom: 14px;
-  padding-bottom: 6px;
+  max-width: none;
+  margin-bottom: var(--space-sm);
+  padding-top: var(--space-xs);
+  border-top: var(--r-bar) solid var(--r-primary);
+  font-family: inherit;
   font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.005em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--r-primary);
-  border-bottom: 1px solid var(--r-line);
-}
-.r-heading::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 28px;
-  height: 2px;
-  background: var(--r-secondary);
 }
 
 .r-items {
   display: grid;
-  gap: 16px;
+  gap: var(--space-md);
 }
 .r-item-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-sm);
 }
 .r-item-title {
-  min-width: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-xs);
+  min-width: 0;
+  max-width: none;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
 }
 .r-link {
   display: inline-flex;
   color: var(--r-secondary);
 }
 .r-link svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 .r-dates {
   flex: none;
@@ -154,44 +177,40 @@
   color: var(--r-ink-2);
 }
 .r-desc {
-  margin-top: 4px;
+  max-width: none;
+  margin-top: var(--space-2xs);
   color: var(--r-ink-2);
   white-space: pre-line;
 }
 
+/* Skills: square tags on a hairline in the accent colour. */
 .r-skills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 .r-skill {
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: var(--space-3xs) var(--space-xs);
+  border: var(--r-hair) solid var(--r-secondary);
+  border-radius: 0;
   font-size: 12px;
   font-weight: 500;
-  /* A neutral chip with an accent edge: reads on any palette, prints cleanly. */
-  background: color-mix(in srgb, var(--r-secondary) 8%, var(--r-page));
-  border: 1px solid color-mix(in srgb, var(--r-secondary) 45%, var(--r-page));
 }
 
-.r-bullets {
-  display: grid;
-  gap: 3px;
-  margin-top: 4px;
-  padding-left: 16px;
-  color: var(--r-ink-2);
-}
-.r-bullets li::marker {
-  color: var(--r-secondary);
-}
-
+/* Square bullets in the accent colour. */
+.r-bullets,
 .r-achievements {
   display: grid;
-  gap: 6px;
-  padding-left: 16px;
+  gap: var(--space-2xs);
+  margin: var(--space-2xs) 0 0;
+  padding-left: var(--space-md);
   color: var(--r-ink-2);
+  list-style: square;
 }
+.r-bullets li::marker,
 .r-achievements li::marker {
   color: var(--r-secondary);
 }
@@ -201,7 +220,7 @@
    matches the screen exactly so lines wrap the same way. */
 @media print {
   .resume {
-    padding: 3px 52px 0;
+    padding: var(--r-bar) var(--r-pad-side) 0;
   }
   .r-items > article,
   .r-bullets li,

@@ -34,9 +34,8 @@ function Header({ theme, saved, themeActions, onClear, onPrint, canPrint }) {
         >
           <Icon name="github" />
         </a>
-        <span className="topbar-divider" aria-hidden="true" />
         <ThemePicker theme={theme} {...themeActions} />
-        <button type="button" className="btn btn-danger-ghost" onClick={onClear} aria-label="Clear all">
+        <button type="button" className="btn btn-ghost btn-danger" onClick={onClear} aria-label="Clear all">
           <Icon name="reset" />
           <span className="btn-label-sm">Clear all</span>
         </button>
@@ -48,7 +47,7 @@ function Header({ theme, saved, themeActions, onClear, onPrint, canPrint }) {
           aria-label="Print or save as PDF"
         >
           <Icon name="printer" />
-          <span className="btn-label-sm">Print / PDF</span>
+          <span className="btn-label-sm">Save as PDF</span>
         </button>
       </div>
     </header>
