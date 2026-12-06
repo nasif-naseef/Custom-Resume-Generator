@@ -1,0 +1,46 @@
+---
+name: track-applications
+description: Keeps a simple job-application tracker in applications.json (company, role, status, date, link, resume sent, notes), the same fields as the Shortlist editor's Applications view. Use when the user applies somewhere, gets a reply, asks what they've applied to, or wants follow-up reminders.
+---
+
+<!-- Generated from plugin/skills by scripts/sync-skills.js. Edit the source, then run npm run sync:skills. -->
+
+# Track applications
+
+## The file
+
+`applications.json` in the working folder:
+
+```json
+{
+  "format": "shortlist-applications",
+  "version": 1,
+  "applications": [
+    {
+      "id": "k3j9x2ab",
+      "status": "applied",
+      "company": "Acme Corp",
+      "role": "Senior Product Manager",
+      "date": "2026-12-06",
+      "link": "https://jobs.example.com/123",
+      "resume": "resume.acme-corp.json",
+      "notes": "Referred by Sam. Follow up 13 Dec."
+    }
+  ]
+}
+```
+
+- `status` is one of: `wishlist`, `applied`, `interview`, `offer`, `rejected`.
+- `id`: 8 random lowercase letters and digits, unique in the file.
+- `date`: the date of the last status change, as YYYY-MM-DD.
+- `resume`: the file that was sent, so it can be found again for the interview.
+- Every other value is a string; use `""` when unknown. Newest first.
+
+## Steps
+
+- **Add:** after tailoring or when the user says they applied, add an entry, asking only for what you don't know. Don't add duplicates: if the same company and role exist, update that one.
+- **Update:** change `status` and `date`, and add to `notes` (keep earlier notes; put the newest first with its date).
+- **Review:** when asked "where am I?", show a short table grouped by status, and point out applications with no change for 10+ days that could use a follow-up.
+- **Interview prep:** when one moves to `interview`, offer to go through the resume that was sent (`resume`) and the saved ad (`career/ads/`) to prepare likely questions.
+
+Read the file, change it, and write it back whole; check it still parses as JSON afterwards.

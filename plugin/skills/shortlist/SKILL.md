@@ -41,8 +41,8 @@ npx -y shortlist-resume open resume.json    # the user polishes it in the visual
 
 When starting, or when a tool fails:
 
-1. Run `npx -y shortlist-resume --version`. If it fails, Node.js 20 or newer is needed.
-2. `pages` and `render` need Chrome, Edge or Chromium. If the error says no browser was found, tell the user the three fixes it lists (install Chrome or Edge, run `npx playwright install chromium`, or set `SHORTLIST_CHROME`).
+1. Run `npx -y shortlist-resume doctor`. It checks Node.js (20 or newer), finds a browser and prints a test page. If it fails, tell the user the fix it gives, in plain words.
+2. `pages` and `render` need Chrome, Edge or Chromium. If one says no browser was found, the fixes are: install Chrome or Edge, run `npx playwright install chromium`, or set `SHORTLIST_CHROME`.
 3. Validate the resume file if there is one, and say in one line what you found.
 
 ## Which skill

@@ -437,3 +437,28 @@ The user asked me to do steps 3 and 4 and keep going overnight, deciding myself 
      - Fixes were written as questions where numbers were missing. Nothing was invented, and the master was unchanged.
      - It caught another example inconsistency ("Five years of Go" against dates from 2019), now fixed.
    - **Slip:** it left a `cv.pdf` in the user's folder. The skill now says to render to a temporary file and delete it.
+
+## Step 5 done (2026-12-06, overnight): other agents
+
+Shortlist installs as a plugin or extension in Codex and Gemini CLI, and as plain skills anywhere `npx skills` reaches. **I tested every path for real** by installing Codex CLI 0.174 and Gemini CLI 0.72 from npm in a scratch home folder, not just against docs. (OpenAI's docs site was unreachable from here, so the Codex format comes from the `openai/plugins` repo and was confirmed by the CLI itself.)
+
+| Host | Files | Install | Tested |
+|---|---|---|---|
+| Codex | `plugin/.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json` | `codex plugin marketplace add nasif-naseef/Custom-Resume-Generator`, then `codex plugin add shortlist@shortlist` | installs; `codex mcp list` shows the server; all 10 skills are in the model's prompt (`codex debug prompt-input`) |
+| Gemini CLI | `gemini-extension.json`, `SHORTLIST.md`, `skills/` at the root | `gemini extensions install <repo url>` | validates and installs from a git clone; `gemini skills list` shows all 10; the MCP server connects (tried with the local engine, since the package isn't on npm yet) |
+| Other agents | `skills/` | `npx skills add nasif-naseef/Custom-Resume-Generator` | finds the 10 skills, with no duplicates |
+
+**Decisions:**
+
+- **The Codex manifest sits next to the Claude one in `plugin/`.** That way one folder is the plugin for both, with the same `skills/` and `.mcp.json`. Codex ignores `.claude-plugin/` and Claude ignores `.codex-plugin/`; both validators pass.
+- **Gemini's extension root is the repo root.** `gemini extensions install` takes a git URL with no subfolder option. The cost is that a Gemini install clones the whole repo (a few MB), which is acceptable.
+- **`skills/` at the root is a generated copy, not a symlink.**
+  - A symlink worked in the test (it survives a git clone and a Gemini install), but git checks out symlinks as plain text files on Windows by default, and many people who need a resume are on Windows.
+  - `npm run sync:skills` writes the copy with a "generated, edit the source" note after the frontmatter. `npm run check:skills` fails on drift, and CI will run it. I checked that a one-line edit to the source makes it fail.
+- **Gemini's always-on context is `SHORTLIST.md`, not `GEMINI.md`.** Gemini also reads `GEMINI.md` as project context for people developing this repo, so that name stays for contributors. `SHORTLIST.md` is six lines (what it is, start with the `shortlist` skill, never invent facts, stay local), because it costs tokens in every Gemini session once installed.
+- **One contributor guide for every agent: `AGENTS.md`.** The old CLAUDE.md moved there. `CLAUDE.md` and `GEMINI.md` are each one line, `@AGENTS.md`, which both tools resolve as an import. Codex reads `AGENTS.md` directly.
+- **New `shortlist-resume doctor`, but no `install` command yet.**
+  - `doctor` checks Node, finds the browser (and says which one) and prints the example resume, checking that the page count matches the preview. The `shortlist` skill's setup step now runs it. A setup problem becomes one command with a fix, instead of a failure halfway through a tailor.
+  - A claude-mem-style `install` isn't worth building yet. Codex, Gemini and Claude each have a one-line install, `npx skills` covers about 27 other agents, and every agent stores MCP config differently, so an installer would mostly be per-agent code to maintain. I'll reconsider if users ask.
+- **The recruiter subagent is Claude-only for now.** Codex and Gemini have their own agent formats. `critique-resume` already says what to do without a subagent, so nothing breaks.
+- **The MCP setup commands in the docs are now tested,** not copied from docs. Gemini needs `--scope user` outside a trusted folder.

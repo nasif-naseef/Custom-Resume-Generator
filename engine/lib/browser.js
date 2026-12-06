@@ -14,7 +14,9 @@ export async function launchBrowser() {
   attempts.push(["Playwright's Chromium", {}], ["Google Chrome", { channel: "chrome" }], ["Microsoft Edge", { channel: "msedge" }]);
   for (const [label, options] of attempts) {
     try {
-      return await chromium.launch({ headless: true, ...options });
+      const browser = await chromium.launch({ headless: true, ...options });
+      browser.source = label; // which of the attempts worked, for `doctor`
+      return browser;
     } catch (error) {
       tried.push(`${label}: ${error.message.split("\n")[0]}`);
     }

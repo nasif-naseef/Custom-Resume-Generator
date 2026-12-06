@@ -22,6 +22,7 @@ Commands:
   format                   The resume file format: every field and allowed value
   example [mode]           An example resume file (student, professional, developer)
   mcp                      Run as an MCP server over stdio, for agents and MCP clients
+  doctor                   Check that this machine can print: Node, a browser, a test page
 
 Options:
   --out <file>    render: where to write the PDF (default: <resume>.pdf)
@@ -69,11 +70,11 @@ if (opts.help || !command || command === "help") {
   console.log(HELP);
   process.exit(command || opts.help ? 0 : 2);
 }
-const COMMANDS = ["validate", "pages", "render", "text", "ats-check", "open", "format", "example", "mcp"];
-const NO_FILE = ["format", "example", "mcp"]; // example takes an optional mode instead
+const COMMANDS = ["validate", "pages", "render", "text", "ats-check", "open", "format", "example", "mcp", "doctor"];
+const NO_FILE = ["format", "example", "mcp", "doctor"]; // example takes an optional mode instead
 if (!COMMANDS.includes(command)) usage(`Unknown command "${command}".`);
 if (!file && !NO_FILE.includes(command)) usage(`${command} needs a file.`);
-if ((command === "format" || command === "mcp") && file) usage(`Unexpected argument "${file}".`);
+if (["format", "mcp", "doctor"].includes(command) && file) usage(`Unexpected argument "${file}".`);
 if (extra.length) usage(`Unexpected argument "${extra[0]}".`);
 
 const print = (human, data) => console.log(opts.json ? JSON.stringify(data, null, 2) : human);
@@ -143,6 +144,17 @@ try {
     const { exampleText } = await import("./lib/examples.js");
     const text = await exampleText(file || "professional");
     console.log(opts.json ? JSON.stringify(JSON.parse(text), null, 2) : text.trimEnd());
+  }
+
+  if (command === "doctor") {
+    const { doctor } = await import("./lib/doctor.js");
+    const result = await doctor();
+    const human = result.checks
+      .map((c) => [`${c.status === "pass" ? "✔" : "✖"} ${c.name}: ${c.detail}`, c.fix ? c.fix.replace(/^/gm, "    ") : ""].filter(Boolean).join("\n"))
+      .concat(result.ok ? "Ready to print." : "Fix the problems above, then run doctor again.")
+      .join("\n");
+    print(human, result);
+    if (!result.ok) process.exitCode = 1;
   }
 
   if (command === "mcp") {

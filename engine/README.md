@@ -15,6 +15,7 @@ npx shortlist-resume open resume.json         # edit it in the web editor (impor
 npx shortlist-resume format                   # the file format: every field and allowed value
 npx shortlist-resume example developer        # a complete example file (student, professional, developer)
 npx shortlist-resume mcp                      # run as an MCP server (stdio)
+npx shortlist-resume doctor                   # can this machine print? Node, browser, a test page
 ```
 
 Add `--json` to any command for machine-readable output. Exit codes: `0` ok, `1` failed, `2` usage mistake.
@@ -32,10 +33,10 @@ Add `--json` to any command for machine-readable output. Exit codes: `0` ok, `1`
   ```json
   { "mcpServers": { "shortlist": { "command": "npx", "args": ["-y", "shortlist-resume", "mcp"] } } }
   ```
-- **Codex:** `codex mcp add shortlist -- npx -y shortlist-resume mcp`
-- **Gemini CLI:** `gemini mcp add shortlist npx -y shortlist-resume mcp`
+- **Codex:** `codex mcp add shortlist -- npx -y shortlist-resume mcp` (or install the Shortlist plugin).
+- **Gemini CLI:** `gemini mcp add --scope user shortlist npx -y shortlist-resume mcp` (or install the Shortlist extension).
 
-(The Codex and Gemini commands follow their docs at the time of writing; check `--help` if they've changed.)
+(Tested with Codex CLI 0.174 and Gemini CLI 0.72.)
 
 ## As a library
 
