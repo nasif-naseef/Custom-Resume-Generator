@@ -195,4 +195,4 @@ Each entry is written when its step is done: the decision, then why.
   - A real undo for deleting a resume or an application, rather than `confirm()`.
   - Hyphenation for long headings in the Developer side column at the Large text size. Not seen to break in testing, but not measured.
   - Translate the language-level suggestions ("Native", "Fluent") with the page language.
-- **Final state:** 101 tests across 7 files pass (59 at the start of the night), the build passes, and every step is committed and pushed separately.
+- **Final state:** 98 tests across 7 files pass (59 at the start of the night), the build passes, and every step is committed and pushed separately.
