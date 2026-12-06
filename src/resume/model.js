@@ -30,6 +30,10 @@ export const OPTIONAL_SECTIONS = ["languages", "volunteering", "interests", "ref
 export const CUSTOM_PREFIX = "custom-";
 export const isCustom = (id) => id.startsWith(CUSTOM_PREFIX);
 
+// The cover letter that goes with this resume. It reuses the resume's name,
+// contacts, mode and theme, so only the letter itself is stored here.
+export const LETTER_FIELDS = ["date", "recipient", "company", "address", "greeting", "body", "closing"];
+
 const INFO_FIELDS = [
   "photourl", "name", "subtitle", "userdesc",
   "email", "contact", "address", "github", "linkedin", "portfolio",
@@ -105,6 +109,7 @@ export function emptyResume() {
     // `added`: optional sections switched on for this resume.
     sections: { order: null, hidden: [], added: [] },
     custom: [],
+    letter: fromKeys(LETTER_FIELDS),
   };
   // Every entry section starts with one empty entry; users add more as needed.
   for (const section of ENTRY_SECTIONS) resume[section] = [blankEntry(section)];
@@ -112,6 +117,8 @@ export function emptyResume() {
 }
 
 const hasText = (obj) => Object.values(obj).some((v) => typeof v === "string" && v.trim() !== "");
+
+export const isLetterEmpty = (resume) => !hasText(resume.letter);
 
 export function isResumeEmpty(resume) {
   if (hasText(resume.info)) return false;
@@ -219,6 +226,7 @@ function normalize(raw, { dropBlank = false } = {}) {
     if (s in raw) resume[s] = normalizeEntries(s, raw[s], { dropBlank });
   }
   resume.theme = normalizeTheme(raw.theme);
+  if (isObject(raw.letter)) for (const k of LETTER_FIELDS) resume.letter[k] = str(raw.letter[k]);
   resume.custom = normalizeCustom(raw.custom);
   resume.sections = normalizeSections(raw.sections, resume.custom);
   // An optional section with content (from a backup, say) is always in the editor.

@@ -909,6 +909,40 @@ textarea {
 }
 
 /* Form type: the first question on the form. */
+/* Resume or cover letter: two plain tabs above everything else in the editor. */
+.doc-switch {
+  display: flex;
+  gap: 4px;
+  padding: 10px 16px 0;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.doc-switch button {
+  position: relative;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.doc-switch button[aria-pressed="true"] {
+  color: var(--ink);
+}
+.doc-switch button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px -1px;
+  height: 2px;
+  background: var(--signal);
+}
+@media (hover: hover) {
+  .doc-switch button:hover {
+    color: var(--ink);
+  }
+}
 .mode-switch {
   min-width: 0;
   border: 0;

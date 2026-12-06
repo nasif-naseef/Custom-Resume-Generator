@@ -466,3 +466,33 @@ test("a backup file opens as a new resume; a bad file explains itself", async ()
   expect(switcher()).toHaveAccessibleName(/imported/i);
   expect(JSON.parse(localStorage.getItem("resumes:index")).items).toHaveLength(2);
 });
+
+test("the cover letter reuses the resume's name and prints its own body", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.type(screen.getByLabelText("Name"), "Jane Doe");
+  await user.type(screen.getByLabelText("Email"), "jane@example.com");
+  await user.click(screen.getByRole("button", { name: "Cover letter" }));
+  expect(screen.getByText(/your cover letter starts here/i)).toBeInTheDocument();
+  expect(printButton()).toBeDisabled();
+
+  await user.type(screen.getByLabelText("Company"), "Acme Inc.");
+  fireEvent.change(screen.getByLabelText("Body"), { target: { value: "First **para**.\n\nSecond para." } });
+  const sheet = within(preview());
+  expect(preview()).toHaveClass("letter");
+  expect(sheet.getByRole("heading", { name: "Jane Doe" })).toBeInTheDocument();
+  expect(sheet.getByText("jane@example.com")).toBeInTheDocument();
+  expect(sheet.getByText("Acme Inc.")).toBeInTheDocument();
+  // Defaults fill in the greeting and sign-off; the name signs it.
+  expect(sheet.getByText("Dear Hiring Manager,")).toBeInTheDocument();
+  expect(sheet.getByText("Kind regards,")).toBeInTheDocument();
+  expect(preview().querySelectorAll(".l-para")).toHaveLength(2);
+  expect(sheet.getByText("para").tagName).toBe("STRONG");
+  expect(printButton()).toBeEnabled();
+  expect(JSON.parse(localStorage.getItem("resume:v2")).letter.company).toBe("Acme Inc.");
+
+  // Back to the resume: its editor and page return untouched.
+  await user.click(screen.getByRole("button", { name: "Resume" }));
+  expect(tab(/^profile/i)).toBeInTheDocument();
+  expect(preview()).not.toHaveClass("letter");
+});

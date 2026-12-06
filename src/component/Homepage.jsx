@@ -9,13 +9,15 @@ import TagListEditor from "./editor/TagListEditor";
 import { CUSTOM_EDITOR, ENTRY_EDITORS } from "./editor/sections";
 import Field from "./editor/Field";
 import ResumePreview from "./preview/ResumePreview";
+import CoverLetter from "./preview/CoverLetter";
+import LetterEditor from "./editor/LetterEditor";
 import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
 import {
   backupFile, createResume, deleteResume, describe, importResume, keyFor, loadIndex, parseBackup, renameResume, saveIndex,
 } from "../resume/library";
 import {
-  ENTRY_SECTIONS, OPTIONAL_SECTIONS, TAG_SECTIONS, isCustom, isResumeEmpty, sectionOrder, visibleSections,
+  ENTRY_SECTIONS, OPTIONAL_SECTIONS, TAG_SECTIONS, isCustom, isLetterEmpty, isResumeEmpty, sectionOrder, visibleSections,
 } from "../resume/model";
 import { Icon } from "./icons";
 import { getMode } from "../resume/modes";
@@ -142,6 +144,24 @@ function Editor({ section, store, mode }) {
   );
 }
 
+// Which document is being edited: the resume, or its cover letter.
+const DOCS = [
+  { id: "resume", label: "Resume" },
+  { id: "letter", label: "Cover letter" },
+];
+
+function DocSwitch({ doc, onChange }) {
+  return (
+    <div className="doc-switch" role="group" aria-label="Document">
+      {DOCS.map(({ id, label }) => (
+        <button key={id} type="button" aria-pressed={doc === id} onClick={() => onChange(id)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // One resume's editor and preview. Remounted (by key) when the user switches
 // resume, so every piece of state starts fresh from that resume's storage.
 function Workspace({ storageKey, library }) {
@@ -149,9 +169,13 @@ function Workspace({ storageKey, library }) {
   const { resume } = store;
   const [chosen, setSection] = useState("info");
   const [view, setView] = useState("edit"); // small screens show one pane at a time
+  const [doc, setDoc] = useState("resume");
+  const isLetter = doc === "letter";
   const previewRef = useRef(null);
-  const print = useReactToPrint({ contentRef: previewRef, documentTitle: resume.info.name || "Resume", pageStyle: PAGE_STYLE });
-  const empty = isResumeEmpty(resume);
+  const name = resume.info.name.trim();
+  const documentTitle = isLetter ? `${name || "Cover"} – cover letter` : name || "Resume";
+  const print = useReactToPrint({ contentRef: previewRef, documentTitle, pageStyle: PAGE_STYLE });
+  const empty = isLetter ? isLetterEmpty(resume) : isResumeEmpty(resume);
   const mode = getMode(resume.mode);
   const order = sectionOrder(resume, mode);
   // A section that was just removed falls back to Profile.
@@ -257,7 +281,14 @@ function Workspace({ storageKey, library }) {
       <main className="workspace" data-view={view}>
         <h1 className="visually-hidden">Resume editor</h1>
         <div className="editor">
+          <DocSwitch doc={doc} onChange={setDoc} />
           <ModeSwitch mode={mode.id} onChange={changeMode} />
+          {isLetter ? (
+            <div className="editor-body" id="editor-panel" tabIndex={-1}>
+              <LetterEditor letter={resume.letter} onChange={store.setLetter} personName={name} />
+            </div>
+          ) : (
+          <>
           <SectionNav
             active={section}
             onSelect={setSection}
@@ -297,6 +328,8 @@ function Workspace({ storageKey, library }) {
             )}
             <Editor section={section} store={store} mode={mode} />
           </div>
+          </>
+          )}
         </div>
         <section className="preview-pane" aria-label="Resume preview">
           <div className="preview-bar">
@@ -321,12 +354,17 @@ function Workspace({ storageKey, library }) {
               For a PDF, choose “Save as PDF” when printing.
             </span>
           </div>
-          <Paper onPages={setPages}>
-            <ResumePreview resume={resume} ref={previewRef} />
+          {/* Keyed by document, so Paper re-measures the one now showing. */}
+          <Paper onPages={setPages} key={doc}>
+            {isLetter ? <CoverLetter resume={resume} ref={previewRef} /> : <ResumePreview resume={resume} ref={previewRef} />}
             {empty && (
               <div className="sheet-empty">
-                <strong>Your resume starts here</strong>
-                <span>Fill in your profile and it appears on this page as you type.</span>
+                <strong>{isLetter ? "Your cover letter starts here" : "Your resume starts here"}</strong>
+                <span>
+                  {isLetter
+                    ? "Write the letter on the left. Your name and contacts come from the resume."
+                    : "Fill in your profile and it appears on this page as you type."}
+                </span>
               </div>
             )}
           </Paper>

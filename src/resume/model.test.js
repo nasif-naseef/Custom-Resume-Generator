@@ -12,6 +12,7 @@ import {
   SECTION_IDS,
   visibleSections,
   sectionOrder,
+  isLetterEmpty,
 } from "./model";
 import { getMode } from "./modes";
 
@@ -270,5 +271,16 @@ describe("page options", () => {
     expect(emptyResume().theme).toMatchObject({ size: "medium", spacing: "normal", margins: "normal", align: "left", photo: "auto" });
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: { size: "huge", align: "center" } }));
     expect(loadResume(localStorage).theme).toMatchObject({ size: "medium", align: "center" });
+  });
+});
+
+describe("cover letter", () => {
+  it("starts empty and keeps only known string fields", () => {
+    expect(isLetterEmpty(emptyResume())).toBe(true);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ letter: { body: "Hi", extra: "x", company: 5 } }));
+    const { letter } = loadResume(localStorage);
+    expect(letter.body).toBe("Hi");
+    expect(letter.company).toBe("");
+    expect(letter.extra).toBeUndefined();
   });
 });

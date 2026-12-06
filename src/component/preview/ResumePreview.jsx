@@ -6,7 +6,7 @@ import { getMode } from "../../resume/modes";
 import { isCustom, visibleSections } from "../../resume/model";
 import { renderInline } from "../../resume/inline";
 
-const TEXT_SIZE = { small: 0.93, medium: 1, large: 1.07 };
+export const TEXT_SIZE = { small: 0.93, medium: 1, large: 1.07 };
 
 const filled = (list, key) => list.filter((item) => item[key]);
 

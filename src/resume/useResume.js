@@ -32,6 +32,11 @@ export function useResume(key = STORAGE_KEY) {
     []
   );
 
+  const setLetter = useCallback(
+    (field, value) => setResume((r) => ({ ...r, letter: { ...r.letter, [field]: value } })),
+    []
+  );
+
   const updateEntry = useCallback(
     (section, index, field, value) =>
       setResume((r) =>
@@ -237,10 +242,10 @@ export function useResume(key = STORAGE_KEY) {
       resume, saved, removed,
       setInfo, updateEntry, addEntry, removeEntry, undoRemove, dismissUndo, moveEntry,
       addTag, removeTag, setTheme, choosePalette, savePalette, removePalette, setMode, reset,
-      moveSection, toggleSection, resetSections, addSection, removeSection, renameSection,
+      moveSection, toggleSection, resetSections, addSection, removeSection, renameSection, setLetter,
     }),
     [resume, saved, removed, setInfo, updateEntry, addEntry, removeEntry, undoRemove, dismissUndo, moveEntry,
       addTag, removeTag, setTheme, choosePalette, savePalette, removePalette, setMode, reset,
-      moveSection, toggleSection, resetSections, addSection, removeSection, renameSection]
+      moveSection, toggleSection, resetSections, addSection, removeSection, renameSection, setLetter]
   );
 }

@@ -1,0 +1,68 @@
+import "../resumestyling.css";
+import ContactList from "./ContactList";
+import { getMode } from "../../resume/modes";
+import { renderInline } from "../../resume/inline";
+import { TEXT_SIZE } from "./ResumePreview";
+
+export const todayLong = () => new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+
+// The printable cover letter, in the resume's mode, colours and font. Empty
+// greeting and sign-off fall back to the usual ones once there's a body, so a
+// letter is never printed without them.
+function CoverLetter({ resume, ref }) {
+  const { info, theme, letter } = resume;
+  const mode = getMode(resume.mode);
+  const paragraphs = letter.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const hasBody = paragraphs.length > 0;
+  const to = [letter.recipient, letter.company, letter.address].map((v) => v.trim()).filter(Boolean);
+
+  return (
+    <div
+      className={`resume resume--${mode.id} letter`}
+      data-align={theme.align}
+      data-margins={theme.margins}
+      data-spacing={theme.spacing}
+      ref={ref}
+      style={{ "--r-primary": theme.primary, "--r-secondary": theme.secondary, fontFamily: theme.fontFamily }}
+    >
+      <div className="r-zoom" style={{ zoom: TEXT_SIZE[theme.size] ?? 1 }}>
+        {(info.name || info.subtitle) && (
+          <header>
+            <div className="r-header">
+              <div className="r-ident">
+                {info.name && <h1 className="r-name">{info.name}</h1>}
+                {info.subtitle && <p className="r-role">{info.subtitle}</p>}
+              </div>
+            </div>
+          </header>
+        )}
+        <ContactList info={info} lead={mode.id === "developer" ? "github" : null} />
+
+        <div className="l-body">
+          <p className="l-date">{letter.date.trim() || todayLong()}</p>
+          {to.length > 0 && (
+            <address className="l-to">
+              {to.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
+            </address>
+          )}
+          {(hasBody || letter.greeting) && <p className="l-greeting">{letter.greeting.trim() || "Dear Hiring Manager,"}</p>}
+          {paragraphs.map((p, i) => (
+            <p key={i} className="l-para">
+              {renderInline(p)}
+            </p>
+          ))}
+          {(hasBody || letter.closing) && (
+            <div className="l-sign">
+              <p>{letter.closing.trim() || "Kind regards,"}</p>
+              {info.name && <p className="l-signature">{info.name}</p>}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default CoverLetter;

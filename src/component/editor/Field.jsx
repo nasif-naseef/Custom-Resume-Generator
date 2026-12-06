@@ -18,7 +18,9 @@ function wrapSelection(e, onChange) {
 
 // A labelled text input or textarea. `aside` sits opposite the label (e.g. a checkbox).
 // `options` become suggestions (a datalist): the field still takes any text.
-function Field({ label, value, onChange, multiline, help, type = "text", aside, options, ...rest }) {
+// `formatting={false}` for multiline text that prints as typed (an address).
+function Field({ label, value, onChange, multiline, help, type = "text", aside, options, formatting = true, ...rest }) {
+  const fmt = multiline && formatting;
   const id = useId();
   const Input = multiline ? "textarea" : "input";
   const labelEl = (
@@ -42,9 +44,9 @@ function Field({ label, value, onChange, multiline, help, type = "text", aside, 
         type={multiline ? undefined : type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        onKeyDown={multiline ? (e) => wrapSelection(e, onChange) : undefined}
-        aria-describedby={[help && `${id}-help`, multiline && `${id}-fmt`].filter(Boolean).join(" ") || undefined}
-        aria-keyshortcuts={multiline ? "Control+B Control+I Control+K" : undefined}
+        onKeyDown={fmt ? (e) => wrapSelection(e, onChange) : undefined}
+        aria-describedby={[help && `${id}-help`, fmt && `${id}-fmt`].filter(Boolean).join(" ") || undefined}
+        aria-keyshortcuts={fmt ? "Control+B Control+I Control+K" : undefined}
         list={options ? `${id}-list` : undefined}
         {...rest}
       />
@@ -60,7 +62,7 @@ function Field({ label, value, onChange, multiline, help, type = "text", aside, 
           {help}
         </p>
       )}
-      {multiline && (
+      {fmt && (
         <p className="field-help field-format" id={`${id}-fmt`}>
           <code>**bold**</code> <code>*italic*</code> <code>[link](url)</code>
           <span className="visually-hidden">: formatting you can type, or use Control B, I and K.</span>

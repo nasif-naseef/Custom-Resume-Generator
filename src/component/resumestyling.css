@@ -656,6 +656,56 @@
   justify-content: center;
 }
 
+/* ---- Cover letter --------------------------------------------------
+   Same root classes as the resume, so each mode's header, contacts, colours
+   and font carry over; only the letter body is its own. */
+.letter .l-body {
+  max-width: 560px;
+  margin-top: 36px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--r-ink);
+}
+.letter .l-date {
+  margin-bottom: 20px;
+  color: var(--r-ink-2);
+}
+.letter .l-to {
+  display: grid;
+  margin-bottom: 24px;
+  font-style: normal;
+  white-space: pre-line;
+}
+.letter .l-greeting {
+  margin-bottom: 12px;
+}
+.letter .l-para {
+  margin-bottom: 12px;
+  white-space: pre-line;
+}
+.letter .l-para a {
+  color: inherit;
+  text-decoration-color: var(--r-secondary);
+}
+.letter .l-sign {
+  margin-top: 24px;
+  break-inside: avoid;
+}
+.letter .l-signature {
+  margin-top: 28px;
+  font-weight: 600;
+  color: var(--r-primary);
+}
+.letter[data-align="center"] .l-body {
+  text-align: left; /* a centred letter body is hard to read; only the header centres */
+}
+.letter[data-spacing="compact"] .l-body {
+  line-height: 1.45;
+}
+.letter[data-spacing="relaxed"] .l-body {
+  line-height: 1.75;
+}
+
 /* Pages get a 12mm top and bottom margin from @page; together with the 3px
    here the first line sits where it does on screen (48px). Side padding is the
    mode's own, the same as on screen, so lines wrap the same way. */
