@@ -1,18 +1,21 @@
 import { useEffect } from "react";
 
-export const SECTIONS = [
-  { id: "info", label: "Profile" },
-  { id: "experience", label: "Experience" },
-  { id: "education", label: "Education" },
-  { id: "skills", label: "Skills" },
-  { id: "projects", label: "Projects" },
-  { id: "certificates", label: "Certificates" },
-  { id: "achievements", label: "Achievements" },
-];
+export const SECTION_LABELS = {
+  info: "Profile",
+  experience: "Experience",
+  education: "Education",
+  skills: "Skills",
+  projects: "Projects",
+  certificates: "Certificates",
+  achievements: "Achievements",
+};
+
+const DEFAULT_ORDER = ["experience", "education", "skills", "projects", "certificates", "achievements"];
 
 // Tabs wrap onto a second row rather than scrolling, so no section is hidden.
 // `filled` marks sections that have content, so it's clear what's left to do.
-function SectionNav({ active, onSelect, filled = {} }) {
+function SectionNav({ active, onSelect, filled = {}, order = DEFAULT_ORDER }) {
+  const SECTIONS = ["info", ...order].map((id) => ({ id, label: SECTION_LABELS[id] }));
   // On phones the row scrolls; keep the active tab in view.
   useEffect(() => {
     document.getElementById(`tab-${active}`)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });

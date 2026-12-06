@@ -12,8 +12,9 @@ const CONTACTS = [
 
 const pretty = (v) => v.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-function ContactList({ info }) {
-  const present = CONTACTS.filter((c) => info[c.key]);
+// `lead` moves one contact (e.g. GitHub for developers) to the front.
+function ContactList({ info, lead = null }) {
+  const present = CONTACTS.filter((c) => info[c.key]).sort((a, b) => (b.key === lead) - (a.key === lead));
   if (present.length === 0) return null;
   return (
     <ul className="r-contacts">

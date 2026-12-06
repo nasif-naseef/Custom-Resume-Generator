@@ -114,7 +114,8 @@ test("Home and End jump to the first and last section", async () => {
   render(<App />);
   tab("Profile").focus();
   await user.keyboard("{End}");
-  expect(tab("Achievements")).toHaveAttribute("aria-selected", "true");
+  // Professional mode (the default) ends with Projects.
+  expect(tab("Projects")).toHaveAttribute("aria-selected", "true");
   await user.keyboard("{Home}");
   expect(tab("Profile")).toHaveAttribute("aria-selected", "true");
 });
@@ -149,4 +150,29 @@ test("sections with content are marked in the tab list", async () => {
   expect(tab("Profile")).not.toHaveTextContent(/has content/);
   await user.type(screen.getByLabelText("Name"), "Jane");
   expect(screen.getByRole("tab", { name: /profile, has content/i })).toBeInTheDocument();
+});
+
+test("audience mode reorders tabs and resume sections without losing content", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  const tabNames = () => screen.getAllByRole("tab").map((t) => t.textContent.replace(/, has content/, ""));
+  const headings = () => within(preview()).queryAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+  expect(tabNames()[1]).toBe("Experience");
+
+  await user.click(tab("Experience"));
+  await user.type(screen.getByLabelText("Job title"), "Barista");
+  await user.click(tab("Education"));
+  await user.type(screen.getByLabelText("School"), "MIT");
+  expect(headings()).toEqual(["Experience", "Education"]);
+
+  await user.click(screen.getByRole("radio", { name: "Student" }));
+  expect(tabNames()[1]).toBe("Education");
+  expect(headings()).toEqual(["Education", "Experience"]);
+  expect(preview()).toHaveAttribute("data-layout", "single");
+
+  await user.click(screen.getByRole("radio", { name: "Developer" }));
+  expect(tabNames()[1]).toBe("Projects");
+  expect(preview()).toHaveAttribute("data-layout", "two-column");
+  expect(within(preview()).getByText("Barista")).toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem("resume:v2")).mode).toBe("developer");
 });

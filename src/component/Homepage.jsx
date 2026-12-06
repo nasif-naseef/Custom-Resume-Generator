@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import Header from "./Header";
 import SectionNav from "./SectionNav";
+import ModeSwitch from "./ModeSwitch";
 import InfoEditor from "./editor/InfoEditor";
 import EntryListEditor from "./editor/EntryListEditor";
 import TagListEditor from "./editor/TagListEditor";
@@ -11,6 +12,7 @@ import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
 import { ENTRY_SECTIONS, TAG_SECTIONS, isResumeEmpty } from "../resume/model";
 import { Icon } from "./icons";
+import { getMode } from "../resume/modes";
 
 const TAG_EDITORS = {
   skills: {
@@ -70,13 +72,14 @@ function UndoToast({ removed, onUndo, onDismiss }) {
   );
 }
 
-function Editor({ section, store }) {
+function Editor({ section, store, mode }) {
   const { resume } = store;
+  const hint = mode.hints[section];
   if (section === "info") return <InfoEditor info={resume.info} onChange={store.setInfo} />;
   if (ENTRY_EDITORS[section]) {
     return (
       <EntryListEditor
-        config={ENTRY_EDITORS[section]}
+        config={hint ? { ...ENTRY_EDITORS[section], hint } : ENTRY_EDITORS[section]}
         entries={resume[section]}
         onChange={(index, field, value) => store.updateEntry(section, index, field, value)}
         onAdd={() => store.addEntry(section)}
@@ -88,6 +91,7 @@ function Editor({ section, store }) {
   return (
     <TagListEditor
       {...TAG_EDITORS[section]}
+      {...(hint ? { hint } : {})}
       items={resume[section]}
       onAdd={(text) => store.addTag(section, text)}
       onRemove={(index) => store.removeTag(section, index)}
@@ -103,6 +107,7 @@ function Homepage() {
   const previewRef = useRef(null);
   const print = useReactToPrint({ contentRef: previewRef, documentTitle: resume.info.name || "Resume", pageStyle: PAGE_STYLE });
   const empty = isResumeEmpty(resume);
+  const mode = getMode(resume.mode);
   const filled = useMemo(() => filledSections(resume), [resume]);
   const [pages, setPages] = useState(1);
 
@@ -147,7 +152,8 @@ function Homepage() {
       />
       <main className="workspace" data-view={view}>
         <div className="editor">
-          <SectionNav active={section} onSelect={setSection} filled={filled} />
+          <ModeSwitch mode={mode.id} onChange={store.setMode} />
+          <SectionNav active={section} onSelect={setSection} filled={filled} order={mode.order} />
           <div
             className="editor-body"
             id="editor-panel"
@@ -155,7 +161,7 @@ function Homepage() {
             tabIndex={-1}
             aria-labelledby={`tab-${section}`}
           >
-            <Editor section={section} store={store} />
+            <Editor section={section} store={store} mode={mode} />
           </div>
         </div>
         <section className="preview-pane" aria-label="Resume preview">

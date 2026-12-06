@@ -31,6 +31,14 @@ describe("emptyResume", () => {
     expect(b.experience[0].company).toBe("");
   });
 
+  test("defaults to professional mode, and keeps a valid stored mode", () => {
+    expect(emptyResume().mode).toBe("professional");
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: "student" }));
+    expect(loadResume().mode).toBe("student");
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: "astronaut" }));
+    expect(loadResume().mode).toBe("professional");
+  });
+
   test("has the default theme", () => {
     expect(emptyResume().theme).toMatchObject({
       primary: "#34678c",

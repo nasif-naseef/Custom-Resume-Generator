@@ -124,19 +124,22 @@ export function useResume() {
     []
   );
 
+  const setMode = useCallback((mode) => setResume((r) => ({ ...r, mode })), []);
+
   const reset = useCallback(() => {
     clearResume();
     setRemoved(null);
-    setResume(emptyResume());
+    // Clearing content keeps the chosen audience mode.
+    setResume((r) => ({ ...emptyResume(), mode: r.mode }));
   }, []);
 
   return useMemo(
     () => ({
       resume, saved, removed,
       setInfo, updateEntry, addEntry, removeEntry, undoRemove, dismissUndo, moveEntry,
-      addTag, removeTag, setTheme, choosePalette, savePalette, removePalette, reset,
+      addTag, removeTag, setTheme, choosePalette, savePalette, removePalette, setMode, reset,
     }),
     [resume, saved, removed, setInfo, updateEntry, addEntry, removeEntry, undoRemove, dismissUndo, moveEntry,
-      addTag, removeTag, setTheme, choosePalette, savePalette, removePalette, reset]
+      addTag, removeTag, setTheme, choosePalette, savePalette, removePalette, setMode, reset]
   );
 }

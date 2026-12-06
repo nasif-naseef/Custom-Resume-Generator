@@ -2,21 +2,75 @@ import "../resumestyling.css";
 import ContactList from "./ContactList";
 import PreviewSection from "./PreviewSection";
 import EntryItem from "./EntryItem";
+import { getMode } from "../../resume/modes";
 
 const filled = (list, key) => list.filter((item) => item[key]);
+
+// Each section knows how to render itself; the audience mode decides the order and columns.
+const SECTIONS = {
+  experience: {
+    title: "Experience",
+    items: (r) => filled(r.experience, "postname"),
+    render: (e, i) => <EntryItem key={i} title={e.postname} org={e.company} from={e.from} to={e.to} desc={e.expdesc} bullets />,
+  },
+  education: {
+    title: "Education",
+    items: (r) => filled(r.education, "school"),
+    render: (e, i) => <EntryItem key={i} title={e.school} org={e.course} from={e.from} to={e.to} desc={e.ach} bullets />,
+  },
+  projects: {
+    title: "Projects",
+    items: (r) => filled(r.projects, "name"),
+    render: (p, i) => <EntryItem key={i} title={p.name} link={p.link} metaLabel="Built with" meta={p.tech} desc={p.desc} />,
+  },
+  certificates: {
+    title: "Certificates",
+    items: (r) => filled(r.certificates, "name"),
+    render: (c, i) => <EntryItem key={i} title={c.name} link={c.link} metaLabel="Issued by" meta={c.certified} desc={c.desc} />,
+  },
+  skills: { title: "Skills", items: (r) => r.skills, tags: true },
+  achievements: { title: "Achievements", items: (r) => r.achievements, list: true },
+};
+
+function Section({ id, resume }) {
+  const def = SECTIONS[id];
+  const items = def.items(resume);
+  return (
+    <PreviewSection title={def.title} show={items.length > 0}>
+      {def.tags ? (
+        <ul className="r-skills">
+          {items.map((skill, i) => (
+            <li key={i} className="r-skill">
+              {skill}
+            </li>
+          ))}
+        </ul>
+      ) : def.list ? (
+        <ul className="r-achievements">
+          {items.map((a, i) => (
+            <li key={i}>{a}</li>
+          ))}
+        </ul>
+      ) : (
+        <div className="r-items">{items.map(def.render)}</div>
+      )}
+    </PreviewSection>
+  );
+}
 
 // The printable resume. `ref` points at the root element for react-to-print.
 function ResumePreview({ resume, ref }) {
   const { info, theme } = resume;
-  const experience = filled(resume.experience, "postname");
-  const education = filled(resume.education, "school");
-  const projects = filled(resume.projects, "name");
-  const certificates = filled(resume.certificates, "name");
+  const mode = getMode(resume.mode);
   const hasHeader = info.name || info.subtitle || info.userdesc || info.photourl;
+  const twoCol = mode.layout === "two-column";
+  const main = twoCol ? mode.order.filter((id) => !mode.side.includes(id)) : mode.order;
+  const side = twoCol ? mode.order.filter((id) => mode.side.includes(id)) : [];
 
   return (
     <div
-      className="resume"
+      className={`resume resume--${mode.id}`}
+      data-layout={mode.layout}
       ref={ref}
       style={{ "--r-primary": theme.primary, "--r-secondary": theme.secondary, fontFamily: theme.fontFamily }}
     >
@@ -32,58 +86,21 @@ function ResumePreview({ resume, ref }) {
           {info.userdesc && <p className="r-summary">{info.userdesc}</p>}
         </header>
       )}
-      <ContactList info={info} />
+      <ContactList info={info} lead={mode.id === "developer" ? "github" : null} />
 
       <div className="r-body">
         <div className="r-col">
-          <PreviewSection title="Experience" show={experience.length > 0}>
-            <div className="r-items">
-              {experience.map((e, i) => (
-                <EntryItem key={i} title={e.postname} org={e.company} from={e.from} to={e.to} desc={e.expdesc} bullets />
-              ))}
-            </div>
-          </PreviewSection>
-          <PreviewSection title="Projects" show={projects.length > 0}>
-            <div className="r-items">
-              {projects.map((p, i) => (
-                <EntryItem key={i} title={p.name} link={p.link} metaLabel="Built with" meta={p.tech} desc={p.desc} />
-              ))}
-            </div>
-          </PreviewSection>
+          {main.map((id) => (
+            <Section key={id} id={id} resume={resume} />
+          ))}
         </div>
-
-        <div className="r-col">
-          <PreviewSection title="Skills" show={resume.skills.length > 0}>
-            <ul className="r-skills">
-              {resume.skills.map((skill, i) => (
-                <li key={i} className="r-skill">
-                  {skill}
-                </li>
-              ))}
-            </ul>
-          </PreviewSection>
-          <PreviewSection title="Education" show={education.length > 0}>
-            <div className="r-items">
-              {education.map((e, i) => (
-                <EntryItem key={i} title={e.school} org={e.course} from={e.from} to={e.to} desc={e.ach} bullets />
-              ))}
-            </div>
-          </PreviewSection>
-          <PreviewSection title="Certificates" show={certificates.length > 0}>
-            <div className="r-items">
-              {certificates.map((c, i) => (
-                <EntryItem key={i} title={c.name} link={c.link} metaLabel="Issued by" meta={c.certified} desc={c.desc} />
-              ))}
-            </div>
-          </PreviewSection>
-          <PreviewSection title="Achievements" show={resume.achievements.length > 0}>
-            <ul className="r-achievements">
-              {resume.achievements.map((a, i) => (
-                <li key={i}>{a}</li>
-              ))}
-            </ul>
-          </PreviewSection>
-        </div>
+        {twoCol && (
+          <div className="r-col">
+            {side.map((id) => (
+              <Section key={id} id={id} resume={resume} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

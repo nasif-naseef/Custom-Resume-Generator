@@ -1,6 +1,8 @@
 // The resume data model: shape, defaults, persistence and legacy migration.
 // Everything here is pure (apart from the storage argument) so it is easy to test.
 
+import { DEFAULT_MODE, MODES } from "./modes";
+
 export const STORAGE_KEY = "resume:v2";
 
 const ENTRY_FIELDS = {
@@ -63,6 +65,7 @@ const defaultTheme = () => ({
 
 export function emptyResume() {
   const resume = {
+    mode: DEFAULT_MODE,
     info: fromKeys(INFO_FIELDS),
     skills: [],
     achievements: [],
@@ -115,6 +118,7 @@ function normalizeTheme(raw) {
 function normalize(raw, { dropBlank = false } = {}) {
   const resume = emptyResume();
   if (!isObject(raw)) return resume;
+  if (typeof raw.mode === "string" && raw.mode in MODES) resume.mode = raw.mode;
   if (isObject(raw.info)) for (const k of INFO_FIELDS) resume.info[k] = str(raw.info[k]);
   for (const s of TAG_SECTIONS) {
     resume[s] = Array.isArray(raw[s]) ? raw[s].filter((t) => typeof t === "string" && t) : [];

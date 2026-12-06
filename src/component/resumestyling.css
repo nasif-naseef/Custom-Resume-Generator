@@ -76,9 +76,12 @@
 /* Body */
 .r-body {
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 36px;
   margin-top: 28px;
+}
+.resume[data-layout="two-column"] .r-body {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
 }
 .r-col {
   display: grid;
