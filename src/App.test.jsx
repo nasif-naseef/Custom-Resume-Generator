@@ -234,3 +234,8 @@ test("Clear all can be undone from the toast", async () => {
   await user.click(screen.getByRole("button", { name: "Undo" }));
   expect(screen.getByLabelText("Name")).toHaveValue("Jane");
 });
+
+test("the top bar links to the landing page", () => {
+  render(<App />);
+  expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "welcome/");
+});

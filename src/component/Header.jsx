@@ -90,6 +90,10 @@ function Header({ theme, saved, themeActions, onClear, onConfirmClear, onPrint, 
       </div>
       <div className="topbar-actions">
         <SaveStatus saved={saved} />
+        {/* The landing page: what the app is, the three modes, where data is kept. */}
+        <a className="btn btn-ghost hide-sm" href="welcome/" data-tip="What this is and how it works">
+          About
+        </a>
         <a
           className="btn btn-ghost btn-icon hide-sm"
           href={REPO_URL}
