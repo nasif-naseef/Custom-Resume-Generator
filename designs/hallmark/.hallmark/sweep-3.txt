@@ -1,0 +1,4 @@
+render tier: 5 screenshots in /home/user/Custom-Resume-Generator/designs/hallmark/.hallmark/shots (1280x800, 1440x900, 1920x1080 folds; 1440 and 375 full pages)
+sloplint: clean. 0 FAIL, 0 REFLEX, 0 WARN across 23 file(s) and 1 URL(s).
+kept: links 6/6, fields 24/24, handlers 41/41, headings 5/5; before 2 FAIL, 46 REFLEX, now 0 FAIL, 0 REFLEX
+compare: .hallmark/compare.html shows before and after side by side

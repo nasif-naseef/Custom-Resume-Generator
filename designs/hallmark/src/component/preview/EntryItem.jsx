@@ -4,8 +4,7 @@ import { normalizeUrl } from "../../resume/model";
 // One resume entry: title (+ optional link), dates, organisation, meta line, description.
 // With `bullets`, each line of the description becomes a bullet point.
 function EntryItem({ title, link, from, to, org, metaLabel, meta, desc, bullets = false }) {
-  // "Mar 2021 to Present": the words, not an en dash (gate 19).
-  const dates = [from, to].filter(Boolean).join(" to ");
+  const dates = [from, to].filter(Boolean).join(" – ");
   const lines = bullets ? desc.split("\n").map((l) => l.replace(/^\s*[-•*]\s*/, "").trim()).filter(Boolean) : [];
   return (
     <article>
