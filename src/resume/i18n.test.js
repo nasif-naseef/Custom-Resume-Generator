@@ -1,0 +1,18 @@
+import { describe, expect, it } from "vitest";
+import { LANGUAGES, strings } from "./i18n";
+import { PAGE_OPTIONS } from "./model";
+
+describe("page language", () => {
+  it("has every string in every language", () => {
+    const keys = Object.keys(strings("en"));
+    for (const lang of Object.keys(LANGUAGES)) expect(Object.keys(strings(lang))).toEqual(keys);
+    expect(PAGE_OPTIONS.language).toEqual(Object.keys(LANGUAGES));
+  });
+
+  it("translates only the stored 'Present', and falls back to English", () => {
+    expect(strings("fr").end("Present")).toBe("aujourd’hui");
+    expect(strings("fr").end(" present ")).toBe("aujourd’hui");
+    expect(strings("fr").end("2023")).toBe("2023");
+    expect(strings("xx").experience).toBe("Experience");
+  });
+});

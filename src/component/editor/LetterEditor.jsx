@@ -1,9 +1,11 @@
 import Field from "./Field";
 import SectionHead from "./SectionHead";
 import { todayLong } from "../preview/CoverLetter";
+import { strings } from "../../resume/i18n";
 
 // The cover letter's own words. Name, contacts and look come from the resume.
-function LetterEditor({ letter, onChange, personName }) {
+function LetterEditor({ letter, onChange, personName, language }) {
+  const t = strings(language);
   const field = (key) => ({ value: letter[key], onChange: (v) => onChange(key, v) });
   return (
     <>
@@ -13,7 +15,7 @@ function LetterEditor({ letter, onChange, personName }) {
       />
       <div className="stack">
         <div className="cells">
-          <Field label="Date" placeholder={todayLong()} help="Leave empty to print today's date." {...field("date")} />
+          <Field label="Date" placeholder={todayLong(language)} help="Leave empty to print today's date." {...field("date")} />
         </div>
         <div>
           <h3 className="group-title">To</h3>
@@ -26,7 +28,7 @@ function LetterEditor({ letter, onChange, personName }) {
         <div>
           <h3 className="group-title">Letter</h3>
           <div className="cells">
-            <Field label="Greeting" placeholder="Dear Hiring Manager," {...field("greeting")} />
+            <Field label="Greeting" placeholder={t.greeting} {...field("greeting")} />
             <Field
               label="Body"
               placeholder={"I'm applying for the Senior Engineer role…\n\nAt Globex I…"}
@@ -37,7 +39,7 @@ function LetterEditor({ letter, onChange, personName }) {
             />
             <Field
               label="Sign-off"
-              placeholder="Kind regards,"
+              placeholder={t.closing}
               help={personName ? `Your name, ${personName}, is printed under it.` : "Your name from the profile is printed under it."}
               {...field("closing")}
             />

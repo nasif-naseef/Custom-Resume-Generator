@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 import { DEFAULT_PALETTE, PALETTE_NAMES } from "../resume/model";
 import { Icon } from "./icons";
+import { LANGUAGES } from "../resume/i18n";
 
 // All bundled or installed everywhere, so the PDF looks like the preview.
 const FONTS = [
@@ -200,6 +201,27 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
 
         <h2 className="group-title">Page</h2>
         <div className="seg-list">
+          <div className="seg-row">
+            <label className="seg-label" htmlFor={`${panelId}-lang`}>
+              Page language
+            </label>
+            <select
+              id={`${panelId}-lang`}
+              className="seg-select"
+              value={theme.language}
+              onChange={(e) => onThemeChange({ language: e.target.value })}
+              aria-describedby={`${panelId}-lang-note`}
+            >
+              {Object.entries(LANGUAGES).map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="seg-note" id={`${panelId}-lang-note`}>
+            Headings and words like “Present”. What you write stays as you wrote it.
+          </p>
           {PAGE_CONTROLS.map((c) => (
             <Segmented
               key={c.key}

@@ -409,6 +409,12 @@
   grid-template-columns: 116px minmax(0, 1fr);
   gap: 0 24px;
 }
+/* Other languages have longer single-word headings (Vrijwilligerswerk,
+   Berufserfahrung: up to 133px at this size), measured in the browser. The
+   rail widens for them only, so English pages keep their exact layout. */
+.resume--professional:not([lang="en"]) .r-section {
+  grid-template-columns: 136px minmax(0, 1fr);
+}
 .resume--professional .r-section + .r-section {
   padding-top: 20px;
   border-top: 1px solid var(--r-line);

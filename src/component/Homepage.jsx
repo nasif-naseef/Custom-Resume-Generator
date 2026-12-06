@@ -299,7 +299,7 @@ function Workspace({ storageKey, library }) {
           <ModeSwitch mode={mode.id} onChange={changeMode} />
           {isLetter ? (
             <div className="editor-body" id="editor-panel" tabIndex={-1}>
-              <LetterEditor letter={resume.letter} onChange={store.setLetter} personName={name} />
+              <LetterEditor letter={resume.letter} onChange={store.setLetter} personName={name} language={resume.theme.language} />
             </div>
           ) : (
           <>

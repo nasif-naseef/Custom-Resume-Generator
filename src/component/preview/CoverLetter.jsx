@@ -3,8 +3,10 @@ import ContactList from "./ContactList";
 import { getMode } from "../../resume/modes";
 import { renderInline } from "../../resume/inline";
 import { TEXT_SIZE } from "./ResumePreview";
+import { strings } from "../../resume/i18n";
 
-export const todayLong = () => new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+export const todayLong = (lang) =>
+  new Date().toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
 
 // The printable cover letter, in the resume's mode, colours and font. Empty
 // greeting and sign-off fall back to the usual ones once there's a body, so a
@@ -12,6 +14,7 @@ export const todayLong = () => new Date().toLocaleDateString(undefined, { day: "
 function CoverLetter({ resume, ref }) {
   const { info, theme, letter } = resume;
   const mode = getMode(resume.mode);
+  const t = strings(theme.language);
   const paragraphs = letter.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   const hasBody = paragraphs.length > 0;
   const to = [letter.recipient, letter.company, letter.address].map((v) => v.trim()).filter(Boolean);
@@ -19,6 +22,7 @@ function CoverLetter({ resume, ref }) {
   return (
     <div
       className={`resume resume--${mode.id} letter`}
+      lang={theme.language}
       data-align={theme.align}
       data-margins={theme.margins}
       data-spacing={theme.spacing}
@@ -39,7 +43,7 @@ function CoverLetter({ resume, ref }) {
         <ContactList info={info} lead={mode.id === "developer" ? "github" : null} />
 
         <div className="l-body">
-          <p className="l-date">{letter.date.trim() || todayLong()}</p>
+          <p className="l-date">{letter.date.trim() || todayLong(theme.language)}</p>
           {to.length > 0 && (
             <address className="l-to">
               {to.map((line, i) => (
@@ -47,7 +51,7 @@ function CoverLetter({ resume, ref }) {
               ))}
             </address>
           )}
-          {(hasBody || letter.greeting) && <p className="l-greeting">{letter.greeting.trim() || "Dear Hiring Manager,"}</p>}
+          {(hasBody || letter.greeting) && <p className="l-greeting">{letter.greeting.trim() || t.greeting}</p>}
           {paragraphs.map((p, i) => (
             <p key={i} className="l-para">
               {renderInline(p)}
@@ -55,7 +59,7 @@ function CoverLetter({ resume, ref }) {
           ))}
           {(hasBody || letter.closing) && (
             <div className="l-sign">
-              <p>{letter.closing.trim() || "Kind regards,"}</p>
+              <p>{letter.closing.trim() || t.closing}</p>
               {info.name && <p className="l-signature">{info.name}</p>}
             </div>
           )}

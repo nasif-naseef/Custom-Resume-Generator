@@ -529,3 +529,25 @@ test("applications are tracked with status, filtered, saved and linked to a resu
   await user.click(screen.getByRole("button", { name: "Remove Globex" }));
   expect(JSON.parse(localStorage.getItem("jobs:v1"))).toHaveLength(1);
 });
+
+test("the page language translates headings and 'Present' but not what was typed", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(tab(/^experience/i));
+  await user.type(screen.getByLabelText("Job title"), "Ingenieurin");
+  await user.type(screen.getByLabelText("From"), "2021");
+  await user.click(screen.getByRole("checkbox", { name: "Present" }));
+  await user.selectOptions(screen.getByLabelText("Page language"), "de");
+  const sheet = within(preview());
+  expect(preview()).toHaveAttribute("lang", "de");
+  expect(sheet.getByRole("heading", { name: "Berufserfahrung" })).toBeInTheDocument();
+  expect(sheet.getByText("2021 – heute")).toBeInTheDocument();
+  expect(sheet.getByText("Ingenieurin")).toBeInTheDocument();
+  // The stored value stays "Present", so switching back is lossless.
+  expect(JSON.parse(localStorage.getItem("resume:v2")).experience[0].to).toBe("Present");
+
+  await user.click(screen.getByRole("button", { name: "Cover letter" }));
+  fireEvent.change(screen.getByLabelText("Body"), { target: { value: "Hallo." } });
+  expect(within(preview()).getByText("Sehr geehrte Damen und Herren,")).toBeInTheDocument();
+  expect(within(preview()).getByText("Mit freundlichen Grüßen")).toBeInTheDocument();
+});
