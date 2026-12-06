@@ -78,7 +78,6 @@ function Header({ theme, saved, themeActions, onClear, onConfirmClear, onPrint, 
       <div className="brand">
         <span className="brand-mark" aria-hidden="true" />
         <span className="brand-name">Custom Resume Generator</span>
-        <span className="brand-badge">VTTC</span>
       </div>
       <div className="topbar-actions">
         <SaveStatus saved={saved} />

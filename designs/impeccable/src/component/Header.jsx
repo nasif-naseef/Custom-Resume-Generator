@@ -30,7 +30,6 @@ function Header({ theme, saved, themeActions, onClear, onPrint, canPrint }) {
           R
         </span>
         <span className="brand-name">Custom Resume Generator</span>
-        <span className="brand-badge">VTTC</span>
       </div>
       <div className="topbar-actions">
         <SaveStatus saved={saved} />

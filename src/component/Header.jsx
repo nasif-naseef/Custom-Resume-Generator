@@ -87,7 +87,6 @@ function Header({ library, personName = "", theme, saved, themeActions, onClear,
         <span className="brand-short" aria-hidden="true">
           Resume
         </span>
-        <span className="brand-badge">VTTC</span>
         {library && (
           <>
             <span className="brand-sep" aria-hidden="true">
