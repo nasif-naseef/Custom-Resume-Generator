@@ -102,6 +102,7 @@
     transform: rotate(145deg);
 }
 
-.technology-used{
+.technology-used,
+.certified-by{
     margin-left:10px
 }

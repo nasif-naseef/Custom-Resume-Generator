@@ -34,6 +34,15 @@
    small section components driven by arrays.
 5. `Homepage` becomes layout + wiring only.
 
+Files live under `src/component/` (`editor/`, `preview/`) and `src/resume/`.
+
+## Small behaviour changes
+
+- Every entry list gets an "Add more" button (Education already had one).
+- Empty dates / descriptions are no longer printed as a bare "-".
+- Nav tabs, delete icons and palette swatches are keyboard and
+  screen-reader accessible; editor fields are real `<label>`s.
+
 ## Bugs fixed by the refactor
 
 - Typing in Certificate #4 crashed the app (`setcertificate4={certificate4}`).

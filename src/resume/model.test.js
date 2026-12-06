@@ -1,0 +1,180 @@
+import { describe, test, expect, beforeEach } from "vitest";
+import {
+  STORAGE_KEY,
+  emptyResume,
+  blankEntry,
+  isResumeEmpty,
+  loadResume,
+  saveResume,
+  clearResume,
+  migrateLegacyStorage,
+} from "./model";
+
+beforeEach(() => localStorage.clear());
+
+describe("emptyResume", () => {
+  test("has the same number of entry slots the old UI showed", () => {
+    const r = emptyResume();
+    expect(r.experience).toHaveLength(6);
+    expect(r.education).toHaveLength(1);
+    expect(r.projects).toHaveLength(4);
+    expect(r.certificates).toHaveLength(4);
+    expect(r.skills).toEqual([]);
+    expect(r.achievements).toEqual([]);
+  });
+
+  test("returns fresh objects each call", () => {
+    const a = emptyResume();
+    const b = emptyResume();
+    a.experience[0].company = "x";
+    expect(b.experience[0].company).toBe("");
+  });
+
+  test("has the default theme", () => {
+    expect(emptyResume().theme).toMatchObject({
+      primary: "#34678c",
+      secondary: "rgb(242, 100, 100)",
+      fontFamily: "Arial",
+      activeIndex: 0,
+    });
+    expect(emptyResume().theme.palette.length).toBeGreaterThan(0);
+  });
+});
+
+describe("isResumeEmpty", () => {
+  test("is true for a new resume", () => {
+    expect(isResumeEmpty(emptyResume())).toBe(true);
+  });
+
+  test.each([
+    ["info", (r) => (r.info.name = "Jane")],
+    ["skills", (r) => r.skills.push("JS")],
+    ["achievements", (r) => r.achievements.push("Won")],
+    ["experience", (r) => (r.experience[5].company = "Acme")],
+    ["education", (r) => (r.education[0].school = "MIT")],
+    ["projects", (r) => (r.projects[3].desc = "x")],
+    // The old code checked projects twice and never certificates.
+    ["certificates", (r) => (r.certificates[2].certified = "AWS")],
+  ])("is false when %s has content", (_, fill) => {
+    const r = emptyResume();
+    fill(r);
+    expect(isResumeEmpty(r)).toBe(false);
+  });
+
+  test("ignores theme changes", () => {
+    const r = emptyResume();
+    r.theme.primary = "red";
+    expect(isResumeEmpty(r)).toBe(true);
+  });
+});
+
+describe("save / load", () => {
+  test("round-trips through localStorage", () => {
+    const r = emptyResume();
+    r.info.name = "Jane";
+    r.projects[1].name = "App";
+    r.theme.fontFamily = "Georgia";
+    saveResume(r);
+    expect(loadResume()).toEqual(r);
+  });
+
+  test("returns an empty resume when nothing is stored", () => {
+    expect(loadResume()).toEqual(emptyResume());
+  });
+
+  test("returns an empty resume when stored JSON is corrupt", () => {
+    localStorage.setItem(STORAGE_KEY, "{not json");
+    expect(loadResume()).toEqual(emptyResume());
+  });
+
+  test("fills in fields missing from stored data", () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ info: { name: "Jane" }, projects: [{ name: "A" }] })
+    );
+    const r = loadResume();
+    expect(r.info.name).toBe("Jane");
+    expect(r.info.email).toBe("");
+    expect(r.projects).toEqual([{ ...blankEntry("projects"), name: "A" }]);
+    expect(r.experience).toHaveLength(6);
+    expect(r.theme.primary).toBe("#34678c");
+  });
+
+  test("clearResume removes new and legacy keys", () => {
+    saveResume(emptyResume());
+    localStorage.setItem("name", "Old");
+    localStorage.setItem("exp", "[]");
+    clearResume();
+    expect(localStorage.length).toBe(0);
+  });
+});
+
+describe("migrateLegacyStorage", () => {
+  const exp = (postname) => ({ postname, company: "", from: "", to: "", expdesc: "" });
+
+  test("returns null when there is no legacy data", () => {
+    expect(migrateLegacyStorage(localStorage)).toBeNull();
+  });
+
+  test("converts the old per-field keys", () => {
+    localStorage.setItem("name", "Jane");
+    localStorage.setItem("email", "j@x.com");
+    localStorage.setItem("skills", JSON.stringify(["JS"]));
+    localStorage.setItem("list", JSON.stringify(["Won"]));
+    localStorage.setItem(
+      "edu",
+      JSON.stringify({
+        edu_1: { school: "MIT", course: "CS", from: "1", to: "2", ach: "" },
+        edu_2: { school: "Yale", course: "", from: "", to: "", ach: "" },
+      })
+    );
+    localStorage.setItem("exp", JSON.stringify([exp("Dev"), exp(""), exp(""), exp(""), exp(""), exp("")]));
+    localStorage.setItem(
+      "certificate",
+      JSON.stringify([{ name: "AWS", link: "", certified: "Amazon", desc: "" }])
+    );
+    localStorage.setItem("themes", JSON.stringify([["#000", "#fff"]]));
+    localStorage.setItem("theme_primary", "#000");
+    localStorage.setItem("theme_secondary", "#fff");
+    localStorage.setItem("activeColor", "3");
+
+    const r = migrateLegacyStorage(localStorage);
+    expect(r.info.name).toBe("Jane");
+    expect(r.info.email).toBe("j@x.com");
+    expect(r.skills).toEqual(["JS"]);
+    expect(r.achievements).toEqual(["Won"]);
+    expect(r.education.map((e) => e.school)).toEqual(["MIT", "Yale"]);
+    expect(r.experience).toHaveLength(6);
+    expect(r.experience[0].postname).toBe("Dev");
+    // Short legacy arrays are padded back to the default slot count.
+    expect(r.certificates).toHaveLength(4);
+    expect(r.certificates[0].certified).toBe("Amazon");
+    expect(r.theme).toMatchObject({
+      primary: "#000",
+      secondary: "#fff",
+      activeIndex: 3,
+      palette: [["#000", "#fff"]],
+    });
+  });
+
+  test("survives corrupt legacy JSON", () => {
+    localStorage.setItem("name", "Jane");
+    localStorage.setItem("skills", "oops");
+    const r = migrateLegacyStorage(localStorage);
+    expect(r.info.name).toBe("Jane");
+    expect(r.skills).toEqual([]);
+  });
+
+  test("loadResume falls back to legacy data", () => {
+    localStorage.setItem("name", "Jane");
+    expect(loadResume().info.name).toBe("Jane");
+  });
+
+  test("new-format data wins over legacy keys", () => {
+    localStorage.setItem("name", "Old");
+    const r = emptyResume();
+    r.info.name = "New";
+    saveResume(r);
+    expect(loadResume().info.name).toBe("New");
+  });
+});
