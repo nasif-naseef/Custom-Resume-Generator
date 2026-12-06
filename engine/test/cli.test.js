@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+
+const cli = new URL("../cli.js", import.meta.url).pathname;
+const seed = new URL("./fixtures/seed.json", import.meta.url).pathname;
+const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+
+describe("shortlist-resume CLI", () => {
+  it("prints help and the version", () => {
+    expect(run("--help").status).toBe(0);
+    expect(run("--help").stdout).toMatch(/validate <resume.json>/);
+    expect(run("--version").stdout.trim()).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
+  it("exits 2 on usage mistakes", () => {
+    expect(run().status).toBe(2);
+    expect(run("fly").status).toBe(2);
+    expect(run("fly").stderr).toMatch(/Unknown command "fly"/);
+    expect(run("validate").stderr).toMatch(/needs a file/);
+    expect(run("validate", seed, "extra").status).toBe(2);
+    expect(run("validate", seed, "--nope").status).toBe(2);
+  });
+
+  it("validates a file, for people and for agents (--json)", () => {
+    const human = run("validate", seed);
+    expect(human.status).toBe(0);
+    expect(human.stdout).toMatch(/valid resume .*Jane Doe/);
+    const json = JSON.parse(run("validate", seed, "--json").stdout);
+    expect(json).toMatchObject({ ok: true, person: "Jane Doe", changes: [] });
+    expect(json.resume).toBeUndefined(); // the summary, not the whole file
+  });
+
+  it("exits 1 with a readable error for a bad file", () => {
+    const result = run("validate", "/no/such.json");
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/No such file/);
+    expect(JSON.parse(run("validate", "/no/such.json", "--json").stdout)).toMatchObject({ ok: false });
+  });
+});

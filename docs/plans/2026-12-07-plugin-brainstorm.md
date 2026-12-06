@@ -327,3 +327,31 @@ So Shortlist works with **whatever model the agent runs**: Codex or OpenCode poi
 8. **ATS:** `ats-check`, `ats-parser`, `translate`.
 9. **Web app:** open-from-file/URL import, hosting.
 10. **Evals and cross-host smoke tests.**
+
+## Step 2 done (2026-12-06): the engine and CLI, `shortlist-resume`
+
+- **License: MIT** (the user's choice). `LICENSE` is at the root and `license` is in `plugin.json`. The only directory finding left is the icon.
+- **`engine/` is an npm workspace package** with the commands `validate`, `pages`, `render`, `text` and `open`, plus `--json` and exit codes 0, 1 and 2.
+- **Rendering goes through the real app; it isn't reimplemented.** The engine serves the built editor on 127.0.0.1, loads the resume into a fresh browser profile, waits for the fonts and a stable page count, then prints with the app's own print stylesheet. Why: the preview-equals-PDF guarantee is our main differentiator, and a second renderer would drift.
+- **The app's model is bundled into `engine/dist/model.js`,** so the CLI and the editor agree on what's valid.
+  - `validate` reports what the normaliser would drop or change. One example: a JSON Resume `basics` block is reported as dropped, not silently lost.
+- **No bundled browser.** The engine uses `SHORTLIST_CHROME`, then Playwright's Chromium, then installed Chrome, then Edge, and gives a clear message naming three fixes if none is found. Why: it keeps installs small, since Playwright's own browser download is about 150 MB.
+- **The package ships only the editor:** the build follows asset references from `index.html`. That took it from 4.8 MB to 1.2 MB, mostly fonts.
+  - The first version of the filter dropped the fonts, and the tests still passed, because the preview and the PDF both fell back to the same font.
+  - Two guards now: rendering fails on any asset that returns 400 or more, and a test checks that the PDF embeds `InstrumentSans`. Deleting a font file now makes `render` fail.
+- **`open` hands the file to the app** through `window.__SHORTLIST_IMPORT__`, consumed once per id (`consumeHandoff`, 3 app tests). It always imports as a new resume, the same as Open file. This also covers part of the old "open from URL" step.
+- **Tests:**
+  - 25 engine tests: validation, the CLI, and real PDFs in all three modes, single- and multi-page, with page counts matching the preview, the font embedded, text round-trip, cover letter, and `open` importing once and refusing paths outside the app.
+  - 103 app tests.
+  - A packed tarball installed fresh runs `validate`, `render` and `text`.
+
+### Found while testing: ATS problems in the printed template (for the ATS step)
+
+`text` (pdf.js) and `pdftotext` both show the same two problems:
+
+1. **Letter-spaced headings extract as spaced letters:** "E X P E R I E N C E", "S E N I O R S O F T WA R E E N G I N E E R". A parser looking for the heading "Experience" may miss it.
+   - **Fix to try:** smaller tracking, or keep the tracking visual but make the text layer read clean. Test with both extractors.
+2. **Reading order in two-column layouts:** bullets and achievements come out at the end, after all the headings, not under their job. Real parsers vary, but this is the classic ATS failure.
+   - **To investigate:** whether it comes from the grid layout or from how list items are painted.
+
+These are now concrete, testable targets for `ats-check`, and fixes for the template.

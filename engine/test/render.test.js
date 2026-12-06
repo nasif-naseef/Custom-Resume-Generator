@@ -1,0 +1,111 @@
+// These start a real browser and print real PDFs through the built app, the
+// way users get them. They need dist/ (npm run build:engine at the repo root)
+// and a Chromium-based browser (see lib/browser.js; SHORTLIST_CHROME works).
+import { afterAll, describe, expect, it } from "vitest";
+import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { chromium } from "playwright-core";
+import { readResumeFile } from "../lib/resume-file.js";
+import { pages, render } from "../lib/render.js";
+import { extractText, countPdfPages, listFonts } from "../lib/text.js";
+import { openInEditor } from "../lib/open.js";
+import { launchBrowser } from "../lib/browser.js";
+
+const seedPath = new URL("./fixtures/seed.json", import.meta.url).pathname;
+const { resume: seed } = await readResumeFile(seedPath);
+const dir = mkdtempSync(join(tmpdir(), "shortlist-test-"));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+// A resume long enough to need more than one page.
+const long = {
+  ...seed,
+  experience: Array.from({ length: 9 }, (_, i) => ({
+    ...seed.experience[i % 2],
+    company: `Company ${i + 1}`,
+    expdesc: "Shipped a feature used by thousands of people every day.\nCut costs by a third with a rewrite.\nMentored two engineers.",
+  })),
+};
+
+describe.each(["student", "professional", "developer"])("%s mode", (mode) => {
+  it("prints a one-page PDF whose page count matches the preview", async () => {
+    const out = join(dir, `${mode}.pdf`);
+    const result = await render({ ...seed, mode }, { out });
+    expect(result).toMatchObject({ pages: 1, previewPages: 1, match: true });
+    expect(statSync(out).size).toBeGreaterThan(5_000);
+    expect(await countPdfPages(out)).toBe(1);
+  });
+
+  it("embeds the resume's own font, not a fallback", async () => {
+    const out = join(dir, `${mode}-font.pdf`);
+    await render({ ...seed, mode }, { out });
+    expect(await listFonts(out)).toContain("InstrumentSans-Regular");
+  });
+
+  it("matches the preview on a multi-page resume too", async () => {
+    const result = await render({ ...long, mode }, { out: join(dir, `${mode}-long.pdf`) });
+    expect(result.pages).toBeGreaterThan(1);
+    expect(result.match).toBe(true);
+  });
+});
+
+describe("pages", () => {
+  it("agrees with the printed PDF without writing one", async () => {
+    expect(await pages(seed)).toEqual({ pages: 1 });
+    expect((await pages(long)).pages).toBe((await render(long)).pages);
+  });
+});
+
+describe("text", () => {
+  it("gets the words back out of the PDF", async () => {
+    const out = join(dir, "text.pdf");
+    await render(seed, { out });
+    const { pages: text } = await extractText(out);
+    expect(text).toHaveLength(1);
+    expect(text[0]).toContain("Jane Doe");
+    expect(text[0]).toContain("Cut invoice failures by 40% with a new retry pipeline.");
+    expect(text[0]).toContain("jane@example.com");
+  });
+});
+
+describe("cover letter", () => {
+  it("prints the letter, and refuses when there is none", async () => {
+    const withLetter = { ...seed, letter: { ...seed.letter, company: "Acme", greeting: "Dear team,", body: "I would like to apply.", closing: "Kind regards," } };
+    const out = join(dir, "letter.pdf");
+    const result = await render(withLetter, { out, doc: "letter" });
+    expect(result).toMatchObject({ pages: 1, match: true });
+    const { pages: text } = await extractText(out);
+    expect(text[0]).toContain("I would like to apply.");
+    expect(text[0]).not.toContain("EXPERIENCE");
+    await expect(render(seed, { doc: "letter" })).rejects.toThrow(/no cover letter/);
+  });
+});
+
+describe("open", () => {
+  it("serves the editor with the file imported once, as a new resume", async () => {
+    const server = await openInEditor(seedPath, { launch: false });
+    const browser = await launchBrowser();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await page.goto(server.url);
+      await expect.poll(() => page.locator('input[autocomplete="name"]').first().inputValue()).toBe("Jane Doe");
+      await page.reload();
+      const index = await page.evaluate(() => JSON.parse(localStorage.getItem("resumes:index")));
+      expect(index.items).toHaveLength(2); // the empty first resume and the imported one, not a second copy
+      expect(index.items[1].name).toBe("Jane Doe (imported)");
+    } finally {
+      await browser.close();
+      await server.close();
+    }
+  });
+
+  it("won't serve files outside the app", async () => {
+    const server = await openInEditor(seedPath, { launch: false });
+    try {
+      const response = await fetch(new URL("../../package.json", server.url).href.replace("/../..", "/%2e%2e/%2e%2e"));
+      expect([403, 404]).toContain(response.status);
+    } finally {
+      await server.close();
+    }
+  });
+});

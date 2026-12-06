@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+// shortlist-resume: validate, render and check resumes from the command line.
+// Agents (Claude Code, Codex, Gemini CLI, ...) call these through their shell;
+// --json gives them output they can parse. Exit codes: 0 ok, 1 failed, 2 usage.
+import { readFileSync } from "node:fs";
+import { basename, extname } from "node:path";
+import { parseArgs } from "node:util";
+
+const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+
+const HELP = `shortlist-resume ${version}: the engine behind Shortlist
+
+Usage: shortlist-resume <command> [file] [options]
+
+Commands:
+  validate <resume.json>   Check a resume file; report anything the app would drop or change
+  pages <resume.json>      Page count, exactly as the editor's preview shows it
+  render <resume.json>     Print the PDF through the Shortlist app (--out cv.pdf)
+  text <cv.pdf>            Extract the text from a PDF, as an ATS parser reads it
+  open <resume.json>       Open the web editor with this file loaded (as a new resume)
+
+Options:
+  --out <file>    render: where to write the PDF (default: <resume>.pdf)
+  --letter        pages, render: the cover letter instead of the resume
+  --port <n>      open: port for the local editor (default: any free port)
+  --json          Machine-readable output
+  -h, --help      Show this help
+  -v, --version   Show the version
+
+A resume file is a Shortlist backup ("Save file" in the editor) or a bare resume object.
+render and pages need Chrome, Edge, or Chromium (npx playwright install chromium),
+or SHORTLIST_CHROME set to a browser executable.`;
+
+const usage = (message) => {
+  console.error(`${message}\n\nRun shortlist-resume --help for usage.`);
+  process.exit(2);
+};
+
+let parsed;
+try {
+  parsed = parseArgs({
+    allowPositionals: true,
+    options: {
+      out: { type: "string" },
+      letter: { type: "boolean" },
+      port: { type: "string" },
+      json: { type: "boolean" },
+      help: { type: "boolean", short: "h" },
+      version: { type: "boolean", short: "v" },
+    },
+  });
+} catch (error) {
+  usage(error.message);
+}
+const { values: opts, positionals } = parsed;
+const [command, file, ...extra] = positionals;
+
+if (opts.version) {
+  console.log(version);
+  process.exit(0);
+}
+if (opts.help || !command || command === "help") {
+  console.log(HELP);
+  process.exit(command || opts.help ? 0 : 2);
+}
+const COMMANDS = ["validate", "pages", "render", "text", "open"];
+if (!COMMANDS.includes(command)) usage(`Unknown command "${command}".`);
+if (!file) usage(`${command} needs a file.`);
+if (extra.length) usage(`Unexpected argument "${extra[0]}".`);
+
+const print = (human, data) => console.log(opts.json ? JSON.stringify(data, null, 2) : human);
+const show = (value) => (typeof value === "string" ? JSON.stringify(value) : JSON.stringify(value)?.slice(0, 60));
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const doc = opts.letter ? "letter" : "resume";
+
+try {
+  const lib = await import("./lib/index.js");
+
+  if (command === "validate") {
+    const result = await lib.validateFile(file);
+    const lines = [`✔ ${file} is a valid resume (${result.format === "backup" ? "Shortlist backup" : "bare resume"}, ${result.mode} mode${result.person ? `, ${result.person}` : ""}).`];
+    if (result.changes.length) {
+      lines.push(`  The app would change ${plural(result.changes.length, "value")}:`);
+      for (const c of result.changes) {
+        lines.push(c.kind === "dropped" ? `  - dropped ${c.path || "(root)"}: ${show(c.from)}` : `  - changed ${c.path}: ${show(c.from)} → ${show(c.to)}`);
+      }
+    }
+    const { resume, ...data } = result;
+    print(lines.join("\n"), data);
+  }
+
+  if (command === "pages") {
+    const { resume } = await lib.readResumeFile(file);
+    const result = await lib.pages(resume, { doc });
+    print(plural(result.pages, "page"), { file, doc, ...result });
+  }
+
+  if (command === "render") {
+    const { resume } = await lib.readResumeFile(file);
+    const out = opts.out || `${basename(file, extname(file))}${opts.letter ? "-letter" : ""}.pdf`;
+    const result = await lib.render(resume, { out, doc });
+    const warn = result.match ? "" : `\n⚠ The editor's preview shows ${plural(result.previewPages, "page")}; please report this mismatch.`;
+    print(`✔ Wrote ${out} (${plural(result.pages, "page")}).${warn}`, { file, doc, ...result });
+    if (!result.match) process.exitCode = 1;
+  }
+
+  if (command === "text") {
+    const { pages } = await lib.extractText(file);
+    print(pages.map((t, i) => (pages.length > 1 ? `--- page ${i + 1} ---\n${t}` : t)).join("\n\n"), { file, pages });
+  }
+
+  if (command === "open") {
+    const port = opts.port === undefined ? 0 : Number.parseInt(opts.port, 10);
+    if (!Number.isInteger(port) || port < 0 || port > 65535) usage(`--port must be a number from 0 to 65535.`);
+    const server = await lib.openInEditor(file, { port });
+    print(`Editor running at ${server.url} with ${file} loaded as a new resume.\nSave your changes with "Save file" in the editor. Press Ctrl+C to stop.`, {
+      file,
+      url: server.url,
+    });
+    process.on("SIGINT", () => server.close().then(() => process.exit(0)));
+  }
+} catch (error) {
+  const known = ["ResumeFileError", "NoBrowserError", "RenderError"].includes(error.constructor?.name) || error.code === "ENOENT";
+  if (opts.json) console.log(JSON.stringify({ ok: false, error: error.message }, null, 2));
+  else console.error(`✖ ${known ? error.message : `Something went wrong: ${error.stack || error.message}`}`);
+  process.exit(1);
+}

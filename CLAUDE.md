@@ -7,6 +7,7 @@ Shortlist (formerly Custom Resume Generator; the GitHub repo still has the old n
 - `npm run dev`: start the dev server.
 - `npm test`: Vitest with jsdom and Testing Library. **Run it after every change.**
 - `npm run build`: writes `build/` (gitignored). Two pages: the app (`app/index.html`) and the landing page (`app/welcome/index.html`).
+- `npm run test:engine`: builds the app into `engine/dist` and runs the engine's tests (they print real PDFs, so they need Chrome/Chromium, or `SHORTLIST_CHROME=/path/to/chrome`).
 - `claude plugin validate --strict . && claude plugin validate --strict plugin`: checks the marketplace and the plugin. Run it after touching either.
 - `npm run deploy`: publishes `build/` to GitHub Pages. Only when asked.
 
@@ -23,6 +24,7 @@ The web app is in `app/` (Vite's `root`; `vite.config.js` and `package.json` sta
   - `library.js`: multiple resumes and the backup file format (`backupFile`, `parseBackup`, `importResume`).
   - `modes.js`: the three audience modes, `student`, `professional` and `developer`. Each sets the layout and the default section order.
   - `jobs.js`: the applications tracker. `i18n.js`: headings for the page languages. `inline.jsx`: `**bold**`, `*italic*` and link formatting, with safe hrefs.
+- `engine/`: the npm package `shortlist-resume` (CLI and library): `validate`, `pages`, `render`, `text`, `open`. It renders by loading the built app in headless Chromium and printing it, so it never reimplements layout. `dist/` (gitignored) holds the app's model bundled for Node and the editor build: run `npm run build:engine` after changing the app.
 - `app/src/component/`: the UI.
   - `editor/`: forms. Section configs live in `sections.js`.
   - `preview/`: the printed page (`ResumePreview`, `CoverLetter`, `Paper`).
@@ -39,6 +41,7 @@ The web app is in `app/` (Vite's `root`; `vite.config.js` and `package.json` sta
   - Applications are under `jobs:v1`.
   - Changing a key loses users' data, so add a migration instead (see `migrateLegacyStorage`).
 - **Backup file:** `{format: "shortlist", version: 1, exportedAt, name, resume}`. The old id `"custom-resume-generator"` must keep importing (`LEGACY_BACKUP_FORMATS`). Importing always creates a new resume and never overwrites one.
+- **CLI hand-off:** `shortlist-resume open` serves the app with `window.__SHORTLIST_IMPORT__ = {id, text}`. `consumeHandoff` in `library.js` imports it once per id, as a new resume.
 - **The preview is the PDF.** Page count in the preview must match the printed PDF. After any change to `resumestyling.css` or `preview/`, check a printed PDF in all three modes, not just the tests.
 
 ## Conventions

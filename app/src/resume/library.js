@@ -107,3 +107,20 @@ export function importResume(index, { resume, name: given }, storage = window.lo
   if (!saveResume(resume, storage, keyFor(id))) throw new Error("There isn't enough storage space left to import it.");
   return { active: id, items: [...index.items, { id, name }] };
 }
+
+// ---- hand-off from the command line ----
+
+// `shortlist-resume open resume.json` serves this app with the file's text in
+// window.__SHORTLIST_IMPORT__ = { id, text }. It is imported once per id (a
+// reload doesn't add it again), always as a new resume. Returns the next index,
+// or null when there's nothing new to import. Throws parseBackup's errors.
+export const HANDOFF_KEY = "shortlist:handoff";
+
+export function consumeHandoff(handoff, storage = window.localStorage) {
+  if (!isObject(handoff) || typeof handoff.id !== "string" || typeof handoff.text !== "string") return null;
+  if (storage.getItem(HANDOFF_KEY) === handoff.id) return null;
+  const index = importResume(loadIndex(storage), parseBackup(handoff.text), storage);
+  saveIndex(index, storage);
+  storage.setItem(HANDOFF_KEY, handoff.id);
+  return index;
+}

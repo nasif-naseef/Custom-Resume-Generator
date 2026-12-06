@@ -1,0 +1,67 @@
+// Reading and checking resume files. A file is either a Shortlist backup
+// ({ format: "shortlist", version, name, resume }) or a bare resume object.
+// The web app's own normaliser decides what is valid (dist/model.js is built
+// from app/src/resume/model.js), so the CLI and the editor never disagree.
+import { readFile } from "node:fs/promises";
+import { BACKUP_FORMAT, LEGACY_BACKUP_FORMATS, isResumeEmpty, normalizeResume } from "../dist/model.js";
+
+export class ResumeFileError extends Error {}
+
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+// Parses the text of a resume file. Returns { resume, name, raw, format }:
+// `resume` is normalised (safe to render), `raw` is the resume part as written.
+export function parseResumeText(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (error) {
+    throw new ResumeFileError(`Not valid JSON: ${error.message}`);
+  }
+  if (!isObject(data)) throw new ResumeFileError("Not a resume: the file must hold a JSON object.");
+  const wrapped = data.format === BACKUP_FORMAT || LEGACY_BACKUP_FORMATS.includes(data.format);
+  if (!wrapped && typeof data.format === "string") {
+    throw new ResumeFileError(`Unknown file format "${data.format}". Expected a Shortlist backup or a bare resume.`);
+  }
+  const raw = wrapped ? data.resume : data;
+  const resume = normalizeResume(raw);
+  if (isResumeEmpty(resume)) throw new ResumeFileError("The file has no resume content in it.");
+  const name = wrapped && typeof data.name === "string" ? data.name : "";
+  return { resume, name, raw, format: wrapped ? "backup" : "bare" };
+}
+
+export async function readResumeFile(path) {
+  let text;
+  try {
+    text = await readFile(path, "utf8");
+  } catch (error) {
+    throw new ResumeFileError(error.code === "ENOENT" ? `No such file: ${path}` : `Can't read ${path}: ${error.message}`);
+  }
+  return parseResumeText(text);
+}
+
+// What normalising did to the file: every value that was dropped or changed.
+// Defaults the normaliser fills in are not reported; only what the user wrote.
+export function changes(raw, normalized) {
+  const found = [];
+  const walk = (value, target, path) => {
+    if (Array.isArray(value)) {
+      if (!Array.isArray(target)) return found.push({ path, kind: "dropped", from: value });
+      value.forEach((v, i) => walk(v, target[i], `${path}[${i}]`));
+    } else if (isObject(value)) {
+      if (!isObject(target)) return found.push({ path, kind: "dropped", from: value });
+      for (const [k, v] of Object.entries(value)) walk(v, target[k], path ? `${path}.${k}` : k);
+    } else if (target === undefined) {
+      found.push({ path, kind: "dropped", from: value });
+    } else if (target !== value) {
+      found.push({ path, kind: "changed", from: value, to: target });
+    }
+  };
+  if (isObject(raw)) walk(raw, normalized, "");
+  return found;
+}
+
+export async function validateFile(path) {
+  const { resume, raw, name, format } = await readResumeFile(path);
+  return { ok: true, format, name, person: resume.info.name, mode: resume.mode, changes: changes(raw, resume), resume };
+}

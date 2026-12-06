@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { changes, parseResumeText, ResumeFileError, validateFile } from "../lib/resume-file.js";
+
+const seedPath = new URL("./fixtures/seed.json", import.meta.url).pathname;
+const seed = JSON.parse(readFileSync(seedPath, "utf8"));
+
+describe("parseResumeText", () => {
+  it("reads a bare resume and normalises it", () => {
+    const { resume, format, name } = parseResumeText(JSON.stringify(seed));
+    expect(format).toBe("bare");
+    expect(name).toBe("");
+    expect(resume.info.name).toBe("Jane Doe");
+    expect(resume.theme).toBeDefined(); // defaults filled in
+  });
+
+  it("reads a Shortlist backup, and the old format id", () => {
+    for (const format of ["shortlist", "custom-resume-generator"]) {
+      const parsed = parseResumeText(JSON.stringify({ format, version: 1, name: "Main", resume: seed }));
+      expect(parsed.format).toBe("backup");
+      expect(parsed.name).toBe("Main");
+    }
+  });
+
+  it("explains what's wrong with a bad file", () => {
+    expect(() => parseResumeText("{nope")).toThrow(ResumeFileError);
+    expect(() => parseResumeText("{nope")).toThrow(/Not valid JSON/);
+    expect(() => parseResumeText("[1,2]")).toThrow(/JSON object/);
+    expect(() => parseResumeText("{}")).toThrow(/no resume content/);
+    expect(() => parseResumeText(JSON.stringify({ format: "jsonresume", resume: seed }))).toThrow(/Unknown file format "jsonresume"/);
+  });
+});
+
+describe("changes", () => {
+  it("reports nothing for a clean file", () => {
+    const { resume, raw } = parseResumeText(JSON.stringify(seed));
+    expect(changes(raw, resume)).toEqual([]);
+  });
+
+  it("reports fields the app doesn't know, and values it rejects", () => {
+    const raw = {
+      ...seed,
+      mode: "astronaut",
+      basics: { name: "From JSON Resume" },
+      skills: ["React", 42],
+      experience: [{ ...seed.experience[0], salary: "lots" }],
+    };
+    const { resume } = parseResumeText(JSON.stringify(raw));
+    const found = changes(raw, resume);
+    expect(found).toContainEqual({ path: "mode", kind: "changed", from: "astronaut", to: "professional" });
+    expect(found).toContainEqual({ path: "basics", kind: "dropped", from: { name: "From JSON Resume" } });
+    expect(found).toContainEqual({ path: "experience[0].salary", kind: "dropped", from: "lots" });
+    expect(found.some((c) => c.path.startsWith("skills["))).toBe(true);
+  });
+});
+
+describe("validateFile", () => {
+  it("summarises a file on disk", async () => {
+    const result = await validateFile(seedPath);
+    expect(result).toMatchObject({ ok: true, format: "bare", person: "Jane Doe", mode: "professional", changes: [] });
+  });
+
+  it("says when the file doesn't exist", async () => {
+    await expect(validateFile("/no/such/resume.json")).rejects.toThrow(/No such file/);
+  });
+});

@@ -1,0 +1,67 @@
+// Text out of a PDF, the way an applicant tracking system's parser would see
+// it: reading order, one string per page. Uses pdf.js, no native tools.
+import { readFile } from "node:fs/promises";
+import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
+
+async function open(source) {
+  const data = typeof source === "string" ? await readFile(source) : source;
+  return getDocument({ data: new Uint8Array(data), useSystemFonts: false, disableFontFace: true, verbosity: 0 }).promise;
+}
+
+export async function countPdfPages(source) {
+  const doc = await open(source);
+  try {
+    return doc.numPages;
+  } finally {
+    await doc.destroy();
+  }
+}
+
+// Returns { pages: [text of page 1, ...] }. Lines are joined with "\n".
+export async function extractText(source) {
+  const doc = await open(source);
+  try {
+    const pages = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n);
+      const { items } = await page.getTextContent();
+      let text = "";
+      for (const item of items) {
+        if (!("str" in item)) continue;
+        text += item.str;
+        if (item.hasEOL) text += "\n";
+      }
+      pages.push(
+        text
+          .split("\n")
+          .map((line) => line.replace(/\s+/g, " ").trim())
+          .filter(Boolean)
+          .join("\n")
+      );
+    }
+    return { pages };
+  } finally {
+    await doc.destroy();
+  }
+}
+
+// The fonts the PDF actually uses, without the subset prefix ("ABCDEF+"):
+// shows whether the resume's own font made it in or a fallback was used.
+export async function listFonts(source) {
+  const doc = await open(source);
+  try {
+    const names = new Set();
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n);
+      const ops = await page.getOperatorList();
+      ops.fnArray.forEach((fn, i) => {
+        if (fn !== OPS.setFont) return;
+        const font = page.commonObjs.get(ops.argsArray[i][0]);
+        if (font?.name) names.add(font.name.replace(/^[A-Z]{6}\+/, ""));
+      });
+    }
+    return [...names].sort();
+  } finally {
+    await doc.destroy();
+  }
+}

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  BACKUP_FORMAT, INDEX_KEY, MAIN_ID, backupFile, createResume, deleteResume, importResume, keyFor, loadIndex, parseBackup, renameResume,
+  BACKUP_FORMAT, INDEX_KEY, MAIN_ID, backupFile, consumeHandoff, createResume, deleteResume, importResume, keyFor, loadIndex, parseBackup, renameResume,
 } from "./library";
 import { STORAGE_KEY, saveResume, emptyResume, loadResume } from "./model";
 
@@ -80,4 +80,29 @@ it("backups saved under the old name still import", () => {
 
 it("new backups use the shortlist format id", () => {
   expect(BACKUP_FORMAT).toBe("shortlist");
+});
+
+describe("consumeHandoff (shortlist-resume open)", () => {
+  const backup = JSON.stringify({ format: "shortlist", version: 1, name: "From CLI", resume: { info: { name: "Ada" } } });
+
+  it("imports the file as a new, active resume", () => {
+    const index = consumeHandoff({ id: "run-1", text: backup }, localStorage);
+    expect(index.items).toHaveLength(2);
+    expect(index.items[1].name).toBe("From CLI");
+    expect(loadIndex(localStorage).active).toBe(index.items[1].id);
+    expect(loadResume(localStorage, keyFor(index.active)).info.name).toBe("Ada");
+  });
+
+  it("imports each hand-off once, so a reload doesn't add a copy", () => {
+    consumeHandoff({ id: "run-1", text: backup }, localStorage);
+    expect(consumeHandoff({ id: "run-1", text: backup }, localStorage)).toBeNull();
+    expect(loadIndex(localStorage).items).toHaveLength(2);
+    expect(consumeHandoff({ id: "run-2", text: backup }, localStorage).items).toHaveLength(3);
+  });
+
+  it("ignores anything that isn't a hand-off and rejects bad files", () => {
+    expect(consumeHandoff(undefined, localStorage)).toBeNull();
+    expect(consumeHandoff({ id: 1, text: backup }, localStorage)).toBeNull();
+    expect(() => consumeHandoff({ id: "x", text: "{" }, localStorage)).toThrow(/valid JSON/);
+  });
 });

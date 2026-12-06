@@ -1,0 +1,84 @@
+// Rendering through the real web app, so the PDF is exactly what the editor
+// previews: the resume is loaded into a fresh browser profile, the app lays it
+// out (fonts, pagination), and the browser prints it with the app's own print
+// stylesheet. Nothing is reimplemented here.
+import { writeFile } from "node:fs/promises";
+import { launchBrowser } from "./browser.js";
+import { serveApp } from "./server.js";
+import { countPdfPages } from "./text.js";
+import { isLetterEmpty } from "../dist/model.js";
+
+// Thrown for problems the user can act on (no letter, a broken app build).
+export class RenderError extends Error {}
+
+const STORAGE_KEY = "resume:v2"; // the app's first resume (app/src/resume/model.js)
+const VIEWPORT = { width: 1440, height: 900 }; // desktop layout: editor and preview side by side
+
+// Opens the app with `resume` loaded and waits until the preview has settled.
+async function withLoadedApp(resume, { doc = "resume" } = {}, fn) {
+  if (doc === "letter" && isLetterEmpty(resume)) throw new RenderError("This resume has no cover letter to render.");
+  const server = await serveApp();
+  const browser = await launchBrowser();
+  try {
+    const context = await browser.newContext({ viewport: VIEWPORT });
+    await context.addInitScript(
+      ([key, value]) => {
+        localStorage.setItem(key, value);
+      },
+      [STORAGE_KEY, JSON.stringify(resume)]
+    );
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    // A missing font or stylesheet would silently change the layout: fail instead.
+    page.on("response", (response) => {
+      if (response.status() >= 400) errors.push(`${response.status()} for ${new URL(response.url()).pathname}`);
+    });
+    page.on("requestfailed", (request) => errors.push(`couldn't load ${new URL(request.url()).pathname}`));
+    await page.goto(server.url);
+    await page.waitForSelector(".page-count");
+    if (doc === "letter") {
+      await page.locator(".doc-switch button:visible", { hasText: "Cover letter" }).first().click();
+    }
+    await settle(page);
+    if (errors.length) throw new RenderError(`The app failed while rendering: ${errors[0]}`);
+    return await fn(page);
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+}
+
+// Fonts load and the page count is measured asynchronously; wait until the
+// count has stayed the same for a few frames.
+async function settle(page) {
+  await page.evaluate(() => document.fonts.ready);
+  let last = null;
+  let stable = 0;
+  for (let i = 0; i < 40 && stable < 3; i++) {
+    await page.waitForTimeout(100);
+    const now = await page.locator(".page-count").first().textContent();
+    stable = now === last ? stable + 1 : 0;
+    last = now;
+  }
+}
+
+const previewPages = async (page) => Number.parseInt(await page.locator(".page-count").first().textContent(), 10);
+
+// Page count as the editor's preview shows it, without writing a PDF.
+export async function pages(resume, options = {}) {
+  return withLoadedApp(resume, options, async (page) => ({ pages: await previewPages(page) }));
+}
+
+// Prints the PDF. Returns the preview's count and the PDF's real count, which
+// must agree; `match: false` means the preview and the printout disagree.
+export async function render(resume, { out, doc = "resume" } = {}) {
+  return withLoadedApp(resume, { doc }, async (page) => {
+    const preview = await previewPages(page);
+    await page.emulateMedia({ media: "print" });
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    if (out) await writeFile(out, pdf);
+    const printed = await countPdfPages(pdf);
+    return { out, pages: printed, previewPages: preview, match: preview === printed, bytes: pdf.length };
+  });
+}
