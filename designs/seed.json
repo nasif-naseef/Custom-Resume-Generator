@@ -1,0 +1,25 @@
+{
+  "mode": "professional",
+  "info": {
+    "photourl": "", "name": "Jane Doe", "subtitle": "Senior Software Engineer",
+    "userdesc": "Engineer who cares about clean, accessible interfaces and calm codebases. Looking for a product team that ships.",
+    "email": "jane@example.com", "contact": "+1 555 0100", "address": "Springfield",
+    "github": "github.com/jane", "linkedin": "linkedin.com/in/janedoe", "portfolio": "jane.dev"
+  },
+  "experience": [
+    { "postname": "Senior Engineer", "company": "Acme Corp", "from": "Mar 2021", "to": "Present", "expdesc": "Led a team of five building the billing platform.\nCut invoice failures by 40% with a new retry pipeline." },
+    { "postname": "Engineer", "company": "Globex", "from": "Jun 2018", "to": "Feb 2021", "expdesc": "Built internal tools in React used by 300 staff." }
+  ],
+  "education": [
+    { "school": "State University", "course": "BSc Computer Science", "from": "Sep 2014", "to": "Jun 2018", "ach": "First-class honours" }
+  ],
+  "projects": [
+    { "name": "Resume Builder", "link": "github.com/jane/resume", "tech": "React, Vite", "desc": "Generates printable resumes in the browser." },
+    { "name": "Chat App", "link": "github.com/jane/chat", "tech": "Node, WebSockets", "desc": "Realtime chat for small teams." }
+  ],
+  "certificates": [
+    { "name": "AWS Developer", "link": "", "certified": "Amazon Web Services", "desc": "Associate level." }
+  ],
+  "skills": ["JavaScript", "React", "TypeScript", "Testing", "Accessibility", "Node"],
+  "achievements": ["Hackathon winner 2022", "Speaker at ReactConf 2024"]
+}
