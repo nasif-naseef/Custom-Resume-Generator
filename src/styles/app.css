@@ -909,6 +909,128 @@ textarea {
 }
 
 /* Form type: the first question on the form. */
+/* ---- Job tracker: one wide column instead of editor + preview ---- */
+.workspace-jobs {
+  grid-template-columns: minmax(0, 1fr);
+}
+.jobs-view {
+  border-right: 0;
+}
+.jobs {
+  max-width: 880px;
+  margin: 0 auto;
+}
+.jobs-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.jobs-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: var(--w-strong);
+}
+.job-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.job-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--cell-rule);
+  border-radius: 99px;
+  background: var(--cell);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.job-filters button span {
+  font-family: var(--font-meta);
+  font-size: 11px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.job-filters button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--cell);
+}
+.job-filters button[aria-pressed="true"] span {
+  color: inherit;
+  opacity: 0.75;
+}
+.job-list {
+  display: grid;
+  gap: var(--stack-gap);
+  list-style: none;
+}
+.jobs-empty {
+  padding: 32px 16px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-cell);
+  color: var(--ink-3);
+  text-align: center;
+}
+/* Status as a small coloured label; colour is never the only signal (the word is there). */
+.job-status {
+  flex: none;
+  margin: 0 8px 0 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--form);
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.job-status[data-status="applied"] {
+  background: #e7eefc;
+  color: #24439a;
+}
+.job-status[data-status="interview"] {
+  background: #fdf1d8;
+  color: #7a4b00;
+}
+.job-status[data-status="offer"] {
+  background: #ddf3e4;
+  color: #1d6b38;
+}
+.job-status[data-status="rejected"] {
+  background: #f1f1f1;
+  color: #5f5f5f;
+  text-decoration: line-through;
+}
+.select {
+  appearance: auto;
+  cursor: pointer;
+}
+.job .cells + .cells {
+  margin-top: -1px;
+}
+@media (max-width: 640px) {
+  .jobs-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .job .cells-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .job .cells-2 > :nth-child(2n) {
+    margin-left: 0;
+  }
+  .job .cells-2 > * + * {
+    margin-top: -1px;
+  }
+}
+
 /* Resume or cover letter: two plain tabs above everything else in the editor. */
 .doc-switch {
   display: flex;

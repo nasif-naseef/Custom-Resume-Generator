@@ -496,3 +496,36 @@ test("the cover letter reuses the resume's name and prints its own body", async 
   expect(tab(/^profile/i)).toBeInTheDocument();
   expect(preview()).not.toHaveClass("letter");
 });
+
+test("applications are tracked with status, filtered, saved and linked to a resume", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.type(screen.getByLabelText("Name"), "Jane Doe");
+  await user.click(screen.getByRole("button", { name: "Applications" }));
+  expect(screen.getByText(/no applications yet/i)).toBeInTheDocument();
+  expect(printButton()).toBeDisabled();
+
+  await user.click(screen.getByRole("button", { name: /add application/i }));
+  await user.type(screen.getByLabelText("Company"), "Acme");
+  await user.type(screen.getByLabelText("Role"), "Engineer");
+  await user.selectOptions(screen.getByLabelText("Status"), "interview");
+  // The resume that's open is preselected as the one sent.
+  expect(screen.getByLabelText("Resume sent")).toHaveDisplayValue("Jane Doe");
+  expect(screen.getByRole("listitem", { name: "Engineer at Acme" })).toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: /add application/i }));
+  await user.type(screen.getAllByLabelText("Company")[0], "Globex");
+
+  await user.click(screen.getByRole("button", { name: /^interview/i }));
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  await user.click(screen.getByRole("button", { name: /^wishlist/i }));
+  expect(screen.getByRole("listitem", { name: "Globex" })).toBeInTheDocument();
+
+  const saved = JSON.parse(localStorage.getItem("jobs:v1"));
+  expect(saved.map((j) => [j.company, j.status])).toEqual([["Globex", "wishlist"], ["Acme", "interview"]]);
+  expect(saved[1].resume).toBe("main");
+
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  await user.click(screen.getByRole("button", { name: "Remove Globex" }));
+  expect(JSON.parse(localStorage.getItem("jobs:v1"))).toHaveLength(1);
+});

@@ -145,3 +145,14 @@ Each entry is written when its step is done: the decision, then why.
 - **A centred header leaves the letter body left-aligned.** Why: centred paragraphs are hard to read, and no real letter does it.
 - **Known limitation:** the mode switch still reads "Resume for" while the letter is showing. It sets the letter's look too, which is right, and renaming it per document was not worth the extra conditional copy for now.
 - **Tests:** 92/92 pass (new: letter flow showing name/contacts from the resume, default greeting and sign-off, paragraphs, formatting, persistence, and switching back; model normalisation of `letter`). The build passes, and the browser check covers all three modes and 390px with no overflow and no errors.
+
+### Step 9: Job tracker (done)
+
+- **A third tab, "Applications", in the document switch. It takes the full workspace width with no preview.** Why: an application isn't a printable document, and it spans resumes (it records which resume was sent). Making it a tab in the same strip keeps it one click from the resume and letter it relates to, without another top-bar button. Print is disabled while it's open.
+- **Stored separately from resumes under `jobs:v1` (one list for the browser), and normalised on load like everything else.** Why: deleting or duplicating a resume shouldn't delete or duplicate your application history. A bad status falls back to "Wishlist", and duplicate or missing ids are dropped.
+- **Fields: company, role, status (Wishlist / Applied / Interview / Offer / Rejected), date, job-ad link, which resume was sent, and notes.** Why: the minimum to answer "where am I with this?" FlowCV's tracker is similar. Salary and contacts go in notes rather than getting their own fields, since few people fill them in.
+- **A card list with status filter chips and counts, not a kanban board.** Why: the cards reuse the entry-card pattern the editor already teaches, work at 390px, and need no drag. A board would be a new interaction model, and drag is poor with a keyboard and on phones. Status changes come from a native select.
+- **New applications go to the top, preselect the open resume as "Resume sent", and get focus.** Why: you usually add one right after tailoring a resume for it.
+- **Status colours are a soft background plus the word, and Rejected is also struck through.** Why: colour is never the only signal.
+- **Removing asks for confirmation unless the card is blank.** Why: same rule as resumes. There's no undo toast in this view, and an empty card is safe to drop.
+- **Tests:** 94/94 pass (new: normaliser unit test; app test for adding, status, preselected resume, filters, saved order and remove). The build passes, and the browser check at 1440 and 390 shows no overflow and no errors.

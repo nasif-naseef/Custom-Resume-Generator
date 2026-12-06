@@ -11,6 +11,7 @@ import Field from "./editor/Field";
 import ResumePreview from "./preview/ResumePreview";
 import CoverLetter from "./preview/CoverLetter";
 import LetterEditor from "./editor/LetterEditor";
+import JobTracker from "./JobTracker";
 import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
 import {
@@ -148,6 +149,7 @@ function Editor({ section, store, mode }) {
 const DOCS = [
   { id: "resume", label: "Resume" },
   { id: "letter", label: "Cover letter" },
+  { id: "jobs", label: "Applications" },
 ];
 
 function DocSwitch({ doc, onChange }) {
@@ -175,7 +177,8 @@ function Workspace({ storageKey, library }) {
   const name = resume.info.name.trim();
   const documentTitle = isLetter ? `${name || "Cover"} – cover letter` : name || "Resume";
   const print = useReactToPrint({ contentRef: previewRef, documentTitle, pageStyle: PAGE_STYLE });
-  const empty = isLetter ? isLetterEmpty(resume) : isResumeEmpty(resume);
+  const isJobs = doc === "jobs"; // not a document: nothing to print
+  const empty = isJobs || (isLetter ? isLetterEmpty(resume) : isResumeEmpty(resume));
   const mode = getMode(resume.mode);
   const order = sectionOrder(resume, mode);
   // A section that was just removed falls back to Profile.
@@ -278,6 +281,17 @@ function Workspace({ storageKey, library }) {
         onPrint={print}
         canPrint={!empty}
       />
+      {isJobs ? (
+        <main className="workspace workspace-jobs">
+          <h1 className="visually-hidden">Job applications</h1>
+          <div className="editor jobs-view">
+            <DocSwitch doc={doc} onChange={setDoc} />
+            <div className="editor-body">
+              <JobTracker library={library} />
+            </div>
+          </div>
+        </main>
+      ) : (
       <main className="workspace" data-view={view}>
         <h1 className="visually-hidden">Resume editor</h1>
         <div className="editor">
@@ -371,6 +385,7 @@ function Workspace({ storageKey, library }) {
         </section>
         <ViewSwitch view={view} onChange={setView} />
       </main>
+      )}
       <UndoToast removed={store.removed} onUndo={store.undoRemove} onDismiss={store.dismissUndo} />
       <Tooltips />
     </div>
