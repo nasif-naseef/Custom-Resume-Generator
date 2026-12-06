@@ -176,3 +176,14 @@ test("audience mode reorders tabs and resume sections without losing content", a
   expect(within(preview()).getByText("Barista")).toBeInTheDocument();
   expect(JSON.parse(localStorage.getItem("resume:v2")).mode).toBe("developer");
 });
+
+test("the chosen audience mode re-inks the workspace and labels the preview layout", async () => {
+  const user = userEvent.setup();
+  const { container } = render(<App />);
+  const app = container.querySelector(".app");
+  expect(app).toHaveAttribute("data-mode", "professional");
+  expect(screen.getByText(/professional layout, one column/i)).toBeInTheDocument();
+  await user.click(screen.getByRole("radio", { name: "Developer" }));
+  expect(app).toHaveAttribute("data-mode", "developer");
+  expect(screen.getByText(/developer layout, two columns/i)).toBeInTheDocument();
+});

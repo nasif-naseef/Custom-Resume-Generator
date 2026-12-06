@@ -16,10 +16,9 @@ function Header({ theme, saved, themeActions, onClear, onPrint, canPrint }) {
   return (
     <header className="topbar">
       <div className="brand">
-        <span className="brand-mark" aria-hidden="true">
-          R
+        <span className="brand-name" data-text="Custom Resume Generator">
+          Custom Resume Generator
         </span>
-        <span className="brand-name">Custom Resume Generator</span>
         <span className="brand-badge">VTTC</span>
       </div>
       <div className="topbar-actions">

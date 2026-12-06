@@ -13,6 +13,7 @@ import { useResume } from "../resume/useResume";
 import { ENTRY_SECTIONS, TAG_SECTIONS, isResumeEmpty } from "../resume/model";
 import { Icon } from "./icons";
 import { getMode } from "../resume/modes";
+import ModeShape from "./ModeShape";
 
 const TAG_EDITORS = {
   skills: {
@@ -138,7 +139,7 @@ function Homepage() {
   };
 
   return (
-    <div className="app">
+    <div className="app" data-mode={mode.id}>
       <a className="skip-link" href="#editor-panel">
         Skip to editor
       </a>
@@ -166,12 +167,16 @@ function Homepage() {
         </div>
         <section className="preview-pane" aria-label="Resume preview">
           <div className="preview-bar">
+            <span className="layout-tag">
+              <ModeShape mode={mode.id} />
+              {mode.label} layout, {mode.layout === "two-column" ? "two columns" : "one column"}
+            </span>
             <span className={pages > 1 ? "page-count is-over" : "page-count"} aria-live="polite">
               {pages === 1 ? "1 page" : `${pages} pages`}
             </span>
             <span className="print-hint">
               <Icon name="printer" />
-              To get a PDF, choose “Save as PDF” in the print dialog.
+              For a PDF, choose “Save as PDF” in the print dialog.
             </span>
           </div>
           <Paper onPages={setPages}>
