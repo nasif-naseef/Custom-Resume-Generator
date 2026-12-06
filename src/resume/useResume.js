@@ -29,6 +29,15 @@ export function useResume() {
     []
   );
 
+  const removeEntry = useCallback(
+    (section, index) =>
+      setResume((r) => {
+        const rest = r[section].filter((_, i) => i !== index);
+        return { ...r, [section]: rest.length ? rest : [blankEntry(section)] };
+      }),
+    []
+  );
+
   const addTag = useCallback((section, text) => {
     const tag = text.trim();
     if (!tag) return;
@@ -54,8 +63,16 @@ export function useResume() {
     []
   );
 
+  // Saving a custom palette also applies it.
   const savePalette = useCallback(
-    (pair) => setResume((r) => ({ ...r, theme: { ...r.theme, palette: [...r.theme.palette, pair] } })),
+    (pair) =>
+      setResume((r) => {
+        const palette = [...r.theme.palette, pair];
+        return {
+          ...r,
+          theme: { ...r.theme, palette, primary: pair[0], secondary: pair[1], activeIndex: palette.length - 1 },
+        };
+      }),
     []
   );
 
@@ -65,7 +82,7 @@ export function useResume() {
   }, []);
 
   return useMemo(
-    () => ({ resume, setInfo, updateEntry, addEntry, addTag, removeTag, setTheme, choosePalette, savePalette, reset }),
-    [resume, setInfo, updateEntry, addEntry, addTag, removeTag, setTheme, choosePalette, savePalette, reset]
+    () => ({ resume, setInfo, updateEntry, addEntry, removeEntry, addTag, removeTag, setTheme, choosePalette, savePalette, reset }),
+    [resume, setInfo, updateEntry, addEntry, removeEntry, addTag, removeTag, setTheme, choosePalette, savePalette, reset]
   );
 }

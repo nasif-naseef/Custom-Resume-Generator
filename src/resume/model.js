@@ -10,8 +10,8 @@ const ENTRY_FIELDS = {
   certificates: ["name", "link", "certified", "desc"],
 };
 
-// How many empty slots each section starts with (matches the original UI).
-const DEFAULT_SLOTS = { experience: 6, education: 1, projects: 4, certificates: 4 };
+// Every entry section starts with one empty entry; users add more as needed.
+const DEFAULT_SLOTS = { experience: 1, education: 1, projects: 1, certificates: 1 };
 
 export const ENTRY_SECTIONS = Object.keys(ENTRY_FIELDS);
 export const TAG_SECTIONS = ["skills", "achievements"];
@@ -71,15 +71,16 @@ export function isResumeEmpty(resume) {
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const str = (v) => (typeof v === "string" ? v : "");
 
-function normalizeEntries(section, raw, padToDefault) {
+function normalizeEntries(section, raw, { dropBlank = false } = {}) {
   const list = Array.isArray(raw) ? raw : [];
-  const entries = list.map((item) => {
+  let entries = list.map((item) => {
     const base = blankEntry(section);
     if (isObject(item)) for (const k of Object.keys(base)) base[k] = str(item[k]);
     return base;
   });
-  const min = padToDefault ? DEFAULT_SLOTS[section] : 1;
-  while (entries.length < min) entries.push(blankEntry(section));
+  // The old format always stored a fixed number of slots, mostly empty.
+  if (dropBlank) entries = entries.filter(hasText);
+  while (entries.length < DEFAULT_SLOTS[section]) entries.push(blankEntry(section));
   return entries;
 }
 
@@ -95,7 +96,7 @@ function normalizeTheme(raw) {
   return theme;
 }
 
-function normalize(raw, { padToDefault = false } = {}) {
+function normalize(raw, { dropBlank = false } = {}) {
   const resume = emptyResume();
   if (!isObject(raw)) return resume;
   if (isObject(raw.info)) for (const k of INFO_FIELDS) resume.info[k] = str(raw.info[k]);
@@ -103,7 +104,7 @@ function normalize(raw, { padToDefault = false } = {}) {
     resume[s] = Array.isArray(raw[s]) ? raw[s].filter((t) => typeof t === "string" && t) : [];
   }
   for (const s of ENTRY_SECTIONS) {
-    if (s in raw) resume[s] = normalizeEntries(s, raw[s], padToDefault);
+    if (s in raw) resume[s] = normalizeEntries(s, raw[s], { dropBlank });
   }
   resume.theme = normalizeTheme(raw.theme);
   return resume;
@@ -146,7 +147,7 @@ export function migrateLegacyStorage(storage) {
         palette: json("themes"),
       },
     },
-    { padToDefault: true }
+    { dropBlank: true }
   );
 }
 

@@ -1,34 +1,30 @@
-import EmailIcon from "@mui/icons-material/Email";
-import PhoneIcon from "@mui/icons-material/Phone";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import GitHubIcon from "@mui/icons-material/GitHub";
-import LinkedInIcon from "@mui/icons-material/LinkedIn";
-import LanguageIcon from "@mui/icons-material/Language";
+import { Icon } from "../icons";
 
 const CONTACTS = [
-  { key: "email", Icon: EmailIcon, href: (v) => `mailto:${v}` },
-  { key: "contact", Icon: PhoneIcon, href: (v) => `tel:${v.replace(/[^\d+]/g, "")}` },
-  { key: "address", Icon: LocationOnIcon },
-  { key: "github", Icon: GitHubIcon, href: (v) => v, external: true },
-  { key: "linkedin", Icon: LinkedInIcon, href: (v) => v, external: true },
-  { key: "portfolio", Icon: LanguageIcon, href: (v) => v, external: true },
+  { key: "email", icon: "mail", href: (v) => `mailto:${v}` },
+  { key: "contact", icon: "phone", href: (v) => `tel:${v.replace(/[^\d+]/g, "")}` },
+  { key: "address", icon: "pin" },
+  { key: "github", icon: "github", href: (v) => v, external: true },
+  { key: "linkedin", icon: "linkedin", href: (v) => v, external: true },
+  { key: "portfolio", icon: "globe", href: (v) => v, external: true },
 ];
 
-function ContactList({ info, color }) {
+const pretty = (v) => v.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+function ContactList({ info }) {
   const present = CONTACTS.filter((c) => info[c.key]);
   if (present.length === 0) return null;
   return (
-    <div className="extrainfo">
-      {present.map(({ key, Icon, href, external }) => (
-        <a
-          key={key}
-          href={href ? href(info[key]) : undefined}
-          {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-        >
-          <Icon style={{ color }} /> {info[key]}
-        </a>
+    <ul className="r-contacts">
+      {present.map(({ key, icon, href, external }) => (
+        <li key={key}>
+          <a href={href ? href(info[key]) : undefined} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
+            <Icon name={icon} />
+            {external ? pretty(info[key]) : info[key]}
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 

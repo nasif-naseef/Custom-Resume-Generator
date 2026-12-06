@@ -1,21 +1,39 @@
 import { useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
-import "./Homepage.css";
 import Header from "./Header";
 import SectionNav from "./SectionNav";
-import ThemePicker from "./ThemePicker";
 import InfoEditor from "./editor/InfoEditor";
 import EntryListEditor from "./editor/EntryListEditor";
 import TagListEditor from "./editor/TagListEditor";
 import { ENTRY_EDITORS } from "./editor/sections";
 import ResumePreview from "./preview/ResumePreview";
+import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
 import { isResumeEmpty } from "../resume/model";
 
 const TAG_EDITORS = {
-  skills: { title: "Skills", placeholder: "Type Your Skills Here", variant: "chips" },
-  achievements: { title: "Achievements", placeholder: "Type Your Achievements Here", variant: "list" },
+  skills: {
+    title: "Skills",
+    hint: "Tools, languages and strengths. Press Enter after each one.",
+    label: "Add a skill",
+    placeholder: "e.g. TypeScript",
+    empty: "No skills yet. Add a few you'd want to be hired for.",
+    variant: "chips",
+  },
+  achievements: {
+    title: "Achievements",
+    hint: "Awards, wins and things you're proud of.",
+    label: "Add an achievement",
+    placeholder: "e.g. Won the 2023 regional hackathon",
+    empty: "Nothing here yet.",
+    variant: "list",
+  },
 };
+
+const PAGE_STYLE = `
+  @page { size: A4; margin: 0; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+`;
 
 function Editor({ section, store }) {
   const { resume } = store;
@@ -27,6 +45,7 @@ function Editor({ section, store }) {
         entries={resume[section]}
         onChange={(index, field, value) => store.updateEntry(section, index, field, value)}
         onAdd={() => store.addEntry(section)}
+        onRemove={(index) => store.removeEntry(section, index)}
       />
     );
   }
@@ -44,51 +63,53 @@ function Homepage() {
   const store = useResume();
   const { resume } = store;
   const [section, setSection] = useState("info");
+  const [view, setView] = useState("edit"); // small screens show one pane at a time
   const previewRef = useRef(null);
-  const print = useReactToPrint({ contentRef: previewRef });
+  const print = useReactToPrint({ contentRef: previewRef, documentTitle: resume.info.name || "Resume", pageStyle: PAGE_STYLE });
+  const empty = isResumeEmpty(resume);
 
-  const handlePrint = () => {
-    if (isResumeEmpty(resume)) {
-      alert("Can't Print Empty Document");
-      return;
-    }
-    print();
+  const clearAll = () => {
+    if (window.confirm("Clear everything on your resume? This can't be undone.")) store.reset();
   };
 
   return (
-    <div id="main">
-      <Header />
-      <main className="maincomponent">
-        <div className="left">
+    <div className="app">
+      <Header
+        theme={resume.theme}
+        onChoosePalette={store.choosePalette}
+        onSavePalette={store.savePalette}
+        onFontChange={(fontFamily) => store.setTheme({ fontFamily })}
+        onClear={clearAll}
+        onPrint={print}
+        canPrint={!empty}
+      />
+      <main className="workspace" data-view={view}>
+        <div className="editor">
           <SectionNav active={section} onSelect={setSection} />
-          <Editor section={section} store={store} />
-          <div className="scroller"></div>
+          <div className="editor-body" id="editor-panel" role="tabpanel" aria-labelledby={`tab-${section}`}>
+            <Editor section={section} store={store} />
+          </div>
         </div>
-        <div className="right">
-          <div className="up">
-            <div className="buttons">
-              <button className="print-button" onClick={handlePrint}>
-                Print this out!
-              </button>
-              <button className="print-button" onClick={store.reset}>
-                Clear All
-              </button>
-            </div>
-            <ThemePicker
-              theme={resume.theme}
-              onChoosePalette={store.choosePalette}
-              onSavePalette={store.savePalette}
-              onFontChange={(fontFamily) => store.setTheme({ fontFamily })}
-            />
-          </div>
-          <div className="resume-preview">
+        <div className="preview-pane" aria-label="Resume preview">
+          <Paper>
             <ResumePreview resume={resume} ref={previewRef} />
-          </div>
+            {empty && (
+              <div className="sheet-empty">
+                <strong>Your resume starts here</strong>
+                <span>Fill in your profile and it appears on this page as you type.</span>
+              </div>
+            )}
+          </Paper>
+        </div>
+        <div className="view-switch" role="group" aria-label="View">
+          <button type="button" aria-pressed={view === "edit"} onClick={() => setView("edit")}>
+            Edit
+          </button>
+          <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")}>
+            Preview
+          </button>
         </div>
       </main>
-      <footer className="footer">
-        <p>Custom Resume Generator © 2021.</p>
-      </footer>
     </div>
   );
 }

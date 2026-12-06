@@ -24,11 +24,22 @@ test("setInfo updates a field and persists it", () => {
 
 test("updateEntry changes only the targeted entry", () => {
   const { result } = renderHook(() => useResume());
-  act(() => result.current.updateEntry("certificates", 3, "name", "AWS"));
+  act(() => result.current.addEntry("certificates"));
+  act(() => result.current.updateEntry("certificates", 1, "name", "AWS"));
   const certs = result.current.resume.certificates;
-  expect(certs[3].name).toBe("AWS");
-  expect(certs[2].name).toBe("");
-  expect(stored().certificates[3].name).toBe("AWS");
+  expect(certs[1].name).toBe("AWS");
+  expect(certs[0].name).toBe("");
+  expect(stored().certificates[1].name).toBe("AWS");
+});
+
+test("removeEntry removes by index but always leaves one entry", () => {
+  const { result } = renderHook(() => useResume());
+  act(() => result.current.addEntry("projects"));
+  act(() => result.current.updateEntry("projects", 1, "name", "Keep"));
+  act(() => result.current.removeEntry("projects", 0));
+  expect(result.current.resume.projects.map((p) => p.name)).toEqual(["Keep"]);
+  act(() => result.current.removeEntry("projects", 0));
+  expect(result.current.resume.projects).toEqual([{ name: "", link: "", tech: "", desc: "" }]);
 });
 
 test("addEntry appends a blank entry", () => {
@@ -64,6 +75,7 @@ test("choosePalette sets colours and active index; savePalette appends", () => {
   act(() => result.current.savePalette(["#111111", "#222222"]));
   expect(result.current.resume.theme.palette).toHaveLength(before + 1);
   expect(result.current.resume.theme.palette.at(-1)).toEqual(["#111111", "#222222"]);
+  expect(result.current.resume.theme).toMatchObject({ primary: "#111111", activeIndex: before });
 });
 
 test("reset clears everything", () => {

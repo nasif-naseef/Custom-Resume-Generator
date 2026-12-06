@@ -1,72 +1,56 @@
-import "../Homepage.css";
+import Field from "./Field";
+import SectionHead from "./SectionHead";
+import { Icon } from "../icons";
 
-function Field({ field, entry, onChange }) {
-  if (field.range) {
-    const [fromKey, toKey] = field.range;
+function renderField(field, entry, onChange) {
+  if (field.row) {
     return (
-      <div className="input-box">
-        <span className="details">From</span>
-        <input
-          type="text"
-          placeholder="From"
-          aria-label="From"
-          style={{ width: "50%", marginLeft: "1.3rem" }}
-          value={entry[fromKey]}
-          onChange={(e) => onChange(fromKey, e.target.value)}
-        />
-        <span className="details" style={{ marginLeft: "1rem", width: "20%" }}>
-          To
-        </span>
-        <input
-          type="text"
-          placeholder="To"
-          aria-label="To"
-          style={{ width: "50%", marginLeft: 0 }}
-          value={entry[toKey]}
-          onChange={(e) => onChange(toKey, e.target.value)}
-        />
+      <div className="row-2" key={field.row.map((f) => f.key).join("-")}>
+        {field.row.map((f) => renderField(f, entry, onChange))}
       </div>
     );
   }
-
-  const Input = field.multiline ? "textarea" : "input";
-  return (
-    <label className={field.multiline ? "input-box textarea" : "input-box"}>
-      <span className="details">{field.label}</span>
-      <Input
-        type={field.multiline ? undefined : "text"}
-        placeholder={field.placeholder}
-        value={entry[field.key]}
-        onChange={(e) => onChange(field.key, e.target.value)}
-      />
-    </label>
-  );
+  const { key, ...props } = field;
+  return <Field key={key} {...props} value={entry[key]} onChange={(v) => onChange(key, v)} />;
 }
 
 // Generic editor for a list of entries (experience, education, projects, certificates).
-function EntryListEditor({ config, entries, onChange, onAdd }) {
+function EntryListEditor({ config, entries, onChange, onAdd, onRemove }) {
   return (
-    <div className={config.className}>
-      {config.title && <h1 className="heading">{config.title}</h1>}
-      {entries.map((entry, index) => (
-        <div className="form experience" key={index}>
-          <h2>
-            {config.itemLabel} #{index + 1}
-          </h2>
-          {config.fields.map((field) => (
-            <Field
-              key={field.key ?? field.range.join("-")}
-              field={field}
-              entry={entry}
-              onChange={(key, value) => onChange(index, key, value)}
-            />
-          ))}
-        </div>
-      ))}
-      <button type="button" className="add-edu-button" onClick={onAdd} style={{ marginTop: "20px" }}>
-        {config.addLabel}
-      </button>
-    </div>
+    <>
+      <SectionHead title={config.title} hint={config.hint} />
+      <div className="stack">
+        {entries.map((entry, index) => {
+          const title = entry[config.titleKey];
+          return (
+            <section className="entry" key={index} aria-label={`${config.noun} ${index + 1}`}>
+              <div className="entry-head">
+                <span className="entry-index">{index + 1}</span>
+                <span className={title ? "entry-title" : "entry-title is-empty"}>
+                  {title || `New ${config.noun}`}
+                </span>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={`Remove ${config.noun} ${index + 1}`}
+                  title="Remove"
+                  onClick={() => onRemove(index)}
+                >
+                  <Icon name="trash" />
+                </button>
+              </div>
+              <div className="stack">
+                {config.fields.map((field) => renderField(field, entry, (key, value) => onChange(index, key, value)))}
+              </div>
+            </section>
+          );
+        })}
+        <button type="button" className="btn btn-add" onClick={onAdd}>
+          <Icon name="plus" />
+          Add {config.noun}
+        </button>
+      </div>
+    </>
   );
 }
 

@@ -1,11 +1,7 @@
-import './App.css';
-import Homepage from "./component/Homepage"
+import Homepage from "./component/Homepage";
+
 function App() {
-  return (
-    <>
-    <Homepage />
-    </>
-  );
+  return <Homepage />;
 }
 
 export default App;

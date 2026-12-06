@@ -1,110 +1,87 @@
 import "../resumestyling.css";
 import ContactList from "./ContactList";
 import PreviewSection from "./PreviewSection";
-import TimelineItem from "./TimelineItem";
-import LinkedItem from "./LinkedItem";
+import EntryItem from "./EntryItem";
 
 const filled = (list, key) => list.filter((item) => item[key]);
 
 // The printable resume. `ref` points at the root element for react-to-print.
 function ResumePreview({ resume, ref }) {
   const { info, theme } = resume;
-  const { primary, secondary, fontFamily } = theme;
   const experience = filled(resume.experience, "postname");
   const education = filled(resume.education, "school");
   const projects = filled(resume.projects, "name");
   const certificates = filled(resume.certificates, "name");
+  const hasHeader = info.name || info.subtitle || info.userdesc || info.photourl;
 
   return (
-    <div className="resume" ref={ref} style={{ fontFamily }}>
-      <div className="info">
-        {info.photourl && <img src={info.photourl} alt="" width="100" />}
-        <div className="main-info">
-          <h1 style={{ color: primary, textTransform: "capitalize" }}>{info.name}</h1>
-          <h3>{info.subtitle}</h3>
-          <p>{info.userdesc}</p>
-        </div>
-      </div>
-      <ContactList info={info} color={primary} />
-
-      <div className="section">
-        <div className="left-section">
-          <PreviewSection title="Experience" className="experiences" color={primary} show={experience.length > 0}>
-            {experience.map((e, i) => (
-              <TimelineItem
-                key={i}
-                title={e.postname}
-                subtitle={e.company}
-                from={e.from}
-                to={e.to}
-                detailLabel="Experience"
-                detail={e.expdesc}
-                color={secondary}
-              />
-            ))}
-          </PreviewSection>
-          <PreviewSection title="Education" className="education" color={primary} show={education.length > 0}>
-            {education.map((e, i) => (
-              <TimelineItem
-                key={i}
-                title={e.school}
-                subtitle={e.course}
-                from={e.from}
-                to={e.to}
-                detailLabel="Achievements"
-                detail={e.ach}
-                color={secondary}
-              />
-            ))}
-          </PreviewSection>
-        </div>
-
-        <div className="right-section">
-          <PreviewSection title="Skills" className="skills" color={primary} show={resume.skills.length > 0}>
+    <div
+      className="resume"
+      ref={ref}
+      style={{ "--r-primary": theme.primary, "--r-secondary": theme.secondary, fontFamily: theme.fontFamily }}
+    >
+      {hasHeader && (
+        <header>
+          <div className="r-header">
+            {info.photourl && <img className="r-photo" src={info.photourl} alt="" />}
             <div>
+              {info.name && <h1 className="r-name">{info.name}</h1>}
+              {info.subtitle && <p className="r-role">{info.subtitle}</p>}
+            </div>
+          </div>
+          {info.userdesc && <p className="r-summary">{info.userdesc}</p>}
+        </header>
+      )}
+      <ContactList info={info} />
+
+      <div className="r-body">
+        <div className="r-col">
+          <PreviewSection title="Experience" show={experience.length > 0}>
+            <div className="r-items">
+              {experience.map((e, i) => (
+                <EntryItem key={i} title={e.postname} org={e.company} from={e.from} to={e.to} desc={e.expdesc} />
+              ))}
+            </div>
+          </PreviewSection>
+          <PreviewSection title="Projects" show={projects.length > 0}>
+            <div className="r-items">
+              {projects.map((p, i) => (
+                <EntryItem key={i} title={p.name} link={p.link} metaLabel="Built with" meta={p.tech} desc={p.desc} />
+              ))}
+            </div>
+          </PreviewSection>
+        </div>
+
+        <div className="r-col">
+          <PreviewSection title="Skills" show={resume.skills.length > 0}>
+            <ul className="r-skills">
               {resume.skills.map((skill, i) => (
-                <p key={i} className="skill" style={{ backgroundColor: secondary }}>
+                <li key={i} className="r-skill">
                   {skill}
-                </p>
+                </li>
+              ))}
+            </ul>
+          </PreviewSection>
+          <PreviewSection title="Education" show={education.length > 0}>
+            <div className="r-items">
+              {education.map((e, i) => (
+                <EntryItem key={i} title={e.school} org={e.course} from={e.from} to={e.to} desc={e.ach} />
               ))}
             </div>
           </PreviewSection>
-          <PreviewSection title="Projects" className="projects" color={primary} show={projects.length > 0}>
-            {projects.map((p, i) => (
-              <LinkedItem
-                key={i}
-                name={p.name}
-                link={p.link}
-                metaLabel="Technology Used"
-                meta={p.tech}
-                metaClassName="technology-used"
-                desc={p.desc}
-                color={secondary}
-              />
-            ))}
+          <PreviewSection title="Certificates" show={certificates.length > 0}>
+            <div className="r-items">
+              {certificates.map((c, i) => (
+                <EntryItem key={i} title={c.name} link={c.link} metaLabel="Issued by" meta={c.certified} desc={c.desc} />
+              ))}
+            </div>
           </PreviewSection>
-          <PreviewSection title="Certificates" className="certificates" color={primary} show={certificates.length > 0}>
-            {certificates.map((c, i) => (
-              <LinkedItem
-                key={i}
-                name={c.name}
-                link={c.link}
-                metaLabel="Certified By"
-                meta={c.certified}
-                metaClassName="certified-by"
-                desc={c.desc}
-                color={secondary}
-              />
-            ))}
-          </PreviewSection>
-          <PreviewSection title="Achievements" className="achiec" color={primary} show={resume.achievements.length > 0}>
-            <div>
+          <PreviewSection title="Achievements" show={resume.achievements.length > 0}>
+            <ul className="r-achievements">
               {resume.achievements.map((a, i) => (
-                <p key={i} style={{ fontWeight: 600 }}>
-                  - {a}
-                </p>
+                <li key={i}>{a}</li>
               ))}
-            </div>
+            </ul>
           </PreviewSection>
         </div>
       </div>

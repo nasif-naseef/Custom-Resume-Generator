@@ -1,13 +1,11 @@
 // A titled block in the resume. Renders nothing when it has no content.
-function PreviewSection({ title, color, className, show = true, children }) {
+function PreviewSection({ title, show = true, children }) {
   if (!show) return null;
   return (
-    <div className={className}>
-      <h2 className="section-heading" style={{ color }}>
-        {title}
-      </h2>
+    <section>
+      <h2 className="r-heading">{title}</h2>
       {children}
-    </div>
+    </section>
   );
 }
 

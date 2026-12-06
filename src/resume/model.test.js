@@ -13,12 +13,12 @@ import {
 beforeEach(() => localStorage.clear());
 
 describe("emptyResume", () => {
-  test("has the same number of entry slots the old UI showed", () => {
+  test("starts each entry section with one empty entry", () => {
     const r = emptyResume();
-    expect(r.experience).toHaveLength(6);
+    expect(r.experience).toHaveLength(1);
     expect(r.education).toHaveLength(1);
-    expect(r.projects).toHaveLength(4);
-    expect(r.certificates).toHaveLength(4);
+    expect(r.projects).toHaveLength(1);
+    expect(r.certificates).toHaveLength(1);
     expect(r.skills).toEqual([]);
     expect(r.achievements).toEqual([]);
   });
@@ -50,11 +50,11 @@ describe("isResumeEmpty", () => {
     ["info", (r) => (r.info.name = "Jane")],
     ["skills", (r) => r.skills.push("JS")],
     ["achievements", (r) => r.achievements.push("Won")],
-    ["experience", (r) => (r.experience[5].company = "Acme")],
+    ["experience", (r) => (r.experience[0].company = "Acme")],
     ["education", (r) => (r.education[0].school = "MIT")],
-    ["projects", (r) => (r.projects[3].desc = "x")],
+    ["projects", (r) => (r.projects[0].desc = "x")],
     // The old code checked projects twice and never certificates.
-    ["certificates", (r) => (r.certificates[2].certified = "AWS")],
+    ["certificates", (r) => (r.certificates[0].certified = "AWS")],
   ])("is false when %s has content", (_, fill) => {
     const r = emptyResume();
     fill(r);
@@ -72,7 +72,7 @@ describe("save / load", () => {
   test("round-trips through localStorage", () => {
     const r = emptyResume();
     r.info.name = "Jane";
-    r.projects[1].name = "App";
+    r.projects[0].name = "App";
     r.theme.fontFamily = "Georgia";
     saveResume(r);
     expect(loadResume()).toEqual(r);
@@ -96,7 +96,7 @@ describe("save / load", () => {
     expect(r.info.name).toBe("Jane");
     expect(r.info.email).toBe("");
     expect(r.projects).toEqual([{ ...blankEntry("projects"), name: "A" }]);
-    expect(r.experience).toHaveLength(6);
+    expect(r.experience).toHaveLength(1);
     expect(r.theme.primary).toBe("#34678c");
   });
 
@@ -144,11 +144,12 @@ describe("migrateLegacyStorage", () => {
     expect(r.skills).toEqual(["JS"]);
     expect(r.achievements).toEqual(["Won"]);
     expect(r.education.map((e) => e.school)).toEqual(["MIT", "Yale"]);
-    expect(r.experience).toHaveLength(6);
-    expect(r.experience[0].postname).toBe("Dev");
-    // Short legacy arrays are padded back to the default slot count.
-    expect(r.certificates).toHaveLength(4);
+    // The old fixed slots were mostly blank; only filled entries are kept.
+    expect(r.experience).toEqual([{ ...exp("Dev") }]);
+    expect(r.certificates).toHaveLength(1);
     expect(r.certificates[0].certified).toBe("Amazon");
+    // A section with nothing filled still gets one empty entry to edit.
+    expect(r.projects).toEqual([blankEntry("projects")]);
     expect(r.theme).toMatchObject({
       primary: "#000",
       secondary: "#fff",

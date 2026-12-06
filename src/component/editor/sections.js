@@ -1,52 +1,57 @@
-// Field definitions for the entry-list editors. A `range` row renders the
-// From/To pair on a single line.
-const range = { range: ["from", "to"] };
-
+// Field definitions for the entry-list editors. `row` puts fields side by side.
 export const ENTRY_EDITORS = {
   experience: {
-    title: "Work Experience",
-    itemLabel: "Experience",
-    className: "form workexp",
-    addLabel: "Add more Experience",
+    title: "Experience",
+    hint: "Roles you've held, most recent first.",
+    noun: "experience",
+    titleKey: "postname",
     fields: [
-      { key: "postname", label: "Post Title", placeholder: "Post Name" },
-      { key: "company", label: "Company", placeholder: "Company Name" },
-      range,
-      { key: "expdesc", label: "Experience", placeholder: "Write your Experience Here", multiline: true },
+      { key: "postname", label: "Job title", placeholder: "Senior Product Designer" },
+      { key: "company", label: "Company", placeholder: "Acme Inc." },
+      { row: [
+        { key: "from", label: "From", placeholder: "Jan 2021" },
+        { key: "to", label: "To", placeholder: "Present" },
+      ] },
+      { key: "expdesc", label: "What you did", placeholder: "Led the redesign of…\nCut onboarding time by 30%…", multiline: true, help: "Each line becomes its own line on the resume." },
     ],
   },
   education: {
     title: "Education",
-    itemLabel: "Education",
-    className: "form education",
-    addLabel: "Add more Education",
+    hint: "Degrees, courses and schools.",
+    noun: "education",
+    titleKey: "school",
     fields: [
-      { key: "school", label: "School", placeholder: "School Name" },
-      { key: "course", label: "Course", placeholder: "Course Name" },
-      range,
-      { key: "ach", label: "Achievements", placeholder: "Achievements" },
+      { key: "school", label: "School", placeholder: "State University" },
+      { key: "course", label: "Course", placeholder: "BSc Computer Science" },
+      { row: [
+        { key: "from", label: "From", placeholder: "2016" },
+        { key: "to", label: "To", placeholder: "2020" },
+      ] },
+      { key: "ach", label: "Highlights", placeholder: "First-class honours, thesis on…", multiline: true },
     ],
   },
   projects: {
-    itemLabel: "Project",
-    className: "form",
-    addLabel: "Add more Projects",
+    title: "Projects",
+    hint: "Things you've built. Add a link so people can see them.",
+    noun: "project",
+    titleKey: "name",
     fields: [
-      { key: "name", label: "Name", placeholder: "Project Name" },
-      { key: "link", label: "Link", placeholder: "Github/working Link" },
-      { key: "tech", label: "Tech Used", placeholder: "Technology Used" },
-      { key: "desc", label: "Description", placeholder: "Description", multiline: true },
+      { key: "name", label: "Name", placeholder: "Resume Builder" },
+      { key: "link", label: "Link", placeholder: "https://github.com/you/project", type: "url" },
+      { key: "tech", label: "Tech used", placeholder: "React, Vite, Node" },
+      { key: "desc", label: "Description", placeholder: "What it does and why it matters.", multiline: true },
     ],
   },
   certificates: {
-    itemLabel: "Certificate",
-    className: "form",
-    addLabel: "Add more Certificates",
+    title: "Certificates",
+    hint: "Certifications and licences.",
+    noun: "certificate",
+    titleKey: "name",
     fields: [
-      { key: "name", label: "Name", placeholder: "Certificate Name" },
-      { key: "link", label: "Link", placeholder: "Certificate Link" },
-      { key: "certified", label: "Certified by", placeholder: "Certified by" },
-      { key: "desc", label: "Description", placeholder: "Description", multiline: true },
+      { key: "name", label: "Name", placeholder: "AWS Certified Developer" },
+      { key: "link", label: "Link", placeholder: "https://verify.example.com/…", type: "url" },
+      { key: "certified", label: "Certified by", placeholder: "Amazon Web Services" },
+      { key: "desc", label: "Description", placeholder: "Associate level, 2024.", multiline: true },
     ],
   },
 };
