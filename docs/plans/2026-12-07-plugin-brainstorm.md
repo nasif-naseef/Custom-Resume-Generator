@@ -38,6 +38,8 @@ Claude does the writing and the judgement; this app does the page.
 
 ### Commands (thin entry points that load the skills)
 
+*Research update:* the docs now say to prefer `skills/` over `commands/` in new plugins. Every skill can be called as `/<plugin>:<skill>`, so these entries become skills with `disable-model-invocation` where they should only run when called.
+
 `/<name>` (menu) · `/<name> new` · `/<name> tailor <ad>` · `/<name> critique` · `/<name> pdf` · `/<name> letter` · `/<name> track` · `/<name> doctor` (checks the files and the renderer)
 
 ### Agents
@@ -84,10 +86,10 @@ The web app gains one small feature for this: opening a file passed in the URL (
   .claude-plugin/plugin.json        name, version, description
   .claude-plugin/marketplace.json   so anyone can: /plugin marketplace add <owner>/<name>
   skills/<skill>/SKILL.md (+ reference/*.md)
-  commands/*.md
   agents/recruiter.md, agents/ats-parser.md
   hooks/hooks.json
-  bin/<name>                        the CLI (Node + Playwright, using app/build)
+  .mcp.json                         MCP server (npx) exposing render/pages/validate/text
+  evals/<case>/                     prompt.md + graders, for `claude plugin eval`
   schema/resume.schema.json         JSON Schema generated from the normaliser
   app/                              this web app (also hosted on GitHub Pages)
   examples/                         a sample resume.json per mode, a sample job ad
@@ -117,3 +119,61 @@ What makes a good plugin name: short to type after a slash, a real word, says th
 7. **Web app:** open-from-URL import; hosting on GitHub Pages.
 8. **Evals:** a few sample resumes and job ads, with expected findings. Run `claude plugin eval` so changes to the skills can be measured.
 9. **Optional:** an MCP server for Claude Desktop and claude.ai.
+
+## Research (2026-12-06)
+
+### What the official docs require
+
+- **Layout:** only `plugin.json` goes in `.claude-plugin/`. Every component sits at the plugin root. `CLAUDE.md` inside a plugin is ignored, so instructions belong in skills.
+- **Skill rules:**
+  - `name` is at most 64 characters: lowercase, digits and hyphens, and it may not contain "claude" or "anthropic".
+  - `description` is at most 1024 characters, written in the third person, and says *what* the skill does and *when* to use it.
+  - The body stays under 500 lines. References go one level deep, and any reference over 100 lines gets a table of contents.
+  - Deterministic work goes in scripts.
+- **`bin/` blocks claude.ai and Cowork.** Plugins that ship `bin/` are not installed there.
+  - **Decision:** don't ship `bin/`. Put the renderer in an npm package that the skills call with `npx` and that `.mcp.json` starts as an MCP server. The same plugin then works in Claude Code, claude.ai and Cowork.
+- **Paths and settings:**
+  - `${CLAUDE_PLUGIN_DATA}` survives plugin updates. It's a good place for the Chromium cache, but not for resumes, which stay in the user's folder.
+  - `userConfig` can ask for a `resumeDir` directory and a default page size.
+- **Tooling:**
+  - `claude plugin validate --strict` goes in CI.
+  - `claude plugin eval` runs `evals/<case>/{prompt.md,graders/}` against a no-plugin baseline, so we can prove each skill helps. Anthropic suggests at least three evals per skill, tested on Haiku, Sonnet and Opus.
+- **Distribution:**
+  - Our own repo doubles as a marketplace: `/plugin marketplace add <owner>/<repo>`, then `/plugin install <name>@<marketplace>`.
+  - For the Anthropic directory, submit at claude.ai/directory/manage (needs a paid plan). `claude-plugins-official` doesn't take submissions.
+- **Versioning:** bump `version` on every release, or leave it out so the git SHA is used. Never rename a published plugin without a `renames` map. So the name has to be settled **before** step 3.
+
+### What already exists (the space is crowded)
+
+| Project | Overlap with our plan |
+|---|---|
+| jirawatp/resume-career-toolkit | A plugin with 20 skills: ATS, interview prep, salary |
+| amigoscode/resume | One-page LaTeX, bullet scoring, page-count and overflow check |
+| ItsmeBlackOps/ats-resume-forge | `resume.json` → HTML → verified PDF. Searches font size to fit the page limit |
+| paulo-amaral/ats-resume-optimizer | ATS audit per vendor, PDF/DOCX export, EN + PT-BR, "zero fabrication" |
+| xungirl/jd-resume-tailor | Job-ad fetcher for 6 ATSs, bullet bank, no invention |
+| Resume Matcher (MCP) | `verify_resume`: page count, parse check, keyword score |
+| farhan0167/cv-claw | CLI + skill, JSON → HTML → PDF |
+
+**So these are not differentiators any more:** tailoring, "never invent", ATS keyword checks, page-count fitting, PDF export.
+
+**What still is ours:**
+
+1. **A visual editor round-trip.** Claude writes the file, you polish it by eye in a real WYSIWYG app, and Claude reads it back. Nobody else has the app half.
+2. **Three audience layouts** (Professional, Developer, Academic) with print-tested rendering, plus page options.
+3. **The whole application set:** resume, cover letter in the matching look, and the application tracker, all in one file family.
+4. **Six page languages** with translated headings.
+5. **Local-first, no account**, in both halves.
+
+Lead the README with 1 and 3.
+
+### Name check
+
+- **Shortlist**
+  - No Claude plugin or skill uses it.
+  - The npm packages `shortlist` and `shortlist-cli` are taken. We'd publish as `shortlist-resume` or under a scope.
+  - It has a real drawback: GitHub has about 1,000 "resume shortlisting" repos, and those are tools for *recruiters* screening candidates. The name may read as recruiter-side.
+- **Vita / Folio:** generic, with many existing products.
+- **Quire:** the npm name is taken (a stale 0.0.2 package), but no resume tool uses it.
+
+**Still recommend Shortlist,** for the job seeker's goal and `/shortlist:tailor` reads well. The tagline should make the side obvious: *"Get shortlisted."* If the recruiter reading is a dealbreaker, the next pick is **Quire**.
