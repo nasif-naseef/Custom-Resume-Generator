@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { DEFAULT_PALETTE, PALETTE_NAMES } from "../resume/model";
 import { Icon } from "./icons";
 
@@ -31,22 +31,47 @@ function paletteName(index) {
 }
 
 // Uses the native popover attribute: light-dismiss and Escape come for free.
+// It scales out of its trigger: the panel hangs from the trigger's right edge
+// with transform-origin top right. Opened from the keyboard, it appears at once.
 function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, onThemeChange }) {
   const id = useId();
   const panelId = `theme-${id}`;
   const isCustom = theme.activeIndex < 0 || theme.activeIndex >= theme.palette.length;
+  const triggerRef = useRef(null);
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const place = (e) => {
+      if (e.newState !== "open" || !triggerRef.current) return;
+      const r = triggerRef.current.getBoundingClientRect();
+      panel.style.right = `${Math.max(8, window.innerWidth - r.right)}px`;
+    };
+    panel.addEventListener("beforetoggle", place);
+    return () => panel.removeEventListener("beforetoggle", place);
+  }, []);
 
   return (
     <>
-      <button type="button" className="btn btn-ghost" popoverTarget={panelId} aria-label="Theme">
+      <button
+        ref={triggerRef}
+        type="button"
+        className="btn btn-ghost"
+        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && panelRef.current?.setAttribute("data-instant", "")}
+        onPointerDown={() => panelRef.current?.removeAttribute("data-instant")}
+        popoverTarget={panelId}
+        aria-label="Theme"
+        data-tip="Resume colours and font"
+      >
         <span className="theme-trigger-swatch" aria-hidden="true">
           <span style={{ background: theme.primary }} />
           <span style={{ background: theme.secondary }} />
         </span>
         <span className="btn-label-sm">Theme</span>
       </button>
-      <div id={panelId} popover="auto" className="theme-panel" aria-label="Theme">
-        <h3 className="group-title">Colours</h3>
+      <div ref={panelRef} id={panelId} popover="auto" className="theme-panel" aria-label="Theme">
+        <h2 className="group-title">Palette</h2>
         <div className="swatches">
           {theme.palette.map((colors, index) => {
             const custom = index >= DEFAULT_PALETTE.length;
@@ -56,12 +81,16 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
                   type="button"
                   className="swatch"
                   aria-label={paletteName(index)}
-                  title={paletteName(index)}
                   aria-pressed={index === theme.activeIndex}
                   onClick={() => onChoosePalette(index)}
                 >
-                  <span style={{ background: colors[0] }} />
-                  <span style={{ background: colors[1] }} />
+                  <span className="swatch-chips" aria-hidden="true">
+                    <span style={{ background: colors[0] }} />
+                    <span style={{ background: colors[1] }} />
+                  </span>
+                  <span className="swatch-name" aria-hidden="true">
+                    {paletteName(index)}
+                  </span>
                 </button>
                 {custom && (
                   <button
@@ -78,6 +107,7 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
           })}
         </div>
 
+        <h2 className="group-title">Custom colours</h2>
         <div className="color-inputs">
           <label className="color-field">
             <input
@@ -116,7 +146,7 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
           </button>
         )}
 
-        <h3 className="group-title">Font</h3>
+        <h2 className="group-title">Resume font</h2>
         <div className="font-list" role="radiogroup" aria-label="Resume font">
           {FONTS.map((font) => (
             <label key={font.value} className="font-option" style={{ fontFamily: font.value }}>

@@ -8,7 +8,8 @@ export function useResume() {
   // Lazy initialiser: read storage once, synchronously, before the first render.
   const [resume, setResume] = useState(() => loadResume());
   const [saved, setSaved] = useState(true);
-  // The last removed entry, kept so the removal can be undone.
+  // The last removed entry (or, after Clear all, the whole resume), kept so
+  // the removal can be undone.
   const [removed, setRemoved] = useState(null);
 
   useEffect(() => {
@@ -51,6 +52,8 @@ export function useResume() {
     if (!removed) return;
     const { section, index, entry } = removed;
     setRemoved(null);
+    // Clear all keeps the mode the user is in now; everything else comes back.
+    if (section === "all") return setResume((r) => ({ ...removed.resume, mode: r.mode }));
     setResume((r) => {
       // Removing the only entry left a blank one in its place; replace it.
       const list = r[section].length === 1 && isBlank(r[section][0]) ? [] : [...r[section]];
@@ -126,11 +129,14 @@ export function useResume() {
 
   const setMode = useCallback((mode) => setResume((r) => ({ ...r, mode })), []);
 
+  // Clearing content keeps the chosen audience mode. The cleared resume is
+  // held for the undo toast: the one destructive action is never final at once.
   const reset = useCallback(() => {
     clearResume();
-    setRemoved(null);
-    // Clearing content keeps the chosen audience mode.
-    setResume((r) => ({ ...emptyResume(), mode: r.mode }));
+    setResume((r) => {
+      setRemoved({ section: "all", resume: r });
+      return { ...emptyResume(), mode: r.mode };
+    });
   }, []);
 
   return useMemo(

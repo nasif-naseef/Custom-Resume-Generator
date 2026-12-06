@@ -2,9 +2,9 @@
 function PreviewSection({ title, show = true, children }) {
   if (!show) return null;
   return (
-    <section>
+    <section className="r-section">
       <h2 className="r-heading">{title}</h2>
-      {children}
+      <div className="r-content">{children}</div>
     </section>
   );
 }

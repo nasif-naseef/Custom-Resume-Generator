@@ -1,118 +1,91 @@
-/* The printable resume. Theme colours arrive as --r-primary / --r-secondary.
-   Sizes are in px so screen and print match. */
+/* The printable resume. Theme colours arrive as --r-primary / --r-secondary
+   and the font as font-family on .resume, all from the theme panel; no mode
+   overrides them. Sizes are in px so screen and print match.
+
+   The best template from each source, one per audience mode:
+     student       taste-skill: a soft tinted header card, round chips and bullets
+     professional  Emil: one column, section labels in a narrow left rail, hairlines
+     developer     Impeccable: two columns, GitHub first, a 2px primary rule,
+                   square markers, skills as a slash-separated run
+
+   Paper.jsx assumes 48px of top padding on screen (3px + the 12mm @page margin
+   in print); every mode keeps that, and each mode's side padding is the same on
+   screen and in print so lines wrap identically. */
 :root {
-  /* Resume document tokens: fixed ink on white paper, independent of the app theme. */
-  --r-ink: #1f1d1a;
-  --r-ink-2: #4a463f;
-  --r-ink-3: #77716a;
-  --r-line: #e7e3da;
+  /* Resume document tokens: fixed ink on white paper, independent of the app. */
+  --r-ink: #141414;
+  --r-ink-2: #3f3f3f;
+  --r-ink-3: #6a6a6a;
+  --r-line: #e0e0e2;
   --r-page: #ffffff;
 }
 
 .resume {
-  padding: 48px 52px;
+  --r-pad-x: 56px;
+  padding: 48px var(--r-pad-x);
   color: var(--r-ink);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.5;
   overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Header */
+/* ---- Shared skeleton ------------------------------------------------ */
 .r-header {
   display: flex;
   align-items: center;
   gap: 20px;
 }
+.r-ident {
+  min-width: 0;
+}
 .r-photo {
-  width: 84px;
-  height: 84px;
   flex: none;
-  border-radius: 50%;
   object-fit: cover;
 }
 .r-name {
-  font-size: 32px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
   color: var(--r-primary);
 }
-.r-role {
-  margin-top: 4px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--r-ink-2);
-}
 .r-summary {
-  margin-top: 16px;
   color: var(--r-ink-2);
   white-space: pre-line;
 }
-
 .r-contacts {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
-  margin-top: 18px;
-  padding: 12px 0;
-  border-top: 1px solid var(--r-line);
-  border-bottom: 1px solid var(--r-line);
   list-style: none;
+}
+.r-contacts li {
+  display: inline-flex;
+  align-items: center;
 }
 .r-contacts a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   color: var(--r-ink-2);
-  font-size: 12px;
   text-decoration: none;
 }
 .r-contacts svg {
-  width: 14px;
-  height: 14px;
-  color: var(--r-primary);
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--r-secondary);
 }
-
-/* Body */
 .r-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 36px;
-  margin-top: 28px;
-}
-.resume[data-layout="two-column"] .r-body {
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
 }
 .r-col {
   display: grid;
   align-content: start;
-  gap: 26px;
   min-width: 0;
 }
-
 .r-heading {
-  position: relative;
-  margin-bottom: 14px;
-  padding-bottom: 6px;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.005em;
   color: var(--r-primary);
-  border-bottom: 1px solid var(--r-line);
 }
-.r-heading::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 28px;
-  height: 2px;
-  background: var(--r-secondary);
-}
-
 .r-items {
   display: grid;
-  gap: 16px;
 }
 .r-item-head {
   display: flex;
@@ -125,83 +98,494 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
-  font-weight: 600;
 }
 .r-link {
   display: inline-flex;
   color: var(--r-secondary);
 }
 .r-link svg {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
 }
 .r-dates {
   flex: none;
-  font-size: 12px;
-  color: var(--r-ink-3);
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .r-org {
-  font-weight: 500;
   color: var(--r-ink-2);
 }
 .r-meta {
-  font-size: 12px;
   color: var(--r-ink-3);
 }
 .r-meta span {
   color: var(--r-ink-2);
 }
 .r-desc {
-  margin-top: 4px;
   color: var(--r-ink-2);
   white-space: pre-line;
 }
-
+.r-skills,
+.r-bullets,
+.r-achievements {
+  list-style: none;
+}
 .r-skills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
 }
-.r-skill {
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
-  /* A neutral chip with an accent edge: reads on any palette, prints cleanly. */
-  background: color-mix(in srgb, var(--r-secondary) 8%, var(--r-page));
-  border: 1px solid color-mix(in srgb, var(--r-secondary) 45%, var(--r-page));
-}
-
-.r-bullets {
-  display: grid;
-  gap: 3px;
-  margin-top: 4px;
-  padding-left: 16px;
-  color: var(--r-ink-2);
-}
-.r-bullets li::marker {
-  color: var(--r-secondary);
-}
-
+.r-bullets,
 .r-achievements {
   display: grid;
-  gap: 6px;
-  padding-left: 16px;
   color: var(--r-ink-2);
 }
-.r-achievements li::marker {
+.r-bullets li,
+.r-achievements li {
+  position: relative;
+}
+.r-bullets li::before,
+.r-achievements li::before {
+  content: "";
+  position: absolute;
+  background: var(--r-secondary);
+}
+
+/* =====================================================================
+   Student (taste-skill): a soft header card, so a short first resume still
+   looks finished. Round accent markers, tinted chips and date pills.
+   ===================================================================== */
+.resume--student {
+  --r-pad-x: 52px;
+  --r-tint: color-mix(in srgb, var(--r-primary) 6%, var(--r-page));
+  --r-tint-2: color-mix(in srgb, var(--r-secondary) 12%, var(--r-page));
+  font-size: 13px;
+}
+.resume--student > header {
+  margin: 0 -12px; /* never above the content box: print would clip it at the page margin */
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: var(--r-tint);
+}
+.resume--student .r-photo {
+  order: -1;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--r-page), 0 0 0 5px var(--r-tint-2);
+}
+.resume--student .r-name {
+  font-size: 31px;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.resume--student .r-role {
+  margin-top: 5px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--r-ink-2);
+}
+.resume--student .r-summary {
+  margin-top: 12px;
+}
+.resume--student .r-contacts {
+  gap: 6px;
+  margin-top: 16px;
+}
+.resume--student .r-contacts a {
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: var(--r-tint);
+  font-size: 12px;
+}
+.resume--student > header + .r-contacts {
+  margin-top: 14px;
+}
+.resume--student .r-contacts svg {
+  width: 13px;
+  height: 13px;
+  color: var(--r-primary);
+}
+.resume--student .r-body {
+  gap: 24px;
+  margin-top: 20px;
+}
+.resume--student .r-col {
+  gap: 18px;
+}
+.resume--student .r-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+.resume--student .r-heading::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--r-secondary);
+}
+.resume--student .r-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--r-line);
+}
+.resume--student .r-items {
+  gap: 12px;
+}
+.resume--student .r-item-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.resume--student .r-link svg {
+  width: 13px;
+  height: 13px;
+}
+.resume--student .r-dates {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--r-tint);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--r-ink-2);
+}
+.resume--student .r-org {
+  font-weight: 500;
+}
+.resume--student .r-meta {
+  font-size: 12px;
+}
+.resume--student .r-desc {
+  margin-top: 3px;
+}
+.resume--student .r-skills {
+  gap: 6px;
+}
+.resume--student .r-skill {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--r-tint-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+.resume--student .r-bullets {
+  gap: 3px;
+  margin-top: 4px;
+}
+.resume--student .r-achievements {
+  gap: 6px;
+}
+.resume--student .r-bullets li,
+.resume--student .r-achievements li {
+  padding-left: 16px;
+}
+.resume--student .r-bullets li::before,
+.resume--student .r-achievements li::before {
+  left: 2px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* =====================================================================
+   Professional (Emil): one quiet column. Section labels sit in a 116px left
+   rail with hairlines between sections; DOM order stays heading → content,
+   so applicant-tracking systems read it cleanly. No icons, no chips.
+   ===================================================================== */
+.resume--professional {
+  line-height: 1.55;
+}
+.resume--professional .r-photo {
+  order: -1;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+}
+.resume--professional .r-name {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.resume--professional .r-role {
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--r-ink-3);
+}
+.resume--professional .r-summary {
+  max-width: 62ch;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.resume--professional .r-contacts {
+  gap: 4px 0;
+  margin-top: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--r-line);
+  font-size: 11.5px;
+}
+.resume--professional .r-contacts svg {
+  display: none;
+}
+.resume--professional .r-contacts li + li::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  margin: 0 10px;
+  border-radius: 50%;
+  background: var(--r-secondary);
+}
+.resume--professional .r-body {
+  margin-top: 26px;
+}
+.resume--professional .r-col {
+  gap: 20px;
+}
+.resume--professional .r-section {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 0 24px;
+}
+.resume--professional .r-section + .r-section {
+  padding-top: 20px;
+  border-top: 1px solid var(--r-line);
+}
+.resume--professional .r-heading {
+  margin-top: 1px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.resume--professional .r-items {
+  gap: 14px;
+}
+.resume--professional .r-item-head {
+  gap: 16px;
+}
+.resume--professional .r-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.resume--professional .r-dates {
+  font-size: 11px;
+  color: var(--r-ink-3);
+}
+.resume--professional .r-meta {
+  font-size: 11.5px;
+}
+.resume--professional .r-desc {
+  margin-top: 4px;
+}
+.resume--professional .r-bullets,
+.resume--professional .r-achievements {
+  gap: 3px;
+  margin-top: 5px;
+  padding-left: 14px;
+}
+.resume--professional .r-achievements {
+  margin-top: 0;
+  gap: 5px;
+}
+.resume--professional .r-bullets li::before,
+.resume--professional .r-achievements li::before {
+  left: -13px;
+  top: 0.7em;
+  width: 6px;
+  height: 1.5px; /* 1px rasterises unevenly at fractional y */
+}
+.resume--professional .r-skills {
+  gap: 2px 0;
+  color: var(--r-ink-2);
+}
+.resume--professional .r-skill {
+  display: inline-flex;
+  align-items: center;
+}
+.resume--professional .r-skill + .r-skill::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  margin: 0 9px;
+  border-radius: 50%;
+  background: var(--r-secondary);
+}
+
+/* =====================================================================
+   Developer (Impeccable): main work left, reference material right, GitHub
+   first. A 2px primary rule under the header, square markers, and skills as
+   a plain slash-separated run that people and parsers both read.
+   ===================================================================== */
+.resume--developer .r-header {
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.resume--developer .r-photo {
+  width: 76px;
+  height: 76px;
+  border-radius: 2px;
+}
+.resume--developer .r-name {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.resume--developer .r-role {
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--r-ink-2);
+}
+.resume--developer .r-summary {
+  margin-top: 12px;
+}
+.resume--developer .r-contacts {
+  gap: 4px 18px;
+  margin-top: 16px;
+  padding: 8px 0;
+  border-top: 2px solid var(--r-primary);
+}
+.resume--developer .r-contacts a {
+  font-size: 11.5px;
+}
+.resume--developer .r-contacts .is-lead a {
+  color: var(--r-ink);
+  font-weight: 600;
+}
+.resume--developer .r-body {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 14px;
+}
+.resume--developer .r-col {
+  gap: 18px;
+}
+.resume--developer .r-side {
+  padding-left: 20px;
+  border-left: 1px solid var(--r-line);
+}
+.resume--developer .r-section {
+  padding-top: 9px;
+  border-top: 1px solid var(--r-line);
+}
+.resume--developer .r-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.resume--developer .r-heading::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--r-secondary);
+}
+.resume--developer .r-items {
+  gap: 12px;
+}
+.resume--developer .r-item-title {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 18px;
+}
+.resume--developer .r-dates {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--r-ink-3);
+}
+/* Borrowed from Emil: the side column is narrow, so dates sit under the
+   title instead of squeezing it ("State University" no longer wraps). */
+.resume--developer .r-side .r-item-head {
+  flex-direction: column;
+  gap: 0;
+}
+.resume--developer .r-org {
+  font-weight: 500;
+}
+.resume--developer .r-meta {
+  font-size: 11.5px;
+}
+.resume--developer .r-meta span {
+  font-weight: 500;
+}
+.resume--developer .r-desc {
+  margin-top: 3px;
+}
+.resume--developer .r-skills {
+  row-gap: 2px;
+}
+.resume--developer .r-skill {
+  font-weight: 500;
+}
+.resume--developer .r-skill:not(:last-child)::after {
+  content: "/";
+  margin: 0 7px;
   color: var(--r-secondary);
+  font-weight: 400;
+}
+.resume--developer .r-bullets,
+.resume--developer .r-achievements {
+  gap: 2px;
+}
+.resume--developer .r-bullets {
+  margin-top: 3px;
+}
+.resume--developer .r-achievements {
+  gap: 4px;
+}
+.resume--developer .r-bullets li,
+.resume--developer .r-achievements li {
+  padding-left: 14px;
+}
+.resume--developer .r-bullets li::before,
+.resume--developer .r-achievements li::before {
+  left: 1px;
+  top: 0.72em;
+  width: 7px;
+  height: 1.5px;
 }
 
 /* Pages get a 12mm top and bottom margin from @page; together with the 3px
-   here the first line sits where it does on screen (48px). Horizontal padding
-   matches the screen exactly so lines wrap the same way. */
+   here the first line sits where it does on screen (48px). Side padding is the
+   mode's own, the same as on screen, so lines wrap the same way. */
+/* The off-screen pagination measurer in Paper lays a clone out exactly as
+   print does, so the same break rules apply to it. */
+.resume.is-measuring {
+  padding: 3px var(--r-pad-x) 0;
+}
+.is-measuring .r-items > article,
+.is-measuring .r-bullets li,
+.is-measuring .r-achievements li,
+.is-measuring .r-header {
+  break-inside: avoid;
+}
+.is-measuring .r-heading {
+  break-after: avoid;
+}
+
 @media print {
   .resume {
-    padding: 3px 52px 0;
+    padding: 3px var(--r-pad-x) 0;
   }
   .r-items > article,
   .r-bullets li,

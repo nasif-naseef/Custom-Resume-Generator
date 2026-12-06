@@ -2,9 +2,11 @@ import { useId, useState } from "react";
 import SectionHead from "./SectionHead";
 import { Icon } from "../icons";
 
+// Tags are added with Enter, a keyboard action, so they appear without animation.
+// Keyed by text (and repeat count), so removing one tag never remounts the rest.
 // Free-text list editor: type, press Enter (or Add) to add; × removes.
 // variant "chips" is used for skills, "list" for achievements.
-function TagListEditor({ title, hint, label, placeholder, empty, items, onAdd, onRemove, variant = "chips" }) {
+function TagListEditor({ title, hint, label, placeholder, empty, items, onAdd, onRemove, variant = "chips", number }) {
   const id = useId();
   const [text, setText] = useState("");
   const add = () => {
@@ -15,8 +17,8 @@ function TagListEditor({ title, hint, label, placeholder, empty, items, onAdd, o
 
   return (
     <>
-      <SectionHead title={title} hint={hint} />
-      <div className="field">
+      <SectionHead title={title} hint={hint} number={number} />
+      <div className="field tag-field">
         <label className="field-label" htmlFor={id}>
           {label}
         </label>
@@ -47,7 +49,7 @@ function TagListEditor({ title, hint, label, placeholder, empty, items, onAdd, o
       ) : (
         <ul className={isList ? "list-items" : "chips"}>
           {items.map((item, index) => (
-            <li className={isList ? "list-item" : "chip"} key={`${index}-${item}`}>
+            <li className={isList ? "list-item" : "chip"} key={`${item}-${items.slice(0, index).filter((i) => i === item).length}`}>
               {isList ? <p>{item}</p> : item}
               <button
                 type="button"

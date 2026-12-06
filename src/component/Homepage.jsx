@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import Header from "./Header";
 import SectionNav from "./SectionNav";
@@ -13,6 +13,10 @@ import { useResume } from "../resume/useResume";
 import { ENTRY_SECTIONS, TAG_SECTIONS, isResumeEmpty } from "../resume/model";
 import { Icon } from "./icons";
 import { getMode } from "../resume/modes";
+import UndoToast from "./UndoToast";
+import Tooltips from "./Tooltips";
+import ViewSwitch from "./ViewSwitch";
+import { EASE_OUT, canAnimate, reducedMotion } from "../motion/motion";
 
 const TAG_EDITORS = {
   skills: {
@@ -40,7 +44,8 @@ const PAGE_STYLE = `
   html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 `;
 
-const UNDO_MS = 6000;
+// Top-bar colour per mode, for <meta name="theme-color">. Mirrors --bar-bg in app.css.
+const THEME_COLOR = { student: "#f8f8f8", professional: "#ffffff", developer: "#0b0b0b" };
 
 const hasText = (obj) => Object.values(obj).some((v) => v.trim() !== "");
 
@@ -51,40 +56,23 @@ function filledSections(resume) {
   return filled;
 }
 
-function UndoToast({ removed, onUndo, onDismiss }) {
-  useEffect(() => {
-    if (!removed) return;
-    const t = setTimeout(onDismiss, UNDO_MS);
-    return () => clearTimeout(t);
-  }, [removed, onDismiss]);
-
-  return (
-    <div className="toast-region" role="status" aria-live="polite">
-      {removed && (
-        <div className="toast" key={`${removed.section}-${removed.index}`}>
-          <span>{ENTRY_EDITORS[removed.section].noun[0].toUpperCase() + ENTRY_EDITORS[removed.section].noun.slice(1)} removed</span>
-          <button type="button" className="toast-action" onClick={onUndo}>
-            Undo
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function Editor({ section, store, mode }) {
   const { resume } = store;
   const hint = mode.hints[section];
-  if (section === "info") return <InfoEditor info={resume.info} onChange={store.setInfo} />;
+  // Position on the printed page: Profile is the header, then the mode's order.
+  const number = String(["info", ...mode.order].indexOf(section) + 1).padStart(2, "0");
+  if (section === "info") return <InfoEditor info={resume.info} onChange={store.setInfo} number={number} />;
   if (ENTRY_EDITORS[section]) {
     return (
       <EntryListEditor
+        key={section}
         config={hint ? { ...ENTRY_EDITORS[section], hint } : ENTRY_EDITORS[section]}
         entries={resume[section]}
         onChange={(index, field, value) => store.updateEntry(section, index, field, value)}
         onAdd={() => store.addEntry(section)}
         onRemove={(index) => store.removeEntry(section, index)}
         onMove={(index, step) => store.moveEntry(section, index, step)}
+        number={number}
       />
     );
   }
@@ -93,6 +81,7 @@ function Editor({ section, store, mode }) {
       {...TAG_EDITORS[section]}
       {...(hint ? { hint } : {})}
       items={resume[section]}
+      number={number}
       onAdd={(text) => store.addTag(section, text)}
       onRemove={(index) => store.removeTag(section, index)}
     />
@@ -110,6 +99,9 @@ function Homepage() {
   const mode = getMode(resume.mode);
   const filled = useMemo(() => filledSections(resume), [resume]);
   const [pages, setPages] = useState(1);
+  // A first resume should fit one page; one or two pages is normal otherwise
+  // (PRODUCT.md). Only length past that norm is flagged.
+  const maxPages = mode.id === "student" ? 1 : 2;
 
   // Ctrl/Cmd+P would print the whole editor; print just the resume instead.
   useEffect(() => {
@@ -133,12 +125,61 @@ function Homepage() {
     [store.choosePalette, store.savePalette, store.removePalette, store.setTheme]
   );
 
-  const clearAll = () => {
-    if (window.confirm("Clear everything on your resume? This can't be undone.")) store.reset();
+  const confirmClear = () => {
+    if (window.confirm("Clear everything on your resume? You can undo it for a few seconds afterwards.")) store.reset();
   };
 
+  // Each audience mode has its own look (tokens scoped by data-mode in app.css).
+  // A pointer switch crossfades the colours for 220ms; the layout never moves.
+  // Arrow keys switch instantly: keyboard actions are never animated.
+  const appRef = useRef(null);
+  const fadeTimer = useRef(0);
+  const modeByKeyboard = useRef(false);
+  const changeMode = useCallback(
+    (id, keyboard) => {
+      modeByKeyboard.current = keyboard;
+      const app = appRef.current;
+      clearTimeout(fadeTimer.current);
+      if (app) {
+        if (keyboard) delete app.dataset.fading;
+        else {
+          app.dataset.fading = "";
+          fadeTimer.current = setTimeout(() => delete app.dataset.fading, 320);
+        }
+      }
+      store.setMode(id);
+    },
+    [store]
+  );
+  useEffect(() => () => clearTimeout(fadeTimer.current), []);
+
+  // Switching audience also re-lays-out the whole sheet. A hard cut reads as a
+  // glitch and a plain crossfade shows two documents overlapping; a short blur
+  // bridges them into one change. Pointer only; opacity only when reduced.
+  const firstMode = useRef(true);
+  useLayoutEffect(() => {
+    if (firstMode.current) {
+      firstMode.current = false;
+      return;
+    }
+    const el = previewRef.current;
+    if (modeByKeyboard.current || !canAnimate(el)) return;
+    el.animate(
+      reducedMotion()
+        ? [{ opacity: 0.4 }, { opacity: 1 }]
+        : [{ opacity: 0.4, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0px)" }],
+      { duration: 280, easing: EASE_OUT }
+    );
+  }, [mode.id]);
+
+  // The browser chrome follows the top bar of the current mode.
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", THEME_COLOR[mode.id] ?? THEME_COLOR.developer);
+  }, [mode.id]);
+
   return (
-    <div className="app">
+    <div className="app" data-mode={mode.id} ref={appRef}>
       <a className="skip-link" href="#editor-panel">
         Skip to editor
       </a>
@@ -146,13 +187,15 @@ function Homepage() {
         theme={resume.theme}
         saved={store.saved}
         themeActions={themeActions}
-        onClear={clearAll}
+        onClear={store.reset}
+        onConfirmClear={confirmClear}
         onPrint={print}
         canPrint={!empty}
       />
       <main className="workspace" data-view={view}>
+        <h1 className="visually-hidden">Resume editor</h1>
         <div className="editor">
-          <ModeSwitch mode={mode.id} onChange={store.setMode} />
+          <ModeSwitch mode={mode.id} onChange={changeMode} />
           <SectionNav active={section} onSelect={setSection} filled={filled} order={mode.order} />
           <div
             className="editor-body"
@@ -166,12 +209,25 @@ function Homepage() {
         </div>
         <section className="preview-pane" aria-label="Resume preview">
           <div className="preview-bar">
-            <span className={pages > 1 ? "page-count is-over" : "page-count"} aria-live="polite">
-              {pages === 1 ? "1 page" : `${pages} pages`}
-            </span>
+            <dl className="preview-facts">
+              <div>
+                <dt>Sheet</dt>
+                <dd>A4, 210 × 297 mm</dd>
+              </div>
+              <div>
+                <dt>Layout</dt>
+                <dd>{mode.layout === "two-column" ? "Two columns" : "One column"}</dd>
+              </div>
+              <div>
+                <dt>Length</dt>
+                <dd className={pages > maxPages ? "page-count is-over" : "page-count"} aria-live="polite">
+                  {pages === 1 ? "1 page" : `${pages} pages`}
+                </dd>
+              </div>
+            </dl>
             <span className="print-hint">
               <Icon name="printer" />
-              To get a PDF, choose “Save as PDF” in the print dialog.
+              For a PDF, choose “Save as PDF” when printing.
             </span>
           </div>
           <Paper onPages={setPages}>
@@ -184,16 +240,10 @@ function Homepage() {
             )}
           </Paper>
         </section>
-        <div className="view-switch" role="group" aria-label="View">
-          <button type="button" aria-pressed={view === "edit"} onClick={() => setView("edit")}>
-            Edit
-          </button>
-          <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")}>
-            Preview
-          </button>
-        </div>
+        <ViewSwitch view={view} onChange={setView} />
       </main>
       <UndoToast removed={store.removed} onUndo={store.undoRemove} onDismiss={store.dismissUndo} />
+      <Tooltips />
     </div>
   );
 }

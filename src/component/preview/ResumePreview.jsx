@@ -77,11 +77,11 @@ function ResumePreview({ resume, ref }) {
       {hasHeader && (
         <header>
           <div className="r-header">
-            {info.photourl && <img className="r-photo" src={info.photourl} alt="" />}
-            <div>
+            <div className="r-ident">
               {info.name && <h1 className="r-name">{info.name}</h1>}
               {info.subtitle && <p className="r-role">{info.subtitle}</p>}
             </div>
+            {info.photourl && <img className="r-photo" src={info.photourl} alt="" />}
           </div>
           {info.userdesc && <p className="r-summary">{info.userdesc}</p>}
         </header>
@@ -89,13 +89,13 @@ function ResumePreview({ resume, ref }) {
       <ContactList info={info} lead={mode.id === "developer" ? "github" : null} />
 
       <div className="r-body">
-        <div className="r-col">
+        <div className="r-col r-main">
           {main.map((id) => (
             <Section key={id} id={id} resume={resume} />
           ))}
         </div>
         {twoCol && (
-          <div className="r-col">
+          <div className="r-col r-side">
             {side.map((id) => (
               <Section key={id} id={id} resume={resume} />
             ))}

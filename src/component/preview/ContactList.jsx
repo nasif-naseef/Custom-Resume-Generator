@@ -19,7 +19,7 @@ function ContactList({ info, lead = null }) {
   return (
     <ul className="r-contacts">
       {present.map(({ key, icon, href, external }) => (
-        <li key={key}>
+        <li key={key} className={key === lead ? "is-lead" : undefined}>
           <a href={href ? href(info[key]) : undefined} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
             <Icon name={icon} />
             {external ? pretty(info[key]) : info[key]}

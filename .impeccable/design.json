@@ -1,0 +1,583 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T12:06:08.175002Z",
+  "title": "Design System: Custom Resume Generator",
+  "extensions": {
+    "colorMeta": {
+      "dev-ink": {
+        "role": "neutral",
+        "displayName": "Dev Ink",
+        "canonical": "#0b0b0b",
+        "tonalRamp": [
+          "#040404",
+          "#070707",
+          "#090909",
+          "#0b0b0b",
+          "#484848",
+          "#858585",
+          "#bbbbbb",
+          "#e7e7e7"
+        ]
+      },
+      "dev-form": {
+        "role": "neutral",
+        "displayName": "Dev Form",
+        "canonical": "#f7f7f7",
+        "tonalRamp": [
+          "#636363",
+          "#949494",
+          "#c6c6c6",
+          "#f7f7f7",
+          "#f9f9f9",
+          "#fbfbfb",
+          "#fdfdfd",
+          "#fefefe"
+        ]
+      },
+      "dev-tray": {
+        "role": "neutral",
+        "displayName": "Grey Tray",
+        "canonical": "#e4e4e4",
+        "tonalRamp": [
+          "#5b5b5b",
+          "#898989",
+          "#b6b6b6",
+          "#e4e4e4",
+          "#ebebeb",
+          "#f2f2f2",
+          "#f7f7f7",
+          "#fcfcfc"
+        ]
+      },
+      "dev-cell-rule": {
+        "role": "neutral",
+        "displayName": "Dev Cell Rule",
+        "canonical": "#9e9e9e",
+        "tonalRamp": [
+          "#3f3f3f",
+          "#5f5f5f",
+          "#7e7e7e",
+          "#9e9e9e",
+          "#b6b6b6",
+          "#cecece",
+          "#e4e4e4",
+          "#f5f5f5"
+        ]
+      },
+      "dev-signal": {
+        "role": "primary",
+        "displayName": "International Orange",
+        "canonical": "#ff5a1f",
+        "tonalRamp": [
+          "#66240c",
+          "#993613",
+          "#cc4819",
+          "#ff5a1f",
+          "#ff8357",
+          "#ffac8f",
+          "#ffd1c0",
+          "#ffeee9"
+        ]
+      },
+      "dev-signal-ink": {
+        "role": "primary",
+        "displayName": "Burnt Orange",
+        "canonical": "#c2410c",
+        "tonalRamp": [
+          "#4e1a05",
+          "#742707",
+          "#9b340a",
+          "#c2410c",
+          "#d17049",
+          "#e0a086",
+          "#eecabb",
+          "#f9ece7"
+        ]
+      },
+      "pro-ink": {
+        "role": "primary",
+        "displayName": "Graphite Ink",
+        "canonical": "#0b0b0c",
+        "tonalRamp": [
+          "#040405",
+          "#070707",
+          "#09090a",
+          "#0b0b0c",
+          "#484849",
+          "#858586",
+          "#bbbbbb",
+          "#e7e7e7"
+        ]
+      },
+      "pro-ink-2": {
+        "role": "neutral",
+        "displayName": "Pro Ink 2",
+        "canonical": "#4b4b50",
+        "tonalRamp": [
+          "#1e1e20",
+          "#2d2d30",
+          "#3c3c40",
+          "#4b4b50",
+          "#78787c",
+          "#a5a5a8",
+          "#cdcdce",
+          "#ededee"
+        ]
+      },
+      "pro-ink-3": {
+        "role": "neutral",
+        "displayName": "Pro Ink 3",
+        "canonical": "#6a6a70",
+        "tonalRamp": [
+          "#2a2a2d",
+          "#404043",
+          "#55555a",
+          "#6a6a70",
+          "#8f8f94",
+          "#b4b4b8",
+          "#d5d5d7",
+          "#f0f0f1"
+        ]
+      },
+      "pro-surface": {
+        "role": "neutral",
+        "displayName": "Pro Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#666666",
+          "#999999",
+          "#cccccc",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "pro-canvas": {
+        "role": "neutral",
+        "displayName": "Pale Canvas",
+        "canonical": "#f4f4f4",
+        "tonalRamp": [
+          "#626262",
+          "#929292",
+          "#c3c3c3",
+          "#f4f4f4",
+          "#f7f7f7",
+          "#fafafa",
+          "#fcfcfc",
+          "#fefefe"
+        ]
+      },
+      "pro-hairline": {
+        "role": "neutral",
+        "displayName": "Pro Hairline",
+        "canonical": "#ebebec",
+        "tonalRamp": [
+          "#5e5e5e",
+          "#8d8d8e",
+          "#bcbcbd",
+          "#ebebec",
+          "#f0f0f1",
+          "#f5f5f6",
+          "#f9f9fa",
+          "#fdfdfd"
+        ]
+      },
+      "pro-hairline-strong": {
+        "role": "neutral",
+        "displayName": "Pro Hairline Strong",
+        "canonical": "#d9d9dc",
+        "tonalRamp": [
+          "#575758",
+          "#828284",
+          "#aeaeb0",
+          "#d9d9dc",
+          "#e2e2e5",
+          "#ececee",
+          "#f4f4f5",
+          "#fbfbfc"
+        ]
+      },
+      "pro-saved": {
+        "role": "neutral",
+        "displayName": "Saved Green",
+        "canonical": "#1a7f37",
+        "tonalRamp": [
+          "#0a3316",
+          "#104c21",
+          "#15662c",
+          "#1a7f37",
+          "#539f69",
+          "#8cbf9b",
+          "#bfdbc7",
+          "#e8f2eb"
+        ]
+      },
+      "stu-ink": {
+        "role": "neutral",
+        "displayName": "Stu Ink",
+        "canonical": "#0a0a0a",
+        "tonalRamp": [
+          "#040404",
+          "#060606",
+          "#080808",
+          "#0a0a0a",
+          "#474747",
+          "#848484",
+          "#bababa",
+          "#e6e6e6"
+        ]
+      },
+      "stu-ink-3": {
+        "role": "neutral",
+        "displayName": "Stu Ink 3",
+        "canonical": "#5e5e5e",
+        "tonalRamp": [
+          "#262626",
+          "#383838",
+          "#4b4b4b",
+          "#5e5e5e",
+          "#868686",
+          "#aeaeae",
+          "#d2d2d2",
+          "#efefef"
+        ]
+      },
+      "stu-form": {
+        "role": "neutral",
+        "displayName": "Stu Form",
+        "canonical": "#f8f8f8",
+        "tonalRamp": [
+          "#636363",
+          "#959595",
+          "#c6c6c6",
+          "#f8f8f8",
+          "#fafafa",
+          "#fcfcfc",
+          "#fdfdfd",
+          "#fefefe"
+        ]
+      },
+      "stu-sage": {
+        "role": "neutral",
+        "displayName": "Sage Desk",
+        "canonical": "#cdd6c6",
+        "tonalRamp": [
+          "#52564f",
+          "#7b8077",
+          "#a4ab9e",
+          "#cdd6c6",
+          "#dae0d4",
+          "#e6eae2",
+          "#f1f4ef",
+          "#fafbf9"
+        ]
+      },
+      "stu-green": {
+        "role": "primary",
+        "displayName": "Garden Green",
+        "canonical": "#1f6b3a",
+        "tonalRamp": [
+          "#0c2b17",
+          "#134023",
+          "#19562e",
+          "#1f6b3a",
+          "#57906b",
+          "#8fb59c",
+          "#c0d6c8",
+          "#e9f0eb"
+        ]
+      },
+      "stu-mint": {
+        "role": "secondary",
+        "displayName": "Soft Mint",
+        "canonical": "#d2e1d8",
+        "tonalRamp": [
+          "#545a56",
+          "#7e8782",
+          "#a8b4ad",
+          "#d2e1d8",
+          "#dde8e2",
+          "#e8f0ec",
+          "#f2f7f4",
+          "#fafcfb"
+        ]
+      },
+      "stu-mint-wash": {
+        "role": "secondary",
+        "displayName": "Mint Wash",
+        "canonical": "#e6efea",
+        "tonalRamp": [
+          "#5c605e",
+          "#8a8f8c",
+          "#b8bfbb",
+          "#e6efea",
+          "#ecf3ef",
+          "#f2f7f4",
+          "#f8fbf9",
+          "#fcfdfd"
+        ]
+      },
+      "stu-tonal": {
+        "role": "secondary",
+        "displayName": "Tonal Mint",
+        "canonical": "#bcd3c4",
+        "tonalRamp": [
+          "#4b544e",
+          "#717f76",
+          "#96a99d",
+          "#bcd3c4",
+          "#cdded3",
+          "#dee9e2",
+          "#ecf3ee",
+          "#f8fbf9"
+        ]
+      },
+      "stu-mint-ink": {
+        "role": "secondary",
+        "displayName": "Mint Ink",
+        "canonical": "#17522c",
+        "tonalRamp": [
+          "#092112",
+          "#0e311a",
+          "#124223",
+          "#17522c",
+          "#517d61",
+          "#8ba896",
+          "#becfc4",
+          "#e8eeea"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger Red",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#480f0c",
+          "#6b1712",
+          "#8f1e18",
+          "#b3261e",
+          "#c65c56",
+          "#d9928e",
+          "#eac2c0",
+          "#f7e9e8"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#666666",
+          "#999999",
+          "#cccccc",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "dev-ui": {
+        "displayName": "Developer UI",
+        "purpose": "All Developer-mode UI text, tabular figures."
+      },
+      "pro-meta": {
+        "displayName": "Professional meta",
+        "purpose": "Tab numbers, indices and page facts in Professional mode."
+      },
+      "stu-title": {
+        "displayName": "Student titles",
+        "purpose": "Section titles, brand and mode names in Student mode."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-developer",
+        "value": "0 1px 2px rgb(0 0 0 / 0.08), 0 12px 32px -16px rgb(0 0 0 / 0.3)",
+        "purpose": "The A4 sheet on the grey tray."
+      },
+      {
+        "name": "sheet-professional",
+        "value": "0 0 0 1px rgb(11 11 12 / 0.04), 0 1px 2px rgb(11 11 12 / 0.04), 0 30px 60px -30px rgb(11 11 12 / 0.18)",
+        "purpose": "The sheet on the pale canvas."
+      },
+      {
+        "name": "sheet-student",
+        "value": "0 1px 2px rgb(38 45 36 / 0.08), 0 28px 56px -28px rgb(38 45 36 / 0.32)",
+        "purpose": "The sheet on the sage desk."
+      },
+      {
+        "name": "pop-professional",
+        "value": "0 0 0 1px rgb(11 11 12 / 0.06), 0 12px 32px -12px rgb(11 11 12 / 0.22), 0 2px 6px -2px rgb(11 11 12 / 0.08)",
+        "purpose": "Popover and toast in Professional mode."
+      },
+      {
+        "name": "cell-student",
+        "value": "0 1px 2px rgb(10 10 10 / 0.04)",
+        "purpose": "Soft lift under Student field groups."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Enter, exit, press feedback and the 220ms mode crossfade."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Things that travel on screen: the mode highlight (240ms), FLIP moves (260ms)."
+      },
+      {
+        "name": "press",
+        "value": "160ms",
+        "purpose": "scale(0.97) on press."
+      },
+      {
+        "name": "popover",
+        "value": "180ms in / 120ms out",
+        "purpose": "Theme popover from its trigger corner."
+      },
+      {
+        "name": "toast",
+        "value": "400ms ease in / 200ms out",
+        "purpose": "Undo toast."
+      },
+      {
+        "name": "tooltip",
+        "value": "500ms delay, 125ms, instant within 400ms",
+        "purpose": "Tooltip warm-up."
+      },
+      {
+        "name": "hold",
+        "value": "2000ms linear / 200ms release",
+        "purpose": "Hold to clear."
+      },
+      {
+        "name": "mode-fade",
+        "value": "220ms",
+        "purpose": "Colour crossfade between mode looks."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "960px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "narrow",
+        "value": "420px"
+      },
+      {
+        "name": "tiny",
+        "value": "360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (Developer)",
+      "kind": "button",
+      "refersTo": "button-primary-developer",
+      "description": "Print / PDF in Developer mode: the orange signal with ink text.",
+      "html": "<button class=\"ds-btn-dev\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"><path d=\"M6 9V2h12v7\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect width=\"12\" height=\"8\" x=\"6\" y=\"14\"/></svg>Print / PDF</button>",
+      "css": ".ds-btn-dev{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:0;border-radius:2px;background:#ff5a1f;color:#0b0b0b;font:600 13.5px 'Public Sans',sans-serif;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 150ms ease}.ds-btn-dev:hover{background:#ff6f3a}.ds-btn-dev:active{transform:scale(0.97);background:#e84a12}.ds-btn-dev:focus-visible{outline:2px solid #0b0b0b;outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button (Professional)",
+      "kind": "button",
+      "refersTo": "button-primary-professional",
+      "description": "Print / PDF in Professional mode: the one black button.",
+      "html": "<button class=\"ds-btn-pro\">Print / PDF</button>",
+      "css": ".ds-btn-pro{height:40px;padding:0 14px;border:0;border-radius:6px;background:#0b0b0c;color:#fff;font:600 13.5px 'Geist Variable',sans-serif;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 150ms ease}.ds-btn-pro:hover{background:#2a2a2d}.ds-btn-pro:active{transform:scale(0.97)}.ds-btn-pro:focus-visible{outline:2px solid #0b0b0c;outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button (Student)",
+      "kind": "button",
+      "refersTo": "button-primary-student",
+      "description": "Print / PDF in Student mode: a green pill.",
+      "html": "<button class=\"ds-btn-stu\">Print / PDF</button>",
+      "css": ".ds-btn-stu{height:40px;padding:0 16px;border:0;border-radius:999px;background:#1f6b3a;color:#fff;font:600 13.5px 'Funnel Sans',sans-serif;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 150ms ease}.ds-btn-stu:hover{background:#1a5c32}.ds-btn-stu:active{transform:scale(0.97)}.ds-btn-stu:focus-visible{outline:2px solid #1f6b3a;outline-offset:2px}"
+    },
+    {
+      "name": "Field cell",
+      "kind": "input",
+      "refersTo": "field-cell-developer",
+      "description": "A form cell: label inside the top edge, shared rules with neighbours.",
+      "html": "<label class=\"ds-cell\"><span>Name</span><input value=\"Jane Doe\"></label>",
+      "css": ".ds-cell{display:flex;flex-direction:column;width:280px;padding:7px 10px 6px;border:1px solid #9e9e9e;background:#fff;font-family:'Public Sans',sans-serif}.ds-cell span{font-size:12px;font-weight:600;color:#3a3a3a}.ds-cell input{border:0;outline:0;font-size:15px;min-height:30px;background:transparent}.ds-cell:focus-within{border-color:#0b0b0b;box-shadow:inset 0 0 0 1px #0b0b0b}"
+    },
+    {
+      "name": "Mode switch",
+      "kind": "custom",
+      "refersTo": "mode-switch",
+      "description": "Three ruled cells; the selection is an inverted copy clipped to the chosen cell (Emil's clip-path tabs).",
+      "html": "<div class=\"ds-mode\"><span>Student</span><span>Professional</span><span>Developer</span><div class=\"ds-mode-on\"><span>Student</span><span>Professional</span><span>Developer</span></div></div>",
+      "css": ".ds-mode{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:420px;border:1px solid #0b0b0b;background:#fff;font:700 14px 'Public Sans',sans-serif}.ds-mode span{padding:18px 10px}.ds-mode>span+span{border-left:1px solid #0b0b0b}.ds-mode-on{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);background:#0b0b0b;color:#fff;clip-path:inset(0 0 0 66.67%);transition:clip-path 240ms cubic-bezier(0.77,0,0.175,1)}.ds-mode:hover .ds-mode-on{clip-path:inset(0 33.33% 0 33.33%)}"
+    },
+    {
+      "name": "Skill chip (Student)",
+      "kind": "chip",
+      "refersTo": "chip-student",
+      "description": "A mint pill for a skill in Student mode.",
+      "html": "<span class=\"ds-chip\">TypeScript <button aria-label=\"Remove\">\u00d7</button></span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:2px;min-height:34px;padding-left:12px;border-radius:999px;background:#e6efea;color:#17522c;font:550 13.5px 'Funnel Sans',sans-serif}.ds-chip button{width:32px;height:32px;border:0;border-radius:999px;background:transparent;color:inherit;cursor:pointer}.ds-chip button:hover{background:#d2e1d8}"
+    },
+    {
+      "name": "Undo toast",
+      "kind": "custom",
+      "refersTo": "undo-toast",
+      "description": "Dark toast with Undo and a linear countdown hairline; swipe down to dismiss.",
+      "html": "<div class=\"ds-toast\"><span>Experience removed</span><button>Undo</button><i></i></div>",
+      "css": ".ds-toast{position:relative;display:flex;align-items:center;gap:20px;min-width:280px;padding:4px 4px 4px 16px;overflow:hidden;border-radius:10px;background:#0b0b0c;color:#fff;font:14px 'Geist Variable',sans-serif}.ds-toast span{flex:1}.ds-toast button{min-height:40px;padding:0 14px;border:0;border-radius:6px;background:rgb(255 255 255/.12);color:#fff;font-weight:700}.ds-toast i{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgb(255 255 255/.4);transform-origin:left;animation:ds-t 6s linear infinite}@keyframes ds-t{to{transform:scaleX(0)}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "One Form, Three Hands",
+    "overview": "The editor is a printed application form: ruled cells with the label inside, numbered sections in print order, and the first question is who the resume is for. That structure is fixed. What changes with the answer is the hand it is filled in: taste-skill's soft hand for Students, Emil's austere hand for Professionals, Impeccable's technical hand for Developers. Every mode is a token set scoped by data-mode; switching never moves the layout. Motion is Emil's everywhere: keyboard actions never animate, reduced motion keeps the fades.",
+    "keyCharacteristics": [
+      "One structure, three token sets; the layout is identical in every mode.",
+      "The form metaphor in every hand: ruled cells, labels inside, print-order numbers on tabs.",
+      "One emphasis colour per mode: orange (Developer), black (Professional), green (Student).",
+      "Motion explains state and never decorates; keyboard is always instant.",
+      "The printed resume has its own template per mode and always wears the user's own colours and font."
+    ],
+    "rules": [
+      {
+        "name": "The One Voice Rule",
+        "body": "Each mode has one emphasis colour, and it marks only the primary action, the current selection and Undo. Nothing decorative uses it.",
+        "section": "colors"
+      },
+      {
+        "name": "The White Cell Rule",
+        "body": "Whatever the mode, the cell you type into is white (#ffffff) and the sheet is white. Mode colour lives around the work, never on it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same Size Rule",
+        "body": "Sizes and line heights are identical in every mode; only family, weight and tracking change. That is what keeps the layout still when the mode changes.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do put every visual difference between modes in the token sets on `.app[data-mode]`; keep markup and sizes shared.",
+      "Do keep keyboard-initiated actions instant, and keep fades under reduced motion.",
+      "Do use Emil's curves only: `cubic-bezier(0.23, 1, 0.32, 1)` for enter, exit and colour, `cubic-bezier(0.77, 0, 0.175, 1)` for things that travel.",
+      "Do keep the printed resume in the user's theme colours and font in every mode."
+    ],
+    "donts": [
+      "Don't change a size, padding or position that frames the work per mode; the layout must not move on switch.",
+      "Don't use a mode's emphasis colour for decoration (The One Voice Rule).",
+      "Don't use `transition: all`, `ease-in`, entrances from `scale(0)` or keyframes on frequently triggered UI.",
+      "Don't bring back the warm-paper editorial look (cream, serif display, ink blue)."
+    ]
+  }
+}
