@@ -253,3 +253,77 @@ career/
   - **LICENSE (required for directory submission):** the owner's choice, not decided here.
   - **Icon (a 512–2048 px square PNG):** to design before the first directory submission, because the first icon saved there sticks.
 - **The GitHub repository keeps its name** until the owner renames it. GitHub redirects the old URL, and the install lines will need updating then.
+
+## Works everywhere: standalone, and as a plugin for any agent (2026-12-06)
+
+The user asked for Shortlist to work on its own *and* as a plugin in any agent CLI (Claude Code, Codex, Gemini CLI, Copilot, Cursor and so on), with any model (NVIDIA NIM, Gemini and others), the way claude-mem does.
+
+### How claude-mem does it
+
+- **One shared core, many thin adapters.**
+  - A local worker (`worker-service.ts`, an HTTP API on 127.0.0.1) does all the work.
+  - Each agent's hooks call `claude-mem hook <agent> <event>`, and an adapter per agent normalises the event (`src/cli/adapters/claude-code.ts`, `codex.ts`, `gemini.ts`, `cursor.ts`, `windsurf.ts`, about 15 in all).
+  - Agents without hooks get **MCP search only** (Copilot CLI, Goose, Roo, Warp, Zed), or a transcript-file watcher.
+- **One manifest per host at the repo root:** `.claude-plugin`, `.codex-plugin`, `.cursor-plugin`, `.agents/plugins`, plus folders for Pi, OpenClaw, Hermes and others.
+- **One installer:** `npx claude-mem install` finds the agents on the machine and asks which ones to set up (`--ide <name>`). It comes with `doctor` and `uninstall`.
+- **Its own model providers,** because its observer must summarise outside the host agent: `ClaudeProvider`, `CodexProvider`, `GeminiProvider`, `OpenRouterProvider`, `OpenAICompatProvider`.
+- **Also standalone:** an `npx claude-mem` CLI, a web viewer, an HTTP API and an SDK.
+
+### What the wider ecosystem gives us for free
+
+- **SKILL.md is an open standard.** The same skill folder is read by Claude Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode, Goose, Zed, Windsurf, Roo and others. The `npx skills add <owner>/<repo>` installer (Vercel) puts skills into about 27 agents. The catch is that frontmatter support varies: `allowed-tools` is ignored by Cursor, Gemini and Codex.
+- **MCP works in every one of those hosts, and in Claude Desktop.**
+- **Per-host packaging:**
+  - Claude Code: `.claude-plugin/marketplace.json`.
+  - Codex: `.agents/plugins/marketplace.json`, then `codex plugin marketplace add owner/repo` and `codex plugin add shortlist@shortlist`. Skills are called as `$shortlist:tailor`.
+  - Gemini CLI (verified in its docs):
+    - `gemini-extension.json` and `GEMINI.md` sit at the extension root, with `skills/<name>/SKILL.md`, an `mcpServers` map using `${extensionPath}`, and `commands/*.toml`.
+    - Install is `gemini extensions install <github-url>`.
+    - Example project: mixpeek/amux-plugins ships Claude, Codex and Gemini from one repo and generates the Gemini files from the shared skills in CI.
+
+### The key difference from claude-mem: we need no model provider of our own
+
+claude-mem runs a second model in the background. **Shortlist doesn't:** the host agent's own model does the writing, and Shortlist provides the skills (judgement), the engine (exact rendering, validation, memory files) and the editor.
+
+So Shortlist works with **whatever model the agent runs**: Codex or OpenCode pointed at NVIDIA NIM (`integrate.api.nvidia.com/v1`, OpenAI-compatible), Gemini CLI on Gemini, Claude Code on Claude, or a local model. There are no API keys, no provider code and no extra cost. It's simpler, and it keeps the "local, no account" promise.
+
+**Deferred (only if users ask):** an `--ai` mode for people with no agent at all, using one OpenAI-compatible provider (which covers NIM, OpenRouter, Ollama and Gemini's OpenAI endpoint) plus Anthropic native. Bring your own key, off by default.
+
+### Architecture: three layers
+
+```
+1. ENGINE (agent-agnostic, no AI)     npm package "shortlist-resume"
+   schema + normaliser (from app/src/resume/model.js), render/pages (headless Chromium + the built app),
+   text (PDF → text), validate, memory ops on career/ (remember, recall, review)
+        │                    │                       │
+2. INTERFACES   CLI (npx shortlist-resume …)   MCP server (… mcp)    web app (app/, no AI)
+        │                    │
+3. AGENT PACKAGING (thin)    shared skills/*/SKILL.md, the single source
+   Claude: .claude-plugin/ · Codex: .agents/plugins/ + .codex-plugin/ · Gemini: gemini-extension.json + GEMINI.md
+   anything else: `npx skills add` (skills) + MCP config · AGENTS.md for agents that read it
+```
+
+**Standalone, with no agent:** the web app plus `npx shortlist-resume render | pages | validate | text | open`.
+
+### Rules that keep the skills portable
+
+1. **Skills call the engine through `npx shortlist-resume …` or MCP tools, never through `${CLAUDE_PLUGIN_ROOT}` paths or `bin/`.** Those exist only in Claude Code, and `bin/` also blocks claude.ai and Cowork.
+2. **Only `name` and `description` in frontmatter.** No `allowed-tools` or other Claude-only keys in shared skills.
+3. **Subagents are optional.** `critique` uses the `recruiter` agent where the host has subagents. Otherwise it does a second pass that reads only the PDF text. Both paths are written in the skill.
+4. **No hooks are required.** claude-mem needs hooks for capture. Our memory is written by the skills themselves, so it works the same in hosts without hooks.
+5. **Neutral wording:** "the agent" and "run this command", not "Claude Code's Bash tool".
+6. **One source, generated copies.** `plugin/skills/` is the source. Gemini needs `skills/` at its extension root, so a script (checked in CI, like amux's `sync-gemini`) writes the Gemini copy, unless a test shows Gemini can point at the subfolder.
+7. **Test on several hosts.** `claude plugin eval` for Claude. For Codex and Gemini, a smoke test that installs the plugin and runs one skill end to end.
+
+### Revised build order
+
+1. ~~Rename and restructure~~ (done).
+2. **Engine and CLI:** `shortlist-resume` with `validate`, `pages`, `render`, `text` and `open`, tested against real PDFs. Usable standalone.
+3. **MCP server** on the same engine: one interface for every agent and for Claude Desktop.
+4. **Skills:** `interview`, `critique` (plus `recruiter`), `render`, written to the portability rules.
+5. **Skills:** `tailor`, `bullets`, `cover-letter`, `track`.
+6. **Career memory:** `remember`, `recall`, `import`.
+7. **Packaging for other hosts:** Codex and Gemini manifests, `AGENTS.md`/`GEMINI.md`, the sync script, `npx skills` support, and `npx shortlist-resume install` (detects agents and offers MCP + skills setup, like claude-mem's installer) with `doctor` and `uninstall`.
+8. **ATS:** `ats-check`, `ats-parser`, `translate`.
+9. **Web app:** open-from-file/URL import, hosting.
+10. **Evals and cross-host smoke tests.**
