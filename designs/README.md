@@ -1,6 +1,8 @@
-# Five redesigns, one per design skill
+# Skill redesigns
 
-Each folder is a complete, standalone copy of the app, redesigned from scratch by one skill running its full flow. All five keep every feature, including the Student / Professional / Developer audience modes. Every screenshot uses the same sample resume (`seed.json`).
+frontend-design was removed after review. Impeccable was chosen as the base for the main app, combined with taste-skill and Emil (see the main app).
+
+Each folder is a complete, standalone copy of the app, redesigned from scratch by one skill running its full flow. All of them keep every feature, including the Student / Professional / Developer audience modes. Every screenshot uses the same sample resume (`seed.json`).
 
 ![Side-by-side comparison](comparison.png)
 
@@ -12,9 +14,8 @@ Columns: desktop (Professional), desktop (Developer), phone editor, printed page
 | [`hallmark/`](hallmark/NOTES.md) | Hallmark | Brutalist | Dealt theme "Brutal": a full-width band of three word cells for the modes, 3px black rules, Libre Franklin 900, numbered section column | sloplint final sweep: 0 FAIL, 0 REFLEX, 0 WARN; finish review "fix", 6 of 7 fixed | 55 ✓ | 2 pages (taller template) |
 | [`taste/`](taste/NOTES.md) | taste-skill | Soft / friendly | Mint and sage, pill buttons, Funnel type, three large mode cards above the sheet | Finish gate **left open**: 19 FAILs after 3 rounds, all website-layout checks (hero, sections, CTA) that don't fit an editor screen; 5 waivers | 55 ✓ | 1 page |
 | [`emil/`](emil/NOTES.md) | emil-design-eng | Luxury / austere | Cool greys, Geist type, a clip-path sliding mode switch, carefully timed motion (popover origin, swipeable undo toast, hold-to-clear) | 35-item checklist, 13 problems found and fixed in the skill's review table | 56 ✓ | 1 page |
-| [`frontend-design/`](frontend-design/NOTES.md) | frontend-design | Playful / bold | "Riso plates": each mode is a spot ink (yellow, blue, pink) that recolours the app; halftone backdrop, Anybody display type | Self-review against every guideline | 55 ✓ | 1 page |
 
-I checked each design's page count in the preview against a real PDF of the sample resume; all five match.
+I checked each design's page count in the preview against a real PDF of the sample resume; all of them match.
 
 ## Run one
 
