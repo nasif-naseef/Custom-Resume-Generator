@@ -60,6 +60,14 @@ describe.each(["student", "professional", "developer"])("%s mode", (mode) => {
     expect(width - edge).toBeGreaterThan(50);
   });
 
+  it("titles the PDF with the person's name, as the editor does", async () => {
+    const out = join(dir, `${mode}-title.pdf`);
+    await render({ ...seed, mode }, { out });
+    const doc = await getDocument({ data: new Uint8Array(readFileSync(out)), verbosity: 0 }).promise;
+    expect((await doc.getMetadata()).info.Title).toBe("Jane Doe");
+    await doc.destroy();
+  });
+
   it("embeds the resume's own font, not a fallback", async () => {
     const out = join(dir, `${mode}-font.pdf`);
     await render({ ...seed, mode }, { out });

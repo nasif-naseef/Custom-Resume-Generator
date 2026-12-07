@@ -76,6 +76,10 @@ export async function render(resume, { out, doc = "resume" } = {}) {
   return withLoadedApp(resume, { doc }, async (page) => {
     const preview = await previewPages(page);
     await page.emulateMedia({ media: "print" });
+    // The PDF's title is the page's title: the same one the editor gives its own
+    // prints ("Jane Doe", "Jane Doe – cover letter"), not "Shortlist".
+    const name = resume.info.name.trim();
+    await page.evaluate((t) => (document.title = t), doc === "letter" ? `${name || "Cover"} – cover letter` : name || "Resume");
     const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
     if (out) await writeFile(out, pdf);
     const printed = await countPdfPages(pdf);

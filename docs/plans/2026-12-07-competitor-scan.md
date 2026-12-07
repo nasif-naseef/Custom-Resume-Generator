@@ -63,3 +63,10 @@ Built straight after round 1, because import without export is half a way out of
 - **Bug caught by the tests:** my first `clean` helper dropped nested objects as "empty text", so `basics` vanished. The export test caught it before the app test did.
 
 **Loop pacing:** the user asked for rounds without the 30-minute wait, so the next rounds run back to back.
+
+## Round 3 (2026-12-07): PDF title
+
+- **Checked first:** the editor titles its prints with the person's name ("Jane Doe", "Jane Doe – cover letter"), but PDFs printed by the engine carried the title "Shortlist". Viewers and recruiters' tools show that title, so a PDF from the plugin looked unfinished next to one from the editor.
+- **Built:** the engine sets the page title before printing, with the editor's own wording. A test reads the title back out of the PDF in all three modes.
+- **Not built, from the same sources:** a custom download file name. The editor's file name already follows the title, and the CLI takes `--out`, so there's nothing missing.
+- **Works offline (OpenResume):** parked. The app is static and local, but a service worker adds a cache that can serve a stale build after a release. That risk needs a versioning plan first.
