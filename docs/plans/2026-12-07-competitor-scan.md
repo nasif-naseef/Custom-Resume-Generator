@@ -1,0 +1,52 @@
+# Competitor scan: ideas worth adapting
+
+A recurring loop: each round looks at open-source resume builders and public pages of hosted ones, filters ideas against the rules below, and builds the best one. The log records every idea, its source, keep or drop, and why.
+
+## Filter rules
+
+An idea is **kept** only if all of these hold:
+
+1. **Local-first.** No server, account, sync, sharing link or AI call inside the web app. The plugin and engine may do more, since they run on the user's machine.
+2. **The preview is the PDF.** No layout feature that the printed page can't match exactly, in all three modes.
+3. **ATS-safe.** Nothing that hides text from the PDF's text layer, or breaks reading order.
+4. **Plain and accessible.** Works with the keyboard, has labels, and adds no settings people must understand before they can start.
+5. **Not done already, and not rejected already** in `docs/plans/` (check the decision logs first).
+6. **Small enough to finish, test and print-check in one round.** Bigger ideas get split, or parked with a note.
+7. **Ideas only.** Never copy code, wording, templates or visual design. OpenResume is AGPL-3.0; the others seen so far are MIT. We adapt ideas and write our own either way.
+
+Ranking among kept ideas: bringing data in and out (no lock-in, nothing retyped) first, then what protects work from loss, then quality of the printed page, then convenience.
+
+## Round 1 (2026-12-07)
+
+**Reach:** GitHub only. flowcv.com, jsonresume.org, enhancv.com and kickresume.com are outside this session's network allowlist, so there is nothing from hosted builders this round. FlowCV's public feature list from the earlier research is in `2026-12-07-flowcv-features.md`.
+
+| Idea | Seen at | Decision | Why |
+|---|---|---|---|
+| Import JSON Resume files | [OpenResume #18](https://github.com/xitanggg/open-resume/issues/18) (top-voted request), [schema](https://github.com/jsonresume/resume-schema/blob/master/schema.json) | **Built** | The format many tools export, so no lock-in. Pure data mapping, no server. Before this, a JSON Resume file failed with "no resume content". |
+| Export as JSON Resume | same | Kept, next | The other half of no lock-in. Needs care with what has no JSON Resume field (custom sections, theme). |
+| Job-ad keyword match in the app | [Reactive Resume README](https://github.com/AmruthPillai/Reactive-Resume) | Kept, parked | Fits (client-side, no AI) and the engine already does it. In the app it needs a design pass (where the ad text lives: on the application?). |
+| PDF title metadata, custom download name | [RenderCV v2.7](https://github.com/rendercv/rendercv/releases), [Reactive Resume v6.1.2](https://github.com/AmruthPillai/Reactive-Resume/releases) | Kept, check | The editor already sets the print document title from the name. Check what the engine's PDFs carry as their title. |
+| Several roles under one employer | [RenderCV #254](https://github.com/rendercv/rendercv/issues/254), [#545](https://github.com/rendercv/rendercv/issues/545) | Kept, parked | Real need (promotions), but it touches the model, the editor and three print layouts. Too big for one round; split it first. |
+| Archive or trash for resumes and applications | Reactive Resume v6.1.0–6.1.2, [#2288](https://github.com/AmruthPillai/Reactive-Resume/issues/2288) | Kept, low | Undo toasts (added today) cover mistakes. Archive is for long lists, which local users rarely have. |
+| Sort entries by date | RenderCV v2.3, Reactive Resume v6.1.2 | Dropped | Dates are free text by design ("Summer 2022"). Sorting would guess wrong; the move buttons already reorder. |
+| Optional headline under the name | RenderCV v2.4 | Dropped | Already there (`info.subtitle`). |
+| Education grade and courses | RenderCV v2.3, JSON Resume schema | Dropped, for now | Fits the existing "achievements" field; the JSON Resume import writes them there. |
+| Custom application stages | Reactive Resume v6.0.8 | Dropped, for now | The five fixed stages keep the filters simple; revisit if people ask. |
+| Entry layout variants (one line, date column…) | Reactive Resume v6.0.8 | Dropped | Each variant must be print-checked in every mode; the three audience modes are the deliberate choice. |
+| Manual page break | [RenderCV #190](https://github.com/rendercv/rendercv/issues/190) | Parked | Paper.jsx computes page breaks; a manual break must agree with the print engine. Needs its own investigation. |
+| Right-to-left page languages | RenderCV v2.6–2.8 | Parked | Valuable, but a large layout job across three modes. |
+| Europass layout | [Reactive Resume #2689](https://github.com/AmruthPillai/Reactive-Resume/issues/2689) | Dropped | A recreation of a specific external template. |
+| Company logos on entries | Reactive Resume #3379 | Dropped | Images from other sites break local-first and add nothing for ATS. |
+| Works offline | OpenResume README | Check | The app is static and local; a service worker would make it work offline. Check the cost next round. |
+
+### Built: JSON Resume import
+
+- **One converter, two doors.** `app/src/resume/jsonresume.js` turns a JSON Resume file into Shortlist's shape, then the normal normaliser runs. The editor's "Open file" and the engine (`validate`, `render`, `ats-check`, MCP tools, `open`) both use it, so the CLI and the app agree. A file with Shortlist's own keys (`info`, `experience`, `format`) is always read as Shortlist's, so detection can't misfire on a hand-edited file.
+- **Keep every fact, print it somewhere sensible.** Fields with no direct match go into the nearest description instead of being dropped: a role's summary becomes its first bullet, a grade and courses go under education, a skill group stays one tag ("Data: SQL, Spark"), publications become a custom section, and an award's issuer and date go into its line. `validate` reports nothing dropped for a normal file.
+- **Dates are written the way the editor writes them** ("2021-03-01" becomes "Mar 2021"), and a role with a start date and no end date is "Present", as JSON Resume defines it.
+- **No pictures from other sites.** `basics.image` is kept only if it's an embedded `data:` image; a URL is dropped, because the app never loads images from elsewhere.
+- **Import always creates a new resume**, named "<person> (imported)", the same rule as backups.
+- **The import-resume skill** reads JSON Resume directly and skips its hand mapping. I didn't run the evals for this one-line skill change; the CLI path it relies on has tests.
+- **Tests:** 5 unit tests for the converter, an app test opening a file through the switcher, and an engine test that `parseResumeText` converts and validates with no changes reported.
+
+**Filter note after round 1:** rule 5 caught two ideas (headline, grade) that looked new but already fit existing fields. Keep checking the model before calling something missing.

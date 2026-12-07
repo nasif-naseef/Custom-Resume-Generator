@@ -1,9 +1,10 @@
-// Reading and checking resume files. A file is either a Shortlist backup
-// ({ format: "shortlist", version, name, resume }) or a bare resume object.
+// Reading and checking resume files. A file is a Shortlist backup
+// ({ format: "shortlist", version, name, resume }), a bare resume object, or a
+// JSON Resume file (jsonresume.org), which is converted on reading.
 // The web app's own normaliser decides what is valid (dist/model.js is built
 // from app/src/resume/model.js), so the CLI and the editor never disagree.
 import { readFile } from "node:fs/promises";
-import { BACKUP_FORMAT, LEGACY_BACKUP_FORMATS, isResumeEmpty, normalizeResume } from "../dist/model.js";
+import { BACKUP_FORMAT, LEGACY_BACKUP_FORMATS, fromJsonResume, isJsonResume, isResumeEmpty, normalizeResume } from "../dist/model.js";
 
 export class ResumeFileError extends Error {}
 
@@ -19,6 +20,14 @@ export function parseResumeText(text) {
     throw new ResumeFileError(`Not valid JSON: ${error.message}`);
   }
   if (!isObject(data)) throw new ResumeFileError("Not a resume: the file must hold a JSON object.");
+  // JSON Resume (jsonresume.org) is converted first; `raw` is the converted
+  // resume, so validate reports only what the converter couldn't place.
+  if (isJsonResume(data)) {
+    const raw = fromJsonResume(data).resume;
+    const resume = normalizeResume(raw);
+    if (isResumeEmpty(resume)) throw new ResumeFileError("The JSON Resume file has no resume content in it.");
+    return { resume, name: "", raw, format: "jsonresume" };
+  }
   const wrapped = data.format === BACKUP_FORMAT || LEGACY_BACKUP_FORMATS.includes(data.format);
   if (!wrapped && typeof data.format === "string") {
     throw new ResumeFileError(`Unknown file format "${data.format}". Expected a Shortlist backup or a bare resume.`);

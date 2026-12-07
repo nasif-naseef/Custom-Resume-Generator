@@ -5,6 +5,7 @@
 
 import { STORAGE_KEY, loadResume, saveResume, clearResume, emptyResume, isResumeEmpty, normalizeResume } from "./model";
 import { getMode } from "./modes";
+import { fromJsonResume, isJsonResume } from "./jsonresume";
 
 export const INDEX_KEY = "resumes:index";
 export const MAIN_ID = "main";
@@ -120,6 +121,12 @@ export function parseBackup(text) {
     throw new Error("That file isn't a resume backup: it isn't valid JSON.");
   }
   if (!isObject(data)) throw new Error("That file isn't a resume backup.");
+  // A JSON Resume file (from another builder or exporter) is read too.
+  if (isJsonResume(data)) {
+    const resume = normalizeResume(fromJsonResume(data).resume);
+    if (isResumeEmpty(resume)) throw new Error("That JSON Resume file has no resume content in it.");
+    return { resume, name: "" };
+  }
   const wrapped = data.format === BACKUP_FORMAT || LEGACY_BACKUP_FORMATS.includes(data.format);
   const resume = normalizeResume(wrapped ? data.resume : data);
   if (isResumeEmpty(resume)) throw new Error("That file has no resume content in it.");

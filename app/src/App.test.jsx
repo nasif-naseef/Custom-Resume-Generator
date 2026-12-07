@@ -465,6 +465,14 @@ test("a backup file opens as a new resume; a bad file explains itself", async ()
   expect(await screen.findByDisplayValue("Sam Lee")).toBeInTheDocument();
   expect(switcher()).toHaveAccessibleName(/imported/i);
   expect(JSON.parse(localStorage.getItem("resumes:index")).items).toHaveLength(2);
+
+  // A JSON Resume file from another builder opens the same way.
+  const jsonResume = { basics: { name: "Ana Costa", label: "Data Engineer" }, work: [{ name: "Fieldwise", position: "Data Engineer", startDate: "2021-03" }] };
+  await user.click(switcher());
+  await user.upload(screen.getByLabelText("Open a resume backup file"), new File([JSON.stringify(jsonResume)], "resume.json", { type: "application/json" }));
+  expect(await screen.findByDisplayValue("Ana Costa")).toBeInTheDocument();
+  expect(switcher()).toHaveAccessibleName(/ana costa \(imported\)/i);
+  expect(JSON.parse(localStorage.getItem("resumes:index")).items).toHaveLength(3);
 });
 
 test("the cover letter reuses the resume's name and prints its own body", async () => {

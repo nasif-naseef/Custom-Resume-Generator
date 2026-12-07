@@ -1,6 +1,6 @@
 ---
 name: import-resume
-description: Turns an existing resume or CV (PDF, Word document, text, or a LinkedIn data export) into a Shortlist resume file, word for word, then proves nothing was lost or added by comparing the two. Use when the user already has a resume and wants it in Shortlist, to edit it, tailor it or print it in a new look.
+description: Turns an existing resume or CV (PDF, Word document, text, a LinkedIn data export, or a JSON Resume file) into a Shortlist resume file, word for word, then proves nothing was lost or added by comparing the two. Use when the user already has a resume and wants it in Shortlist, to edit it, tailor it or print it in a new look.
 ---
 
 <!-- Generated from plugin/skills by scripts/sync-skills.js. Edit the source, then run npm run sync:skills. -->
@@ -23,6 +23,7 @@ An import is a copy, not a rewrite. The user's words go into `resume.json` as th
    - **Word, Pages or similar:** read it with your own tools, or ask the user to save it as PDF or plain text. Keep the text you read: it's the source for step 5.
    - **LinkedIn data export** (a folder or zip of CSV files): `Profile.csv` (name, headline, summary), `Positions.csv` (roles), `Education.csv`, `Skills.csv`, plus `Certifications.csv`, `Languages.csv`, `Projects.csv`, `Honors.csv` and `Volunteering.csv` when present.
    - **Pasted text:** save it as `old-resume.txt` first, so there is a source to compare against.
+   - **JSON Resume file** (a `basics` and `work` object, from another resume builder or exporter): Shortlist reads it directly, so skip the mapping. Validate it as it is, then print it (`render_pdf`) and compare the PDF with the file to show the user what came across.
 2. **Read the format** once (`resume_format`, or `npx -y shortlist-resume format`), and pick the mode from the source's own structure: experience-led is `professional`, education-led is `student`, projects-led with a GitHub link is `developer`. Say which in one line.
 3. **Map every part of the source** to a field. Name, headline, summary and contacts go in `info`. Roles go in `experience`, with each bullet on its own line in `expdesc`. Then `education`, `skills` (one entry per skill), `certificates`, `projects` and `achievements`. Anything with no matching section becomes a custom section with the source's own heading, rather than being dropped. Keep the source's order of entries. Write dates as the source does; a current role's end date is `Present`.
 4. **Write and validate** `resume.json` (`validate_resume`, or `npx -y shortlist-resume validate resume.json`). Fix anything it would drop or change.

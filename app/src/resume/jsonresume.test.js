@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import { formatDate, fromJsonResume, isJsonResume } from "./jsonresume";
+import { normalizeResume, emptyResume } from "./model";
+import { parseBackup } from "./library";
+
+// A JSON Resume file using most of the schema (jsonresume.org, v1).
+const sample = {
+  $schema: "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  basics: {
+    name: "Ana Costa",
+    label: "Data Engineer",
+    email: "ana@example.com",
+    phone: "+351 900 000 000",
+    url: "https://ana.example.dev",
+    summary: "Builds data pipelines that people trust.",
+    image: "https://example.com/photo.jpg",
+    location: { city: "Porto", region: "Norte", countryCode: "PT" },
+    profiles: [
+      { network: "GitHub", username: "anacosta" },
+      { network: "LinkedIn", url: "https://www.linkedin.com/in/ana-costa" },
+    ],
+  },
+  work: [
+    {
+      name: "Fieldwise",
+      position: "Senior Data Engineer",
+      startDate: "2021-03-01",
+      summary: "Owns the ingestion platform.",
+      highlights: ["Cut nightly load time from 6h to 40m", "Moved 200 jobs to Airflow"],
+    },
+    { name: "Northwind", position: "Data Engineer", startDate: "2018-09", endDate: "2021-02" },
+  ],
+  volunteer: [{ organization: "Code Club", position: "Mentor", startDate: "2019", endDate: "2020", summary: "Weekly sessions." }],
+  education: [{ institution: "Universidade do Porto", area: "Informatics", studyType: "MSc", startDate: "2016", endDate: "2018", score: "18/20", courses: ["Databases", "Distributed Systems"] }],
+  awards: [{ title: "Best paper", awarder: "DataConf", date: "2022-05-10", summary: "For the streaming joins paper." }],
+  certificates: [{ name: "Professional Data Engineer", issuer: "Example Cloud", date: "2023-01", url: "https://example.com/cert" }],
+  publications: [{ name: "Streaming joins at scale", publisher: "DataConf", releaseDate: "2022-05", url: "https://example.com/paper", summary: "Joins without the pain." }],
+  skills: [{ name: "Data", keywords: ["SQL", "Spark"] }, { name: "Python" }],
+  languages: [{ language: "Portuguese", fluency: "Native" }, { language: "English", fluency: "Fluent" }],
+  interests: [{ name: "Climbing" }, { name: "Music", keywords: ["piano"] }],
+  references: [{ name: "Rui Lopes", reference: "Ana made our data reliable." }],
+  projects: [{ name: "pipecheck", url: "https://github.com/anacosta/pipecheck", description: "Lints Airflow DAGs.", keywords: ["Python", "Airflow"], highlights: ["300 stars"] }],
+};
+
+describe("JSON Resume import", () => {
+  it("recognises JSON Resume files, and not Shortlist ones", () => {
+    expect(isJsonResume(sample)).toBe(true);
+    expect(isJsonResume({ basics: { name: "A" } })).toBe(true);
+    expect(isJsonResume({ work: [] })).toBe(true);
+    expect(isJsonResume(emptyResume())).toBe(false);
+    expect(isJsonResume({ format: "shortlist", resume: emptyResume() })).toBe(false);
+    expect(isJsonResume({ info: {}, basics: {} })).toBe(false);
+    expect(isJsonResume(null)).toBe(false);
+  });
+
+  it("writes ISO dates the way the editor does", () => {
+    expect(formatDate("2021-03-01")).toBe("Mar 2021");
+    expect(formatDate("2021-12")).toBe("Dec 2021");
+    expect(formatDate("2021")).toBe("2021");
+    expect(formatDate("Summer 2020")).toBe("Summer 2020");
+    expect(formatDate(undefined)).toBe("");
+  });
+
+  it("maps every section, and keeps facts that have no field of their own", () => {
+    const r = normalizeResume(fromJsonResume(sample).resume);
+    expect(r.info).toMatchObject({
+      name: "Ana Costa",
+      subtitle: "Data Engineer",
+      userdesc: "Builds data pipelines that people trust.",
+      contact: "+351 900 000 000",
+      address: "Porto, Norte, PT",
+      github: "https://github.com/anacosta",
+      linkedin: "https://www.linkedin.com/in/ana-costa",
+      portfolio: "https://ana.example.dev",
+      photourl: "", // never a picture from another site
+    });
+    expect(r.experience[0]).toMatchObject({ postname: "Senior Data Engineer", company: "Fieldwise", from: "Mar 2021", to: "Present" });
+    expect(r.experience[0].expdesc.split("\n")).toEqual(["Owns the ingestion platform.", "Cut nightly load time from 6h to 40m", "Moved 200 jobs to Airflow"]);
+    expect(r.experience[1]).toMatchObject({ from: "Sep 2018", to: "Feb 2021" });
+    expect(r.education[0]).toMatchObject({ school: "Universidade do Porto", course: "MSc, Informatics", ach: "Grade: 18/20\nCourses: Databases, Distributed Systems" });
+    expect(r.volunteering[0]).toMatchObject({ role: "Mentor", org: "Code Club", from: "2019", to: "2020" });
+    expect(r.projects[0]).toMatchObject({ name: "pipecheck", tech: "Python, Airflow", desc: "Lints Airflow DAGs.\n300 stars" });
+    expect(r.certificates[0]).toMatchObject({ certified: "Example Cloud", link: "https://example.com/cert", desc: "Jan 2023" });
+    expect(r.skills).toEqual(["Data: SQL, Spark", "Python"]);
+    expect(r.interests).toEqual(["Climbing", "Music (piano)"]);
+    expect(r.achievements).toEqual(["Best paper, DataConf, May 2022: For the streaming joins paper."]);
+    expect(r.languages).toEqual([{ name: "Portuguese", level: "Native" }, { name: "English", level: "Fluent" }]);
+    expect(r.references[0]).toMatchObject({ name: "Rui Lopes", relation: "Ana made our data reliable." });
+    expect(r.custom[0]).toMatchObject({ title: "Publications", entries: [{ title: "Streaming joins at scale", subtitle: "DataConf", from: "May 2022" }] });
+    // Optional sections with content are switched on, so nothing is hidden.
+    expect(r.sections.added).toEqual(expect.arrayContaining(["languages", "volunteering", "interests", "references"]));
+  });
+
+  it("imports through the same door as a backup, and refuses an empty one", () => {
+    const { resume, name } = parseBackup(JSON.stringify(sample));
+    expect(resume.info.name).toBe("Ana Costa");
+    expect(name).toBe("");
+    expect(() => parseBackup(JSON.stringify({ basics: {} }))).toThrow(/no resume content/);
+  });
+
+  it("survives odd values without throwing", () => {
+    const odd = { basics: { name: 5, profiles: "x", location: null }, work: [null, "x", { position: ["a"] }], skills: [{ keywords: "x" }] };
+    expect(() => normalizeResume(fromJsonResume(odd).resume)).not.toThrow();
+    expect(normalizeResume(fromJsonResume(odd).resume).info.name).toBe("5");
+  });
+});

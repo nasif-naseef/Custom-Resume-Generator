@@ -133,7 +133,7 @@ function ResumeSwitcher({ library, currentName }) {
 
         <h2 className="group-title">Backup</h2>
         <p className="arrange-note">
-          Everything stays in this browser. Save a file to keep a copy, or to move a resume to another computer.
+          Everything stays in this browser. Save a file to keep a copy, or to move a resume to another computer. Open file also reads JSON Resume files from other resume builders.
         </p>
         <div className="resume-actions resume-actions-2">
           <button type="button" className="btn btn-secondary" onClick={download}>

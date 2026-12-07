@@ -22,7 +22,7 @@ npx shortlist-resume doctor                   # can this machine print? Node, br
 
 Add `--json` to any command for machine-readable output. Exit codes: `0` ok, `1` failed, `2` usage mistake.
 
-**Resume files:** a Shortlist backup ("Save file" in the editor: `{ "format": "shortlist", "version": 1, "name", "resume" }`) or a bare resume object.
+**Resume files:** a Shortlist backup ("Save file" in the editor: `{ "format": "shortlist", "version": 1, "name", "resume" }`), a bare resume object, or a [JSON Resume](https://jsonresume.org) file from another builder, converted as it is read (`validate` says so).
 
 **A browser for printing:** `render` and `pages` use Chrome, Edge or Chromium. If none is installed, run `npx playwright install chromium`, or set `SHORTLIST_CHROME` to a browser executable. No browser is bundled.
 

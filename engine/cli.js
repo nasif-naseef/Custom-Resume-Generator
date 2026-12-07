@@ -37,7 +37,8 @@ Options:
   -h, --help      Show this help
   -v, --version   Show the version
 
-A resume file is a Shortlist backup ("Save file" in the editor) or a bare resume object.
+A resume file is a Shortlist backup ("Save file" in the editor), a bare resume object,
+or a JSON Resume file (jsonresume.org), which is converted as it is read.
 render and pages need Chrome, Edge, or Chromium (npx playwright install chromium),
 or SHORTLIST_CHROME set to a browser executable.`;
 
@@ -93,7 +94,7 @@ try {
 
   if (command === "validate") {
     const result = await lib.validateFile(file);
-    const lines = [`✔ ${file} is a valid resume (${result.format === "backup" ? "Shortlist backup" : "bare resume"}, ${result.mode} mode${result.person ? `, ${result.person}` : ""}).`];
+    const lines = [`✔ ${file} is a valid resume (${{ backup: "Shortlist backup", jsonresume: "JSON Resume, converted" }[result.format] ?? "bare resume"}, ${result.mode} mode${result.person ? `, ${result.person}` : ""}).`];
     if (result.changes.length) {
       lines.push(`  The app would change ${plural(result.changes.length, "value")}:`);
       for (const c of result.changes) {

@@ -22,6 +22,14 @@ describe("parseResumeText", () => {
     }
   });
 
+  it("reads a JSON Resume file, converted, and validates cleanly", () => {
+    const file = { basics: { name: "Ana Costa", email: "ana@example.com" }, work: [{ name: "Fieldwise", position: "Data Engineer", startDate: "2021-03", highlights: ["Cut load time by 80%"] }] };
+    const { resume, format, raw } = parseResumeText(JSON.stringify(file));
+    expect(format).toBe("jsonresume");
+    expect(resume.experience[0]).toMatchObject({ postname: "Data Engineer", company: "Fieldwise", from: "Mar 2021", to: "Present", expdesc: "Cut load time by 80%" });
+    expect(changes(raw, resume)).toEqual([]);
+  });
+
   it("explains what's wrong with a bad file", () => {
     expect(() => parseResumeText("{nope")).toThrow(ResumeFileError);
     expect(() => parseResumeText("{nope")).toThrow(/Not valid JSON/);

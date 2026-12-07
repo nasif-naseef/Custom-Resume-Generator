@@ -15,7 +15,7 @@ import { atsCheck } from "./ats.js";
 import { compareContent, contentOf, readContent } from "./compare.js";
 
 const source = {
-  path: z.string().optional().describe("Path to a resume file (Shortlist backup or bare resume JSON). Relative to the project folder."),
+  path: z.string().optional().describe("Path to a resume file (Shortlist backup, bare resume JSON, or JSON Resume). Relative to the project folder."),
   resume: z.record(z.any()).optional().describe("The resume (or backup) object itself, instead of a path."),
 };
 
