@@ -178,3 +178,12 @@ Ran axe-core (wcag2a, wcag2aa, wcag21aa, best-practice) on the built app in head
 **Limits of the check:** axe finds about a third of real problems. It can't judge focus order, a sensible reading order or whether the labels make sense. Those were checked by hand in earlier rounds (critique pass in step 12). Re-run the sweep after any big UI change.
 
 **Filter note:** an automated sweep is cheap and finds the things competitors list as "accessibility fixes"; run it each time the editor changes shape instead of waiting for a dedicated round.
+
+## Round 10: keep-together (already done) and `match` in the CLI
+
+| Idea | Verdict |
+|---|---|
+| Keep an entry or bullet whole across a page break, and a heading with its first entry (Reactive Resume `keepTogether`, RenderCV `allow_page_break`) | Already done, and the earlier "parked" note was stale: `resumestyling.css` sets `break-inside: avoid` on entries, bullets and the header and `break-after: avoid` on headings, for print and for the pagination measurer. Only a user-facing toggle is missing, and long entries are better split than pushed whole, so no toggle. |
+| Keyword match from the command line | Built: `shortlist-resume match resume.json ad.txt` uses the app's own `adTerms`/`matchTerms` (exported through `model-entry.js`, so there is one definition), prints what the resume has and lacks, `--json` for agents. Always exits 0: a missing term is advice, not an error. Test in `cli.test.js`. |
+
+**Filter note:** before parking an idea, grep the CSS and model for it. Two "parked" items (keep-together, and part of hide-icons) turned out to be done or pointless.

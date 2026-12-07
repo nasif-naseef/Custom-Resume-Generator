@@ -29,3 +29,4 @@ export { BACKUP_FORMAT, LEGACY_BACKUP_FORMATS } from "../../app/src/resume/libra
 export { MODES } from "../../app/src/resume/modes.js";
 export { fromJsonResume, isJsonResume, toJsonResume } from "../../app/src/resume/jsonresume.js";
 export { weakColors } from "../../app/src/resume/contrast.js";
+export { adTerms, matchTerms } from "../../app/src/resume/keywords.js";

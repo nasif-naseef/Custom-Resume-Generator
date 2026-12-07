@@ -20,6 +20,8 @@ Commands:
   render <resume.json>     Print the PDF through the Shortlist app (--out cv.pdf)
   text <cv.pdf>            Extract the text from a PDF, as an ATS parser reads it
   ats-check <resume.json>  Print it and check what an ATS parser would read (--keywords)
+  match <resume.json> <ad.txt>
+                           Which names and repeated words in a job ad the resume has, and which it lacks
   compare <source> <target>
                            What the target lost from the source, and numbers or names it
                            added: an old CV (PDF or text) against its import, or a master
@@ -79,12 +81,13 @@ if (opts.help || !command || command === "help") {
   console.log(HELP);
   process.exit(command || opts.help ? 0 : 2);
 }
-const COMMANDS = ["validate", "pages", "fit", "render", "text", "ats-check", "compare", "export", "open", "format", "example", "mcp", "doctor"];
+const COMMANDS = ["validate", "pages", "fit", "render", "text", "ats-check", "match", "compare", "export", "open", "format", "example", "mcp", "doctor"];
 const NO_FILE = ["format", "example", "mcp", "doctor"]; // example takes an optional mode instead
 if (!COMMANDS.includes(command)) usage(`Unknown command "${command}".`);
 if (!file && !NO_FILE.includes(command)) usage(`${command} needs a file.`);
 if (["format", "mcp", "doctor"].includes(command) && file) usage(`Unexpected argument "${file}".`);
-const [target, ...rest] = command === "compare" ? extra : [undefined, ...extra];
+const [target, ...rest] = command === "compare" || command === "match" ? extra : [undefined, ...extra];
+if (command === "match" && !target) usage("match needs two files: the resume, then the job ad as a text file.");
 if (command === "compare" && !target) usage("compare needs two files: the source, then the target.");
 if (rest.length) usage(`Unexpected argument "${rest[0]}".`);
 
@@ -169,6 +172,17 @@ try {
     ].join("\n");
     print(human, { file, ...result });
     if (!result.ok) process.exitCode = 1;
+  }
+
+  if (command === "match") {
+    const { resume } = await lib.readResumeFile(file);
+    const { adTerms, matchTerms } = await import("./dist/model.js");
+    const result = matchTerms(adTerms(readFileSync(target, "utf8")), resume);
+    const list = (found) => result.terms.filter((t) => t.found === found).map((t) => t.term).join(", ");
+    const human = result.total
+      ? [`${result.found} of ${plural(result.total, "term")} from the ad appear in the resume.`, `Has: ${list(true) || "none"}`, `Lacks: ${list(false) || "none"}`, "Add a missing term only where it is true of the person's work."].join("\n")
+      : "No names or repeated words found in the ad. Is it the full text?";
+    print(human, { resume: file, ad: target, ...result });
   }
 
   if (command === "compare") {

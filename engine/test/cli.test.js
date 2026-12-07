@@ -44,4 +44,16 @@ describe("shortlist-resume CLI", () => {
     expect(result.stderr).toMatch(/No such file/);
     expect(JSON.parse(run("validate", "/no/such.json", "--json").stdout)).toMatchObject({ ok: false });
   });
+
+  it("matches a job ad against a resume, listing what it has and lacks", async () => {
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const ad = `${mkdtempSync(`${tmpdir()}/ad-`)}/ad.txt`;
+    writeFileSync(ad, "We use Kafka and Zorblax daily. Kafka matters. Kafka!");
+    const result = JSON.parse(run("match", seed, ad, "--json").stdout);
+    const status = Object.fromEntries(result.terms.map((t) => [t.term, t.found]));
+    expect(status.Zorblax).toBe(false);
+    expect(result.total).toBe(result.terms.length);
+    expect(run("match", seed).status).toBe(2);
+  });
 });
