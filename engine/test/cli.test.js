@@ -56,4 +56,13 @@ describe("shortlist-resume CLI", () => {
     expect(result.total).toBe(result.terms.length);
     expect(run("match", seed).status).toBe(2);
   });
+
+  it("writes only the kind of file a command makes", () => {
+    const render = run("render", seed, "--out", "/tmp/shortlist-should-not-exist.sh");
+    expect(render.status).toBe(1);
+    expect(render.stderr).toMatch(/must be written to a \.pdf file/);
+    const exported = run("export", seed, "--out", "/tmp/shortlist-should-not-exist.txt");
+    expect(exported.status).toBe(1);
+    expect(exported.stderr).toMatch(/must be written to a \.json file/);
+  });
 });

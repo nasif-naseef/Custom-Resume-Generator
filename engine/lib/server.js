@@ -30,10 +30,29 @@ export function serveApp({ inject = "", port = 0 } = {}) {
   } catch {
     throw new Error("The web app isn't built into this package (dist/app). From the repo, run: npm run build:engine");
   }
-  const server = createServer(async (req, res) => {
+  let allowedHosts = new Set();
+  const server = createServer((req, res) => {
+    // A bad request must never take the server down.
+    handle(req, res).catch(() => {
+      if (!res.headersSent) res.writeHead(400);
+      res.end();
+    });
+  });
+  async function handle(req, res) {
+    // Only answer requests addressed to this machine by its own name. A web page
+    // that rebinds its domain to 127.0.0.1 would arrive with another Host header
+    // and could otherwise read the resume `open` hands over.
+    if (!allowedHosts.has(String(req.headers.host).toLowerCase())) {
+      res.writeHead(421).end();
+      return;
+    }
     const url = new URL(req.url, "http://localhost");
     // Resolve inside APP_DIR only: no "..", no absolute paths.
     let file = normalize(join(APP_DIR, decodeURIComponent(url.pathname)));
+    if (file.includes("\0")) {
+      res.writeHead(400).end();
+      return;
+    }
     if (file !== APP_DIR && !file.startsWith(APP_DIR + sep)) {
       res.writeHead(403).end();
       return;
@@ -44,6 +63,7 @@ export function serveApp({ inject = "", port = 0 } = {}) {
       return;
     }
     const type = TYPES[extname(file)] || "application/octet-stream";
+    res.setHeader("x-content-type-options", "nosniff");
     if (inject && file === join(APP_DIR, "index.html")) {
       const html = (await readFile(file, "utf8")).replace("<head>", `<head>${inject}`);
       res.writeHead(200, { "content-type": type, "cache-control": "no-store" }).end(html);
@@ -51,11 +71,12 @@ export function serveApp({ inject = "", port = 0 } = {}) {
     }
     res.writeHead(200, { "content-type": type });
     createReadStream(file).pipe(res);
-  });
+  }
   return new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(port, "127.0.0.1", () => {
       const { port: actual } = server.address();
+      allowedHosts = new Set([`127.0.0.1:${actual}`, `localhost:${actual}`]);
       resolve({ url: `http://127.0.0.1:${actual}/`, close: () => new Promise((done) => server.close(done)) });
     });
   });

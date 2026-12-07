@@ -145,7 +145,8 @@ try {
   if (command === "export") {
     const text = await lib.exportJsonResume(file);
     if (opts.out) {
-      writeFileSync(opts.out, text);
+      const { checkOut } = await import("./lib/out.js");
+      writeFileSync(checkOut(opts.out, ".json", "The JSON Resume file"), text);
       print(`✔ Wrote ${opts.out} (JSON Resume). Custom sections, the look and the cover letter aren't part of that format.`, { file, out: opts.out });
     } else {
       process.stdout.write(text);

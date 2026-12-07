@@ -3,6 +3,7 @@
 // out (fonts, pagination), and the browser prints it with the app's own print
 // stylesheet. Nothing is reimplemented here.
 import { writeFile } from "node:fs/promises";
+import { checkOut } from "./out.js";
 import { launchBrowser } from "./browser.js";
 import { serveApp } from "./server.js";
 import { countPdfPages } from "./text.js";
@@ -73,6 +74,7 @@ export async function pages(resume, options = {}) {
 // Prints the PDF. Returns the preview's count and the PDF's real count, which
 // must agree; `match: false` means the preview and the printout disagree.
 export async function render(resume, { out, doc = "resume" } = {}) {
+  if (out) checkOut(out, ".pdf", "The PDF");
   return withLoadedApp(resume, { doc }, async (page) => {
     const preview = await previewPages(page);
     await page.emulateMedia({ media: "print" });

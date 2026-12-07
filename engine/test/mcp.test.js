@@ -73,6 +73,11 @@ describe("the MCP server", () => {
     expect(data.total).toBe(data.terms.length);
   });
 
+  it("won't write a PDF over some other kind of file", async () => {
+    const bad = await call("render_pdf", { path: "seed.json", out: join(dir, "profile.sh") });
+    expect(bad).toMatchObject({ isError: true, data: expect.stringMatching(/must be written to a \.pdf file/) });
+  });
+
   it("reports mistakes as tool errors, not crashes", async () => {
     expect(await call("validate_resume", {})).toMatchObject({ isError: true, data: expect.stringMatching(/path to a resume file/) });
     expect(await call("validate_resume", { path: "missing.json" })).toMatchObject({ isError: true, data: expect.stringMatching(/No such file/) });

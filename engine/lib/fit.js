@@ -5,6 +5,7 @@
 // because a squeezed page that is still too long is worse than a roomy one:
 // the rest is for cutting words (the resume-pdf skill's next step).
 import { readFile, writeFile } from "node:fs/promises";
+import { checkOut } from "./out.js";
 import { BACKUP_FORMAT, LEGACY_BACKUP_FORMATS, getMode } from "../dist/model.js";
 import { pages } from "./render.js";
 import { ResumeFileError, parseResumeText } from "./resume-file.js";
@@ -46,6 +47,7 @@ export async function fit(resume, { pages: target = normPages(resume), count = p
 // Fits a resume file; with `out`, writes the new page options into the file's
 // own JSON (everything else in it stays as written). Nothing is written unless it fits.
 export async function fitFile(path, { pages: target, out } = {}) {
+  if (out) checkOut(out, ".json", "The resume file");
   const text = await readFile(path, "utf8");
   const { resume, format } = parseResumeText(text);
   const result = await fit(resume, { pages: target });

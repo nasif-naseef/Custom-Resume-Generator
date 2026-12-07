@@ -170,4 +170,29 @@ describe("open", () => {
       await server.close();
     }
   });
+
+  it("answers bad requests without going down, and only to its own host name", async () => {
+    const server = await openInEditor(seedPath, { launch: false });
+    const { request } = await import("node:http");
+    const get = (path, host) =>
+      new Promise((resolve, reject) => {
+        const { port } = new URL(server.url);
+        request({ host: "127.0.0.1", port, path, headers: host ? { host } : {} }, (res) => {
+          res.resume();
+          res.on("end", () => resolve(res.statusCode));
+        })
+          .on("error", reject)
+          .end();
+      });
+    try {
+      expect(await get("/%E0%A4%A")).toBe(400); // a broken %-escape used to crash the process
+      expect(await get("/index.html%00.png")).toBe(400);
+      expect(await get("/", "evil.example.com")).toBe(421); // DNS rebinding: wrong Host
+      expect(await get("/", "localhost:1")).toBe(421);
+      expect(await get("/")).toBe(200); // still up, and the real name works
+      expect((await fetch(server.url)).headers.get("x-content-type-options")).toBe("nosniff");
+    } finally {
+      await server.close();
+    }
+  });
 });

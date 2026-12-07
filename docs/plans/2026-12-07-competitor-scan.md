@@ -291,3 +291,18 @@ Fed `parseBackup` (backup, JSON Resume and bare resume), `parseApplications` and
 | UTF-16 files | Not handled: the browser reads the file as text and Node's `readFile("utf8")` would garble it; rare, and the error message is clear. |
 
 **Filter note:** imports are an attack surface even in a local-only app, because a resume file is something people email to each other. Every field that becomes a link, image or style should pass the same safe check.
+
+## Round 19: the engine's attack surface from emailed files
+
+`shortlist-resume open <file>` serves the app on 127.0.0.1 with the file's text in the page; the MCP server and CLI write files named by their arguments (an agent may be reading a file someone else wrote).
+
+| Finding | Verdict |
+|---|---|
+| **A malformed URL crashed the `open` server.** `decodeURIComponent` throws on `/%E0%A4%A`, in an async handler with no catch, and an unhandled rejection ends Node. Any page open in the browser could send it (a no-cors request to the port). A `%00` in the path did the same through `statSync`. | **Fixed:** the handler is wrapped (a bad request gets 400), NUL bytes are refused. Test sends both and checks the server is still up. |
+| **DNS rebinding:** a web page that rebinds its own domain to 127.0.0.1 could read the page, including the resume handed over in it. | **Fixed:** only requests whose `Host` is `127.0.0.1:<port>` or `localhost:<port>` are answered (421 otherwise). Test sends a wrong Host. Also `X-Content-Type-Options: nosniff`. |
+| Path traversal, binding | Already safe (resolved inside the app folder, 403 outside; listens on 127.0.0.1 only; tested since round 5). |
+| Handoff text breaking out of the injected script | Already safe: `JSON.stringify` plus escaping `<` (covers `</script>` and `<!--`); U+2028/2029 are legal in modern JavaScript strings. |
+| **`--out` or an MCP `out` could overwrite any file** with PDF or JSON bytes (`render_pdf out: ~/.bashrc`), which a prompt-injected agent could ask for. | **Fixed:** `render` only writes `.pdf`, `fit --out` and `export --out` only `.json` (`lib/out.js`). Not a sandbox: a `.pdf` or `.json` elsewhere can still be overwritten, and confining to the project folder would break legitimate use (a CV in another folder). The agent host's own permission prompt is the layer for that. Tests: library, CLI, MCP. |
+| MCP read paths outside the project | Left as is, same reason: reading what the user points at is the tool's job. |
+
+**Filter note:** for a local tool, "who can reach this?" matters as much as "what does it do?": a localhost port is reachable by every web page the user opens.
