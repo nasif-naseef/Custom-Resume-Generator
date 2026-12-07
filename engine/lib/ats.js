@@ -5,7 +5,7 @@
 // critique skill.
 import { render } from "./render.js";
 import { extractText, listFonts } from "./text.js";
-import { CUSTOM_EDITOR, ENTRY_EDITORS, FONT_OPTIONS, getMode, strings, stripInline, visibleSections } from "../dist/model.js";
+import { CUSTOM_EDITOR, ENTRY_EDITORS, FONT_OPTIONS, getMode, strings, stripInline, visibleSections, weakColors } from "../dist/model.js";
 
 const ENTRY_DATES = new Set(["experience", "education", "volunteering"]);
 // The line under an entry's title, and its bullets or description, per section.
@@ -175,6 +175,22 @@ export function analyze(resume, { pages, fonts, pageCount }, { keywords = [] } =
         hidden.length === 1 ? "A link's address isn't in the PDF text" : `${hidden.length} links' addresses aren't in the PDF text`,
         hidden.slice(0, 6).map((l) => `${l.where}: ${l.address}`).join("\n") + (hidden.length > 6 ? `\n…and ${hidden.length - 6} more` : ""),
         "A parser reads the text, not the click target, and a printed copy loses it. Where it matters, write the address in the description or the link text (a short one, like github.com/you/project)."
+      )
+    );
+  }
+
+  // 4c. Colours: the name and headings (primary) and the rules and links
+  //     (accent) must stay readable on white, on screen and on a grey photocopy.
+  //     The built-in palettes pass; colours picked by hand or set in a file may not.
+  const weak = weakColors(resume.theme);
+  if (weak.length) {
+    checks.push(
+      check(
+        "contrast",
+        "warn",
+        weak.length === 1 ? "A theme colour is weak on white" : "Theme colours are weak on white",
+        weak.map((w) => `${w.which === "primary" ? "primary (name, headings)" : "secondary (rules, links)"} ${resume.theme[w.which]}: ${w.ratio} : 1, needs ${w.min} : 1`).join("\n"),
+        `Use a darker colour: ${weak.map((w) => `${w.which} ${w.fix}`).join(", ")} keeps the hue and passes. Or pick one of the built-in palettes.`
       )
     );
   }

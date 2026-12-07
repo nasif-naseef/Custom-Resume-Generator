@@ -106,3 +106,17 @@ Built straight after round 1, because import without export is half a way out of
 - **Skill and eval:** resume-pdf step 3 now runs `fit_to_pages` first. The eval `pdf-fit-one-page` still scores 1.00 with the plugin against 0.50 without (the same as before). A mock for the tool was added to the eval mocks.
 
 **Not done from this idea:** a "fit" button in the editor. The editor already shows the page count live and has the three options in one panel; a button would be a fourth way to do the same thing. Revisit if people ask.
+
+## Round 6 (2026-12-07): contrast of custom colours
+
+**Idea:** a WCAG contrast check that suggests the nearest passing colour (CVAurum's contrast checker, seen in round 4). Our palettes were built to pass, but the two colour pickers and any resume file take free-form colours, which nothing checked.
+
+**Built:**
+- **`app/src/resume/contrast.js`**, pure functions with unit tests: reads hex and `rgb()` colours, measures the contrast against the white page with the WCAG formula (checked against the reference values 21:1 for black and the well-known 4.54:1 for `#767676`), and proposes a darker version that keeps the hue, by mixing toward black in 4% steps.
+- **What each colour must reach, by what it does on the page:** the primary colours the name and headings, which are text: 4.5:1. The accent colours rules, bullets and link underlines: 3:1, the same bar the built-in palettes were held to (see the note above `DEFAULT_PALETTE`). Colours it can't read (names, `hsl()`) aren't judged: no guess is better than a wrong warning.
+- **In the editor:** under the custom colour pickers, a plain sentence with the ratio and a "Darken it" button, one per weak colour. It doesn't stop anyone from using a pale colour; it says what the cost is.
+- **In the engine:** `ats-check` has a `contrast` warning with the same numbers and the fix colours, so an agent that sets colours in a file hears about it. The three examples and all nine palettes stay quiet.
+
+**Found on the way, and fixed:** at 390px the Theme panel opened 56px off the left edge, with or without this change. It lined up its right edge with the Theme button, which on a phone is nowhere near the right edge, so a 344px panel started at x = -56 and its palette swatches were cut off. `panelRight` now keeps it 8px inside the window; checked at 1440, 768, 390 and 320px. Lesson for the filter: the 390px check in AGENTS.md catches things that tests in jsdom can't, since jsdom has no layout. New UI gets looked at in a real browser at both widths.
+
+**Dropped from the same source:** PDF/UA tagging (Chromium's print tagging isn't ours to control), and per-ATS vendor scores (see round 4).

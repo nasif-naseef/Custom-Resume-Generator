@@ -72,6 +72,17 @@ describe("ATS analysis (on given text)", () => {
     expect(analyze(copy, { ...base, pages: [printed] }).checks.find((c) => c.id === "links")).toBeUndefined();
   });
 
+  it("warns about theme colours that are weak on white, with a fix, and stays quiet for the built-in palettes", () => {
+    expect(analyze(resume, { ...base, pages: [cleanText(resume)] }).checks.find((c) => c.id === "contrast")).toBeUndefined();
+    const pale = { ...resume, theme: { ...resume.theme, primary: "#f4a261", secondary: "#e9f5ff" } };
+    const result = analyze(pale, { ...base, pages: [cleanText(pale)] });
+    const contrast = result.checks.find((c) => c.id === "contrast");
+    expect(contrast.status).toBe("warn");
+    expect(contrast.detail).toMatch(/primary \(name, headings\) #f4a261: \d\.\d : 1, needs 4\.5 : 1/);
+    expect(contrast.fix).toMatch(/primary #[0-9a-f]{6}/);
+    expect(result.ok).toBe(true);
+  });
+
   it("warns about length and substituted fonts", () => {
     const result = analyze(resume, { pages: [cleanText(resume)], fonts: ["DejaVuSans"], pageCount: 3 });
     expect(statusOf(result, "length")).toBe("warn");

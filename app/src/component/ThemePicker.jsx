@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from "react";
 import { DEFAULT_PALETTE, FONT_OPTIONS, PALETTE_NAMES } from "../resume/model";
 import { Icon } from "./icons";
 import { LANGUAGES } from "../resume/i18n";
+import { weakColors } from "../resume/contrast";
 
 const FONTS = FONT_OPTIONS;
 
@@ -62,6 +63,16 @@ function paletteName(index) {
 // Uses the native popover attribute: light-dismiss and Escape come for free.
 // It scales out of its trigger: the panel hangs from the trigger's right edge
 // with transform-origin top right. Opened from the keyboard, it appears at once.
+// The panel lines its right edge up with the Theme button, but never leaves the
+// window: on a phone the button is far from the right edge, and a panel as wide
+// as the screen would start off-screen. 344 is the panel's width in app.css.
+const PANEL_WIDTH = 344;
+const EDGE = 8;
+export function panelRight(viewportWidth, buttonRight) {
+  const width = Math.min(PANEL_WIDTH, viewportWidth - 2 * EDGE);
+  return Math.max(EDGE, Math.min(viewportWidth - buttonRight, viewportWidth - EDGE - width));
+}
+
 function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, onThemeChange }) {
   const id = useId();
   const panelId = `theme-${id}`;
@@ -75,7 +86,7 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
     const place = (e) => {
       if (e.newState !== "open" || !triggerRef.current) return;
       const r = triggerRef.current.getBoundingClientRect();
-      panel.style.right = `${Math.max(8, window.innerWidth - r.right)}px`;
+      panel.style.right = `${panelRight(window.innerWidth, r.right)}px`;
     };
     panel.addEventListener("beforetoggle", place);
     return () => panel.removeEventListener("beforetoggle", place);
@@ -165,6 +176,18 @@ function ThemePicker({ theme, onChoosePalette, onSavePalette, onRemovePalette, o
             </span>
           </label>
         </div>
+        {weakColors(theme).map((w) => (
+          <p key={w.which} className="color-warn" role="status">
+            <span>
+              {w.which === "primary"
+                ? `The primary colour is hard to read on white (${w.ratio} : 1). Text needs ${w.min} : 1.`
+                : `The accent colour is faint on white (${w.ratio} : 1). Rules and links need ${w.min} : 1.`}
+            </span>
+            <button type="button" className="btn btn-secondary" onClick={() => onThemeChange({ [w.which]: w.fix, activeIndex: -1 })}>
+              Darken it
+            </button>
+          </p>
+        ))}
         {isCustom && (
           <button
             type="button"

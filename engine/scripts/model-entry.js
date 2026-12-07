@@ -28,3 +28,4 @@ export { stripInline } from "../../app/src/resume/inlineText.js";
 export { BACKUP_FORMAT, LEGACY_BACKUP_FORMATS } from "../../app/src/resume/library.js";
 export { MODES } from "../../app/src/resume/modes.js";
 export { fromJsonResume, isJsonResume, toJsonResume } from "../../app/src/resume/jsonresume.js";
+export { weakColors } from "../../app/src/resume/contrast.js";

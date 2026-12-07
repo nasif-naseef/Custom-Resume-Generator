@@ -2870,3 +2870,27 @@ textarea.input {
   width: 100%;
   margin-top: 8px;
 }
+
+/* Custom colours that are weak on the white page: say so, with a one-click fix. */
+.color-warn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--cell-rule);
+  border-radius: var(--radius);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.color-warn .btn {
+  flex: none;
+  min-height: 32px;
+  padding-inline: 10px;
+  font-size: 12px;
+}
+.color-warn + .btn-block {
+  margin-top: 8px;
+}

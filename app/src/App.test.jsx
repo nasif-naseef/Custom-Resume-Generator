@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, test, expect, vi } from "vitest";
 import App from "./App";
+import { panelRight } from "./component/ThemePicker";
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
@@ -371,6 +372,26 @@ test("page options change the resume and are saved", async () => {
   expect(preview().querySelector(".r-zoom").style.zoom).toBe("1.07");
   const { theme } = JSON.parse(localStorage.getItem("resume:v2"));
   expect(theme).toMatchObject({ align: "center", margins: "narrow", size: "large", spacing: "relaxed", photo: "auto" });
+});
+
+test("a custom colour that's weak on white says so and can be darkened", async () => {
+  localStorage.setItem("resume:v2", JSON.stringify({ info: { name: "Jane" }, theme: { primary: "#f4a261", secondary: "#34678c", activeIndex: -1 } }));
+  const user = userEvent.setup();
+  render(<App />);
+  const warning = screen.getByText(/primary colour is hard to read on white/i, { selector: "span" });
+  expect(warning).toHaveTextContent(/4\.5 : 1/);
+  expect(screen.queryByText(/accent colour is faint/i)).not.toBeInTheDocument(); // #34678c passes
+  await user.click(screen.getByRole("button", { name: "Darken it", hidden: true }));
+  expect(screen.queryByText(/primary colour is hard to read/i)).not.toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem("resume:v2")).theme.primary).toMatch(/^#[0-9a-f]{6}$/);
+  expect(JSON.parse(localStorage.getItem("resume:v2")).theme.primary).not.toBe("#f4a261");
+});
+
+test("the theme panel lines up with its button but never leaves the window", () => {
+  expect(panelRight(1440, 1400)).toBe(40); // beside the button on a wide screen
+  expect(panelRight(1440, 1438)).toBe(8); // never closer than 8px to the edge
+  expect(panelRight(390, 288)).toBe(38); // phone: button at 288 would push a 344px panel 56px off the left
+  expect(panelRight(320, 250)).toBe(8); // narrower than the panel: it shrinks to fit, 8px each side
 });
 
 test("hiding the photo removes it from the page but keeps it in the profile", async () => {
