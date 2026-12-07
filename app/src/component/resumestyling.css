@@ -26,7 +26,10 @@
   color: var(--r-ink);
   font-size: 12.5px;
   line-height: 1.5;
-  overflow-wrap: break-word;
+  /* "anywhere", not "break-word": a word too long for its column (a German
+     compound, a URL) breaks at the edge instead of pushing the column, and the
+     page, past the margin. Grid and flex columns only shrink for it this way. */
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 

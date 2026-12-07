@@ -45,6 +45,17 @@ describe("ATS analysis (on given text)", () => {
     expect(statusOf(result, "characters")).toBe("fail");
   });
 
+  it("warns, rather than fails, when a long word is split across two lines", () => {
+    const copy = structuredClone(resume);
+    copy.achievements = ["Winner, Internationalisierungsverantwortlicher hackathon 2023"];
+    copy.sections.added = [...copy.sections.added, "achievements"];
+    const pages = [cleanText(copy).replace("Internationalisierungsverantwortlicher", "Internationalisierungsverantwor\ntlicher")];
+    const result = analyze(copy, { ...base, pages });
+    expect(statusOf(result, "content")).toBe("pass");
+    expect(statusOf(result, "split")).toBe("warn");
+    expect(result.checks.find((c) => c.id === "split").detail).toContain("Internationalisierungsverantwortlicher");
+  });
+
   it("warns about length and substituted fonts", () => {
     const result = analyze(resume, { pages: [cleanText(resume)], fonts: ["DejaVuSans"], pageCount: 3 });
     expect(statusOf(result, "length")).toBe("warn");

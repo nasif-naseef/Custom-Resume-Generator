@@ -110,11 +110,17 @@ export function analyze(resume, { pages, fonts, pageCount }, { keywords = [] } =
   );
 
   // 4. Content survives: every title, organisation, date and bullet is in the text.
+  //    A value that is there once spaces are ignored has a word split across
+  //    two lines (one too long for its column): a warning of its own.
   const lost = [];
+  const split = [];
+  const solid = text.replace(/\s+/g, "");
   for (const s of sections) {
-    for (const tag of s.tags ?? []) if (!has(tag)) lost.push(`${s.heading}: "${tag}"`);
-    for (const e of s.entries) {
-      for (const value of [e.title, e.org, ...e.dates, ...e.bullets]) if (value && !has(value)) lost.push(`${s.heading}: "${stripInline(value).slice(0, 60)}"`);
+    const values = [...(s.tags ?? []), ...s.entries.flatMap((e) => [e.title, e.org, ...e.dates, ...e.bullets])];
+    for (const value of values) {
+      if (!value || has(value)) continue;
+      const where = `${s.heading}: "${stripInline(value).slice(0, 60)}"`;
+      (solid.includes(flat(value).replace(/\s+/g, "")) ? split : lost).push(where);
     }
   }
   checks.push(
@@ -122,6 +128,17 @@ export function analyze(resume, { pages, fonts, pageCount }, { keywords = [] } =
       ? check("content", "fail", "Some content isn't in the PDF text", lost.slice(0, 8).join("\n") + (lost.length > 8 ? `\n…and ${lost.length - 8} more` : ""), "Look for unusual characters or a layout that hides text.")
       : check("content", "pass", "All content is in the PDF text")
   );
+  if (split.length) {
+    checks.push(
+      check(
+        "split",
+        "warn",
+        "A long word breaks across two lines",
+        split.slice(0, 6).join("\n"),
+        "The word is too long for its column, so parsers read it as two words. Shorten it or add a space or hyphen where it can break, or use a smaller text size or narrower margins."
+      )
+    );
+  }
 
   // 5. Reading order: within each section, each entry's title comes before
   //    its bullets, and its bullets before the next entry.

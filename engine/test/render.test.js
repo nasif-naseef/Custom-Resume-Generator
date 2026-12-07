@@ -11,6 +11,20 @@ import { pages, render } from "../lib/render.js";
 import { extractText, countPdfPages, listFonts } from "../lib/text.js";
 import { openInEditor } from "../lib/open.js";
 import { launchBrowser } from "../lib/browser.js";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+
+// The page width and the right edge of the furthest-right text on page 1, in PDF points.
+async function rightEdge(path) {
+  const doc = await getDocument({ data: new Uint8Array(readFileSync(path)), disableFontFace: true, verbosity: 0 }).promise;
+  try {
+    const page = await doc.getPage(1);
+    const { items } = await page.getTextContent();
+    const edge = Math.max(...items.filter((i) => i.str?.trim()).map((i) => i.transform[4] + i.width));
+    return { width: page.view[2], edge };
+  } finally {
+    await doc.destroy();
+  }
+}
 
 const seedPath = new URL("./fixtures/seed.json", import.meta.url).pathname;
 const { resume: seed } = await readResumeFile(seedPath);
@@ -34,6 +48,16 @@ describe.each(["student", "professional", "developer"])("%s mode", (mode) => {
     expect(result).toMatchObject({ pages: 1, previewPages: 1, match: true });
     expect(statSync(out).size).toBeGreaterThan(5_000);
     expect(await countPdfPages(out)).toBe(1);
+  });
+
+  it("keeps a word too long for its column inside the right margin", async () => {
+    const out = join(dir, `${mode}-long-word.pdf`);
+    const theme = { ...seed.theme, size: "large", margins: "wide", language: "de" };
+    const word = "Internationalisierungsverantwortlicherhackathongewinner";
+    await render({ ...seed, mode, theme, achievements: [`Winner, ${word}`], skills: [...seed.skills, word] }, { out });
+    const { width, edge } = await rightEdge(out);
+    // Wide margins are 76px = 57pt; allow a little for rounding.
+    expect(width - edge).toBeGreaterThan(50);
   });
 
   it("embeds the resume's own font, not a fallback", async () => {

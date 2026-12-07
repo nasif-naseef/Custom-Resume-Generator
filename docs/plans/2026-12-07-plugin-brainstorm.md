@@ -565,3 +565,13 @@ Entries, custom sections and Clear all already had an undo toast. Deleting a res
 - **Resumes: still a question, now with undo too.** A resume is a whole document, so the confirm stays, as it does for Clear all. It now says the delete can be undone for a few seconds. `deleteResumeWithUndo` keeps the stored text, the name and the place in the list; `undeleteResume` puts all three back. If the deleted resume was the last one, the blank resume that replaced it is dropped again, unless the user has already typed in it.
 - **One toast.** The workspace shows a single undo, the newest one: a new removal of any kind replaces an older undo rather than queueing behind it.
 - **Bug fixed along the way:** deleting your only resume kept the editor mounted, because the id (`main`) didn't change. The old content stayed on screen, and the next keystroke saved it back. The editor now remounts on every delete and undo.
+
+## Long words in narrow columns (2026-12-07)
+
+The follow-up list said "hyphenation for long headings in the Developer side column at Large, not measured". So I measured it. I printed the developer example in all six page languages, with every side section on, at Large text and every margin setting.
+
+- **Headings are fine.** The longest ("Centres d'intérêt", "Vaardigheden") fit, even at Large with Wide margins.
+- **Long words were the real problem, at any size.** A single word longer than the column (a German compound, a long URL) didn't wrap. It pushed the side column, and the text, about 10mm into the right margin. Large text and Wide margins only made it happen sooner. The cause is `overflow-wrap: break-word`: grid columns size themselves to their longest word, and `break-word` doesn't let them shrink below it. `overflow-wrap: anywhere` does.
+- **Why not `hyphens: auto`:** it would hyphenate ordinary long words all over the page, depend on the browser's dictionaries (which differ between Chrome builds), and put hyphens into the PDF's text layer, which ATS parsers read. `anywhere` changes nothing until a word can't fit on a line by itself.
+- **Checked that nothing else moved.** I printed the three examples at all three sizes and all three margin settings (27 PDFs) before and after: every page is pixel-identical. A render test now prints a 55-letter word at Large with Wide margins in every mode and checks that no text runs into the right margin. With the old CSS, that test fails.
+- **The ATS check now tells a split word apart from lost content.** A word broken across two lines comes out of the PDF as two words. The check used to report this as missing content, with advice about unusual characters. Now it's a warning of its own, "A long word breaks across two lines", with a fix that fits.
