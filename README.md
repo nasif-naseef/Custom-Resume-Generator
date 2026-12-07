@@ -26,7 +26,15 @@ Run `npx shortlist-resume doctor` to check that your machine can print.
 ## The web app
 
 Build a resume in the browser, pick a theme and font, and print it (or save it as PDF).
-Everything you type is saved in your browser's localStorage.
+Everything you type is saved in your browser's localStorage. Nothing is sent anywhere, and there is no account.
+
+- **Three audience modes** (student, professional, developer), each with its own layout and section order; switching never deletes anything.
+- **Several resumes**, with undo after a delete, and a cover letter for each.
+- **Page language** for the printed headings: English, German, French, Spanish, Portuguese, Dutch and Italian.
+- **Look:** font, size, spacing, margins and colours, with a warning when a custom colour is weak on white.
+- **Applications tracker**, with a job-ad keyword match, a JSON file and a spreadsheet (CSV) export.
+- **No lock-in:** save a backup file, import and export [JSON Resume](https://jsonresume.org), or open a backup from the command line.
+- **ATS-safe by construction:** real text, real bullet characters and a sensible reading order. The preview is the PDF.
 
 ## Setup
 
@@ -50,4 +58,4 @@ npm run dev        # start the dev server at http://localhost:5173
 
 ## Stack
 
-React 19, Vite, MUI, react-to-print, Vitest + Testing Library.
+React 19, Vite, react-to-print, Vitest + Testing Library. The engine (`engine/`) adds Playwright and pdf.js.

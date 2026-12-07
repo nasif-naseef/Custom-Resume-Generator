@@ -14,6 +14,10 @@ An idea is **kept** only if all of these hold:
 6. **Small enough to finish, test and print-check in one round.** Bigger ideas get split, or parked with a note.
 7. **Ideas only.** Never copy code, wording, templates or visual design. OpenResume is AGPL-3.0; the others seen so far are MIT. We adapt ideas and write our own either way.
 
+8. **Ask what each guard does with odd input** (empty, hostile, scanned, byte-order marked), and **who can reach what we serve or write** (a local port is reachable by any page the user opens; a file someone emails is input). Added after rounds 17–19 found three real faults this way.
+9. **Read parsers and verifiers, not only builders.** A parser's general assumptions (a four-digit year, the name on line one, a bullet character) are requirements for our PDF; its quirks (US phone shapes) are not.
+10. **Grep before claiming a gap or parking.** Two "gaps" (keep-together, PDF title) were already done.
+
 Ranking among kept ideas: bringing data in and out (no lock-in, nothing retyped) first, then what protects work from loss, then quality of the printed page, then convenience.
 
 ## Round 1 (2026-12-07)
