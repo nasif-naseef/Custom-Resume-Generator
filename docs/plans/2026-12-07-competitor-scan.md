@@ -339,3 +339,17 @@ Playwright, at 1440 and 390 px, using only the keyboard (scripts kept outside th
 No fault found, so no code changed. The first pass of the script reported nine text fields "without a ring": that was the script looking at the input instead of its field; recorded here so the next run starts from the right check.
 
 **Filter note:** a clean walkthrough is the expected outcome for work that was done carefully in earlier rounds (steps 11–12 and round 9). Re-run the three scripts after any change to the editor's structure.
+
+## Round 23: landing page copy
+
+The landing page doesn't mention JSON Resume, backups, page languages, the CSV export or the plugin tools. Its sections have fixed heights (scroll scenes), so the only place a line fits without changing the layout is the FAQ.
+
+| Change | Verdict |
+|---|---|
+| Two FAQ items (take the resume elsewhere; headings in another language) | **One kept.** Two overflowed the FAQ section and the closing band covered the last answer (caught only by looking at the page at 390 px and measuring; axe was clean). Kept "Can I take my resume to another tool?": backup file or JSON Resume, either opens again as a new resume (checked against the resume menu and the importer). The languages line dropped; it is in the README and changelog. |
+| Plugin and engine tools on the landing page | Skipped: the page is about the editor, and the README covers the plugin; adding a section would change the layout the page was designed around. |
+| Re-shooting screenshots | Not needed: nothing visual in the app changed. |
+
+Axe on `/welcome/` at 1440 and 390: no violations, no horizontal overflow. Layout notes in `app/welcome/NOTES.md` §8.
+
+**Filter note:** axe can't see overlap. After any copy change on a fixed-height page, measure the content's bottom against its section.

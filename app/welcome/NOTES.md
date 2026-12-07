@@ -201,3 +201,7 @@ The app pictures showed the old app ("Custom Resume Generator", the VTTC badge, 
 - the sheets were captured from `.paper-frame .sheet`.
 
 `screens/` (full page at 1440 and 390) and `share.jpg` (1200x630) were shot again too. The page heights are unchanged (8100 and 10972 px).
+
+## 8. FAQ height budget (round 23)
+
+Each section has a fixed height (`--hm`, a multiple of the screen), so the FAQ cannot grow freely. At 1440 the six questions end at 7104 px against a section end of 7200; at 390 they end at 9789 against 9900. A seventh question overflows into the closing band and hides the last answer (found by adding two). One question was added ("Can I take my resume to another tool?"); to add more, raise the section's `--hm` or shorten answers, and measure `.faq__item` bottoms against `#faq` at both widths.
