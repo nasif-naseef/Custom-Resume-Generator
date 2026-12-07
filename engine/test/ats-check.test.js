@@ -56,6 +56,22 @@ describe("ATS analysis (on given text)", () => {
     expect(result.checks.find((c) => c.id === "split").detail).toContain("Internationalisierungsverantwortlicher");
   });
 
+  it("warns when a link's address never reaches the PDF text, and not when it does", () => {
+    const copy = structuredClone(resume);
+    copy.projects = [{ name: "tracelite", link: "https://github.com/sam/tracelite", tech: "Go", desc: "See [my write-up](https://blog.example.dev/post) for more." }];
+    const result = analyze(copy, { ...base, pages: [cleanText(copy)] });
+    const links = result.checks.find((c) => c.id === "links");
+    expect(links.status).toBe("warn");
+    expect(links.detail).toContain("github.com/sam/tracelite");
+    expect(links.detail).toContain("blog.example.dev/post");
+    expect(result.ok).toBe(true); // a warning, not a failure
+
+    // The address is in the text, and the link text names its site: nothing to say.
+    copy.projects[0].desc = "See [blog.example.dev](https://blog.example.dev/post) for more.";
+    const printed = cleanText(copy) + "\ngithub.com/sam/tracelite";
+    expect(analyze(copy, { ...base, pages: [printed] }).checks.find((c) => c.id === "links")).toBeUndefined();
+  });
+
   it("warns about length and substituted fonts", () => {
     const result = analyze(resume, { pages: [cleanText(resume)], fonts: ["DejaVuSans"], pageCount: 3 });
     expect(statusOf(result, "length")).toBe("warn");

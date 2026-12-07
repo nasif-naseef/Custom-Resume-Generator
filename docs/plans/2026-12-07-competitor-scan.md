@@ -70,3 +70,23 @@ Built straight after round 1, because import without export is half a way out of
 - **Built:** the engine sets the page title before printing, with the editor's own wording. A test reads the title back out of the PDF in all three modes.
 - **Not built, from the same sources:** a custom download file name. The editor's file name already follows the title, and the CLI takes `--out`, so there's nothing missing.
 - **Works offline (OpenResume):** parked. The app is static and local, but a service worker adds a cache that can serve a stale build after a release. That risk needs a versioning plan first.
+
+## Round 4 (2026-12-07): links the PDF text doesn't carry
+
+**New sources (GitHub only; no issue or release data was reachable, so these are READMEs and docs):** [CVAurum](https://github.com/akhil-dara/CVAurum) (AGPL-3.0), [Lanjut](https://github.com/rimzzlabs/lanjut) (AGPL-3.0), [YAMLResume](https://github.com/yamlresume/yamlresume) (MIT), [Resumx](https://github.com/resumx/resumx) (Apache-2.0), [Oh My CV](https://github.com/Renovamen/oh-my-cv) (GPL-3.0, last commit 2024: ideas only). AGPL and GPL code is never to be read for implementation, only for what it offers.
+
+| Idea | Seen at | Decision | Why |
+|---|---|---|---|
+| Warn when a link's label hides its address | Lanjut README ("Contact labels") | **Built** | Checked our own PDFs first: a project's or certificate's link prints as an icon only, so the address isn't in the text layer. A real gap, not a copied feature. |
+| Per-ATS parse simulation (Workday, Taleo…) | CVAurum README | Dropped | Vendor-specific scores can't be verified here, and PRODUCT.md forbids ATS pass-rate claims. The existing check stays a plain "does the text survive" test. |
+| Job-ad keyword match in the app | CVAurum, Reactive Resume | Kept, parked (second source now) | Still the best bigger idea; needs a place for the ad text (the application record). |
+| Fit to N pages, with a readout of what changed | CVAurum "Magic fit", [Resumx guide](https://github.com/resumx/resumx/blob/main/docs/guide/fit-to-page.md) | Kept, next | The resume-pdf skill does this by hand with page options. A `fit` command in the engine would try spacing, then margins, then text size, checked against the real page count, and say what it changed. |
+| Tag bullets by audience, filter on export | Resumx [tags guide](https://github.com/resumx/resumx/blob/main/docs/guide/tags.md) | Parked | A model change plus UI; the tailor skill already makes per-job copies. Revisit if copies prove hard to keep in sync. |
+| Newer-wins backup merge | Lanjut | Dropped | Import always creates a new resume by contract. |
+| Code view with error gating | Lanjut | Dropped | The CLI and agents already edit files; the editor's forms are the point of the app. |
+| WCAG contrast checker for custom colours | CVAurum | Kept, small | Palettes are fixed to pass AA; custom colours are free-form. Check next. |
+| PDF/UA tagging | CVAurum | Dropped | Chromium's print tagging isn't ours to control. |
+
+**Built:** the ATS check has a `links` warning. It lists links whose address isn't in the PDF text (project and certificate links, and `[text](url)` links whose text isn't the address), with a fix that doesn't invent addresses. It's a warning, not a failure: the click still works in the PDF. The resume-pdf skill says to ask the user before writing an address into the text.
+
+**Filter note:** a source's licence matters. AGPL/GPL projects (CVAurum, Lanjut, Oh My CV, OpenResume) are read for what they do, never for how; the rules at the top already say "ideas only", and this makes the reason explicit.

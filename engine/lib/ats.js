@@ -53,6 +53,29 @@ export function expectedContent(resume) {
   return sections;
 }
 
+// Links whose address the page doesn't print: the link icon beside a project or
+// certificate, and [text](url) links whose text isn't the address.
+const LINK_SECTIONS = { projects: "Projects", certificates: "Certificates" };
+const MARKDOWN_LINK = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+const SKIP = new Set(["theme", "letter", "sections", "mode"]);
+export function hiddenLinks(resume) {
+  const found = [];
+  for (const [id, where] of Object.entries(LINK_SECTIONS)) {
+    for (const e of resume[id]) if (e.name && e.link.trim()) found.push({ where: `${where}: ${e.name}`, address: prettyUrl(e.link) });
+  }
+  const walk = (value, where) => {
+    if (typeof value === "string") {
+      for (const m of value.matchAll(MARKDOWN_LINK)) {
+        const address = prettyUrl(m[2]);
+        if (!flat(m[1]).includes(flat(address.split("/")[0]))) found.push({ where: `${where}: "${m[1].slice(0, 30)}"`, address });
+      }
+    } else if (Array.isArray(value)) value.forEach((v) => walk(v, where));
+    else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) if (!SKIP.has(k)) walk(v, where);
+  };
+  for (const [k, v] of Object.entries(resume)) if (!SKIP.has(k)) walk(v, k === "info" ? "Summary" : k);
+  return found;
+}
+
 const check = (id, status, title, detail = "", fix = "") => ({ id, status, title, detail, fix });
 
 // Renders the resume and checks the result.
@@ -136,6 +159,22 @@ export function analyze(resume, { pages, fonts, pageCount }, { keywords = [] } =
         "A long word breaks across two lines",
         split.slice(0, 6).join("\n"),
         "The word is too long for its column, so parsers read it as two words. Shorten it or add a space or hyphen where it can break, or use a smaller text size or narrower margins."
+      )
+    );
+  }
+
+  // 4b. Links: an address only a click can reach is lost to a parser and to a
+  //     paper copy. The header prints its addresses; a project's or certificate's
+  //     link is only an icon, and [text](url) shows the text, not the address.
+  const hidden = hiddenLinks(resume).filter((l) => !has(l.address));
+  if (hidden.length) {
+    checks.push(
+      check(
+        "links",
+        "warn",
+        hidden.length === 1 ? "A link's address isn't in the PDF text" : `${hidden.length} links' addresses aren't in the PDF text`,
+        hidden.slice(0, 6).map((l) => `${l.where}: ${l.address}`).join("\n") + (hidden.length > 6 ? `\n…and ${hidden.length - 6} more` : ""),
+        "A parser reads the text, not the click target, and a printed copy loses it. Where it matters, write the address in the description or the link text (a short one, like github.com/you/project)."
       )
     );
   }
