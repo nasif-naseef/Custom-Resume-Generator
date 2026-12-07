@@ -13,7 +13,8 @@
   "files": [
     "cli.js",
     "lib/",
-    "dist/"
+    "dist/",
+    "examples/"
   ],
   "engines": {
     "node": ">=20"
@@ -32,7 +33,8 @@
     "agent-skills"
   ],
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "node -e \"for (const f of ['dist/model.js','dist/app/index.html']) require('fs').statSync(f)\" || (echo 'Build first: npm run build:engine (at the repo root)' && exit 1)"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

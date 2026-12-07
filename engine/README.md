@@ -48,6 +48,10 @@ const { resume } = await readResumeFile("resume.json");
 const { pages, match } = await render(resume, { out: "cv.pdf" });
 ```
 
+## Releasing
+
+Bump `version` in `engine/package.json` (and the `^x.y.z` range in `plugin/.mcp.json` and `gemini-extension.json` on a major change), commit, then push a tag `shortlist-resume-v<version>`. The release workflow tests, builds and publishes with provenance. It needs the repository's `NPM_TOKEN` secret.
+
 ## Developing
 
 From the repo root: `npm run build:engine` (builds the app and copies the editor into `engine/dist`), then `npm test --workspace engine`. `npm run test:engine` does both.

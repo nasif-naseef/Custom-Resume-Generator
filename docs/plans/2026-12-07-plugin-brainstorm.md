@@ -542,3 +542,9 @@ Suite after the change (Sonnet, 2 runs per arm, with the Sonnet judge):
 | tailor-keeps-facts | 1.00 | 1.00 |
 
 Overall 0.99 with the plugin, **+0.36** over the baseline. Without the plugin, the import never produced a `resume.json`, because the model doesn't know the format. With the mocks, the cover-letter baseline also asked for the motive this time, so that case no longer separates the two arms, and tailor never has. Both stay as guards.
+
+## Ready to publish the engine (2026-12-07)
+
+- **Bug found before it shipped:** `engine/package.json` `files` left out `examples/`. A published package would have failed `shortlist-resume example` and the `example_resume` MCP tool. The tests never caught it because they run from the repo. Fixed, and `engine/test/package.test.js` now checks the packed file list (`npm pack --dry-run`) for everything the commands read at run time. I also packed the real tarball, installed it into an empty folder and ran `example`, `compare` and `doctor` from it.
+- **`prepublishOnly`** refuses to publish without `dist/` (`npm run build:engine`), because `dist/` is gitignored and easy to forget.
+- **`.github/workflows/release.yml`** publishes on a `shortlist-resume-v<version>` tag, after checking that the tag matches `engine/package.json`, running all the tests and running `doctor`. It publishes with npm provenance, so users can see the package was built from this repo. The owner adds an `NPM_TOKEN` secret (or sets up npm trusted publishing) and pushes the tag. Publishing stays a deliberate act by the owner: nothing publishes on an ordinary push.

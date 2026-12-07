@@ -1,0 +1,36 @@
+name: Release shortlist-resume
+
+# Publishes the engine to npm when a tag like shortlist-resume-v0.1.0 is
+# pushed. The tag must match engine/package.json's version. Needs the
+# NPM_TOKEN repository secret (an npm automation token), or npm trusted
+# publishing set up for this repository and workflow.
+on:
+  push:
+    tags: ["shortlist-resume-v*"]
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - name: Tag matches the package version
+        run: |
+          version="$(node -p "require('./engine/package.json').version")"
+          test "$GITHUB_REF_NAME" = "shortlist-resume-v$version" || { echo "Tag $GITHUB_REF_NAME doesn't match version $version"; exit 1; }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:engine
+      - run: node engine/cli.js doctor
+      - run: npm test --workspace engine
+      - run: npm publish --workspace engine --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
