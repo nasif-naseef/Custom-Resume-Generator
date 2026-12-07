@@ -207,3 +207,19 @@ Read from a shallow clone (`docs/changelog/index.mdx`, v6.1.0 to v6.1.2).
 | Account, AI assistant, server rendering, public share pages, custom CSS for the web page | v6.1.x | Out of scope (PRODUCT.md: no server, account or AI in the app). |
 
 **Filter note:** most of a hosted builder's changelog is account, AI or server work and is rejected by rule 1; read the "Resume builder" and "Applications" sections only.
+
+## Round 13: RenderCV 2.7–2.8 and its ATS report
+
+Read from a shallow clone (`docs/changelog.md`, `docs/ats_compatibility.md`).
+
+| Idea | Source | Verdict |
+|---|---|---|
+| Test that accented and non-Latin text survives into the PDF's text layer (their "diacritics" ATS case, 5 themes) | RenderCV `ats_compatibility.md` | **Built as a test:** `engine/test/render.test.js` prints a resume with accented names (Álvaro García-López, Łukasz Wójcik, Søren Ångström, Çağlar Şahin…) in all three layouts and checks the extracted text has them whole and no replacement characters. It passed first time (no bug found); it stops a font or CSS change from breaking it. |
+| Title the PDF with the person's name (`settings.pdf_title`) | v2.7 | Already done (react-to-print `documentTitle` in the editor, `document.title` in the engine). |
+| Drop connector words when a field is empty ("in Mechanical Engineering") | v2.8 | Not needed: our entries print each field on its own line, with no connectors. |
+| Bold chosen keywords automatically (`bold_keywords`) | v2.7 | Dropped: `**bold**` already exists, and auto-bolding the ad's words is keyword stuffing the tailor skill tells agents not to do. |
+| RTL languages; Vietnamese, Hungarian, Norwegian locales | v2.7–2.8 | Parked (native check; RTL needs a layout pass). |
+| `--output-folder`, watch mode, more themes, centered section titles | v2.7–2.8 | Dropped: `--out` covers files; the app has no theme gallery by design. |
+| Their test of three commercial parsers via a paid API | ats report | Dropped: needs a server and paid keys; the engine's own text-layer checks stand in. |
+
+**Filter note:** RenderCV's test *methods* are better material than its features. Ask "what do they verify that we don't?" as well as "what do they offer?".

@@ -100,6 +100,25 @@ describe("text", () => {
   });
 });
 
+describe("international text", () => {
+  // The parser reads the PDF's text layer: accented and non-Latin letters must
+  // come back as the same characters, not as pieces or boxes.
+  const names = ["Álvaro García-López", "Zoë Müller", "Łukasz Wójcik", "Søren Ångström", "Çağlar Şahin"];
+  it.each(["student", "professional", "developer"])("keeps accents intact in the %s layout", async (mode) => {
+    const resume = {
+      ...seed,
+      mode,
+      info: { ...seed.info, name: names[0], address: "São Paulo, Brasil", contact: "+34 612 345 678" },
+      experience: [{ postname: "Ingeniero de Software", company: "Universitat de Barcelona", from: "2020", to: "Present", expdesc: names.join(", ") }],
+    };
+    const out = join(dir, `intl-${mode}.pdf`);
+    await render(resume, { out });
+    const text = (await extractText(out)).pages.join("\n").normalize("NFC");
+    for (const phrase of [names[0], "São Paulo, Brasil", "Universitat de Barcelona", ...names]) expect(text).toContain(phrase);
+    expect(text).not.toMatch(/[\uFFFD\u25A1]/);
+  });
+});
+
 describe("cover letter", () => {
   it("prints the letter, and refuses when there is none", async () => {
     const withLetter = { ...seed, letter: { ...seed.letter, company: "Acme", greeting: "Dear team,", body: "I would like to apply.", closing: "Kind regards," } };
