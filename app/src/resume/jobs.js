@@ -48,6 +48,20 @@ export function applicationsFile(jobs) {
   };
 }
 
+// A spreadsheet copy (the job ad's text stays out). Cells that start like a
+// formula get a leading apostrophe, so opening the file can't run one.
+const cell = (value) => {
+  const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+};
+export function applicationsCsv(jobs) {
+  const rows = [
+    ["Company", "Role", "Status", "Date", "Link", "Resume", "Notes"],
+    ...jobs.map((j) => [j.company, j.role, STATUS_LABELS[j.status] ?? j.status, j.date, j.link, j.resume, j.notes]),
+  ];
+  return { filename: "applications.csv", text: rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n" };
+}
+
 export function parseApplications(text) {
   let data;
   try {

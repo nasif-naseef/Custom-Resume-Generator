@@ -1,7 +1,7 @@
 import { useId, useMemo, useRef, useState } from "react";
 import Field from "./editor/Field";
 import { Icon } from "./icons";
-import { STATUSES, STATUS_LABELS, applicationsFile, parseApplications } from "../resume/jobs";
+import { STATUSES, STATUS_LABELS, applicationsCsv, applicationsFile, parseApplications } from "../resume/jobs";
 import { safeHref } from "../resume/inline";
 import { describe, keyFor } from "../resume/library";
 import { loadResume } from "../resume/model";
@@ -93,9 +93,9 @@ function JobTracker({ library, store }) {
     requestAnimationFrame(() => (next ? document.getElementById(`job-${next.id}`)?.querySelector(".icon-btn-danger") : addRef.current)?.focus());
   };
 
-  const download = () => {
-    const { filename, text } = applicationsFile(jobs);
-    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const download = (file = applicationsFile, type = "application/json") => {
+    const { filename, text } = file(jobs);
+    const url = URL.createObjectURL(new Blob([text], { type }));
     const a = Object.assign(document.createElement("a"), { href: url, download: filename });
     document.body.append(a);
     a.click();
@@ -243,13 +243,22 @@ function JobTracker({ library, store }) {
           Shortlist plugin.
         </p>
         <div className="resume-actions resume-actions-2">
-          <button type="button" className="btn btn-secondary" onClick={download} disabled={jobs.length === 0}>
+          <button type="button" className="btn btn-secondary" onClick={() => download()} disabled={jobs.length === 0}>
             <Icon name="download" />
             Save file
           </button>
           <button type="button" className="btn btn-secondary" onClick={() => fileRef.current?.click()}>
             <Icon name="upload" />
             Open file
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary jobs-csv"
+            onClick={() => download(applicationsCsv, "text/csv")}
+            disabled={jobs.length === 0}
+          >
+            <Icon name="download" />
+            Save as spreadsheet (CSV)
           </button>
           <input
             ref={fileRef}

@@ -191,3 +191,19 @@ Ran axe-core (wcag2a, wcag2aa, wcag21aa, best-practice) on the built app in head
 ## Round 11: `match_job_ad` for agents
 
 Exposed the keyword match as an MCP tool (the engine now has 11), sharing one `engine/lib/match.js` with the CLI so the editor, CLI and MCP agree. The tailor-resume skill checks what the copy still lacks after the ATS check, and says to add a term only where it's true. Mock regenerated; skills re-synced. No fresh GitHub scan this round: finishing the previous round's feature came first, and the scan doc's remaining parked items all need a native check or a bigger model change.
+
+## Round 12: Reactive Resume v6.1.x changelog
+
+Read from a shallow clone (`docs/changelog/index.mdx`, v6.1.0 to v6.1.2).
+
+| Idea | Source | Verdict |
+|---|---|---|
+| Applications as a spreadsheet (they import CSV) | Reactive Resume v6.1.1 "CSV import" | **Built, export half:** "Save as spreadsheet (CSV)" on the Applications view. Local-first people live in spreadsheets; a plain file needs no server. Cells starting with `= + - @` get an apostrophe so opening the file can't run a formula. The job ad's text stays out. CSV *import* is dropped: stage-name mapping is the hard part and `applications.json` already round-trips. |
+| Archive documents instead of deleting | v6.1.2 | Still parked: delete has undo. |
+| Keep the original posting (PDF attachment) | v6.1.2 | Dropped: files don't fit localStorage; the pasted ad text covers it. |
+| Armenian, Georgian font fallbacks | v6.1.1–2 | Parked with the other languages (native check, font coverage). |
+| Date sorting for Publications | v6.1.2 | Dropped again (free-text dates). |
+| Side panel resizable | v6.1.2 | Dropped: the editor/preview split is fixed on purpose. |
+| Account, AI assistant, server rendering, public share pages, custom CSS for the web page | v6.1.x | Out of scope (PRODUCT.md: no server, account or AI in the app). |
+
+**Filter note:** most of a hosted builder's changelog is account, AI or server work and is rejected by rule 1; read the "Resume builder" and "Applications" sections only.

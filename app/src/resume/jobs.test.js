@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applicationsFile, mergeJobs, normalizeJobs, parseApplications } from "./jobs";
+import { applicationsCsv, applicationsFile, mergeJobs, normalizeJobs, parseApplications } from "./jobs";
 
 describe("job tracker data", () => {
   it("keeps valid applications and repairs fields", () => {
@@ -44,5 +44,19 @@ describe("job tracker data", () => {
     const result = mergeJobs(current, incoming);
     expect(result).toMatchObject({ added: 1, skipped: 1 });
     expect(result.jobs.map((j) => j.company)).toEqual(["New", "Edited here"]);
+  });
+
+  it("writes a spreadsheet copy, quoting cells and defusing formulas", () => {
+    const jobs = normalizeJobs([
+      { id: "a", status: "interview", company: 'Acme, "Inc"', role: "=HYPERLINK(1)", notes: "line1\nline2", ad: "never exported" },
+      { id: "b", company: "-2+3", date: "2026-12-01" },
+    ]);
+    const { filename, text } = applicationsCsv(jobs);
+    expect(filename).toBe("applications.csv");
+    const lines = text.split("\r\n");
+    expect(lines[0]).toBe("Company,Role,Status,Date,Link,Resume,Notes");
+    expect(lines[1]).toBe('"Acme, ""Inc""",\'=HYPERLINK(1),Interview,,,,"line1\nline2"');
+    expect(lines[2]).toBe("'-2+3,,Wishlist,2026-12-01,,,");
+    expect(text).not.toMatch(/never exported/);
   });
 });
