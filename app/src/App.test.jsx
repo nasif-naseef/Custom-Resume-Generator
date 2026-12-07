@@ -687,3 +687,17 @@ test("the scrollable preview pane can be reached with the keyboard", () => {
   const pane = screen.getByRole("region", { name: "Resume preview", hidden: true });
   expect(pane).toHaveAttribute("tabindex", "0");
 });
+
+test("links with unsafe schemes in a loaded resume never become hrefs", () => {
+  localStorage.setItem(
+    "resume:v2",
+    JSON.stringify({
+      info: { name: "Ana", github: "javascript:alert(1)", linkedin: " java\nscript:alert(2)", portfolio: "data:text/html,x" },
+      projects: [{ name: "P", link: "javascript:alert(3)" }, { name: "Q", link: "example.com/q" }],
+    })
+  );
+  render(<App />);
+  const hrefs = [...preview().querySelectorAll("a")].map((a) => a.getAttribute("href") ?? "");
+  expect(hrefs.filter((h) => /script|data:/i.test(h))).toEqual([]);
+  expect(hrefs).toContain("https://example.com/q");
+});

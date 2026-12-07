@@ -97,6 +97,8 @@ export function undeleteResume(index, deleted, storage = window.localStorage) {
 
 // ---- backup files ----
 
+export const stripBom = (text) => (typeof text === "string" ? text.replace(/^\uFEFF/, "") : text);
+
 export const BACKUP_FORMAT = "shortlist";
 // Files saved before the rename to Shortlist carry the old id; keep reading them.
 export const LEGACY_BACKUP_FORMATS = ["custom-resume-generator"];
@@ -123,7 +125,7 @@ export function jsonResumeFile(id, name, storage = window.localStorage) {
 export function parseBackup(text) {
   let data;
   try {
-    data = JSON.parse(text);
+    data = JSON.parse(stripBom(text)); // Windows editors often save a BOM first
   } catch {
     throw new Error("That file isn't a resume backup: it isn't valid JSON.");
   }

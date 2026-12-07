@@ -59,4 +59,9 @@ describe("job tracker data", () => {
     expect(lines[2]).toBe("'-2+3,,Wishlist,2026-12-01,,,");
     expect(text).not.toMatch(/never exported/);
   });
+
+  it("reads an applications file that starts with a byte-order mark", () => {
+    const { text } = applicationsFile(normalizeJobs([{ id: "a", company: "Acme" }]));
+    expect(parseApplications("\uFEFF" + text)[0].company).toBe("Acme");
+  });
 });

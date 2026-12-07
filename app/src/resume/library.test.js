@@ -133,3 +133,21 @@ describe("consumeHandoff (shortlist-resume open)", () => {
     expect(() => consumeHandoff({ id: "x", text: "{" }, localStorage)).toThrow(/valid JSON/);
   });
 });
+
+describe("hostile files", () => {
+  const wrap = (resume) => JSON.stringify({ format: "shortlist", version: 1, resume });
+
+  it("reads a file that starts with a byte-order mark", () => {
+    expect(parseBackup("\uFEFF" + wrap({ info: { name: "Ana" } })).resume.info.name).toBe("Ana");
+  });
+
+  it("survives a skills list nested thousands of levels deep", () => {
+    const deep = `${"[".repeat(20000)}"x"${"]".repeat(20000)}`; // built as text: JSON.stringify would overflow too
+    expect(parseBackup(`{"format":"shortlist","resume":{"info":{"name":"A"},"skills":${deep}}}`).resume.skills).toEqual([]);
+  });
+
+  it("doesn't let __proto__ or constructor keys reach Object.prototype", () => {
+    parseBackup('{"format":"shortlist","resume":{"__proto__":{"polluted":1},"info":{"__proto__":{"x":1},"name":"A"},"constructor":{"prototype":{"y":1}}}}');
+    expect({}.polluted ?? {}.x ?? {}.y).toBeUndefined();
+  });
+});

@@ -83,3 +83,10 @@ describe("validateFile", () => {
     await expect(validateFile("/no/such/resume.json")).rejects.toThrow(/No such file/);
   });
 });
+
+describe("byte-order mark", () => {
+  it("is ignored, as PowerShell and Notepad write one", async () => {
+    const { parseResumeText } = await import("../lib/resume-file.js");
+    expect(parseResumeText("\uFEFF" + JSON.stringify({ info: { name: "Ana" } })).resume.info.name).toBe("Ana");
+  });
+});

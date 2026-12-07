@@ -276,3 +276,18 @@ Read Reactive Resume's importing guide (`docs/guides/importing-resumes.mdx`) and
 | Per-page repeated headers/footers and multi-column PDFs | Parked: needs real-world sample PDFs to tune; `compare` already shows lost lines, and extra footer lines are only noise on the source side. |
 
 **Filter note:** reading an importer's failure modes found a bug in our own verifier. Ask of every guard: "what does it say when its input is empty?"
+
+## Round 18: hostile and odd import files
+
+Fed `parseBackup` (backup, JSON Resume and bare resume), `parseApplications` and the engine's `parseResumeText` odd input from a scratch script: `__proto__` and `constructor` keys, a skills list nested 5,000 levels, 20,000 entries and 50,000 skills (46 ms), a 5 MB name, a 6 MB photo, wrong top-level types, a byte-order mark, and `javascript:`, `data:` and `java<newline>script:` links.
+
+| Finding | Verdict |
+|---|---|
+| **`javascript:` links in a loaded resume became clickable.** The preview's contact links (GitHub, LinkedIn, portfolio) and an entry's link icon used `normalizeUrl`, which passes any `scheme:` through. Importing a file someone sent, then clicking its GitHub link, would run their script on the app's origin (where all resumes live in localStorage). The inline `[text](url)` links and the application's job-ad link already used the safe check. | **Fixed (a real vulnerability).** Contact and entry links now use `safeHref` (http, https, mailto and tel only), and an unsafe link renders as plain text. `normalizeUrl` also strips control characters, which browsers ignore inside a URL (`java\nscript:`). App test loads such a resume and checks no unsafe `href` is in the preview. |
+| A byte-order mark (Notepad, PowerShell) made a valid file "isn't valid JSON" | **Fixed** in the app's backup and applications imports and in the engine. Tests for each. |
+| `__proto__` / `constructor.prototype` keys | Safe already (the normalizers copy known keys only); a test now pins it. |
+| Deep nesting, thousands of entries, huge strings | Fine: the first "stack overflow" was my test's own `JSON.stringify`; the importers are linear and finish in tens of milliseconds. A test pins the deep case. |
+| Photo field with a non-image URL | Left: `<img src="javascript:…">` doesn't run in current browsers, and the photo is printed, not linked. |
+| UTF-16 files | Not handled: the browser reads the file as text and Node's `readFile("utf8")` would garble it; rare, and the error message is clear. |
+
+**Filter note:** imports are an attack surface even in a local-only app, because a resume file is something people email to each other. Every field that becomes a link, image or style should pass the same safe check.

@@ -15,7 +15,7 @@ const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 export function parseResumeText(text) {
   let data;
   try {
-    data = JSON.parse(text);
+    data = JSON.parse(text.replace(/^\uFEFF/, ""));
   } catch (error) {
     throw new ResumeFileError(`Not valid JSON: ${error.message}`);
   }

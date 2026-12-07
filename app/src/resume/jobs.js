@@ -65,7 +65,7 @@ export function applicationsCsv(jobs) {
 export function parseApplications(text) {
   let data;
   try {
-    data = JSON.parse(text);
+    data = JSON.parse(text.replace(/^\uFEFF/, ""));
   } catch {
     throw new Error("That file isn't an applications file: it isn't valid JSON.");
   }

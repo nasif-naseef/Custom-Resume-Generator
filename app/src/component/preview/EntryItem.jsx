@@ -1,6 +1,5 @@
 import { Icon } from "../icons";
-import { normalizeUrl } from "../../resume/model";
-import { renderInline } from "../../resume/inline";
+import { renderInline, safeHref } from "../../resume/inline";
 
 // One resume entry: title (+ optional link), dates, organisation, meta line, description.
 // With `bullets`, each line of the description becomes a bullet point.
@@ -12,8 +11,8 @@ function EntryItem({ title, link, from, to, org, metaLabel, meta, desc, bullets 
       <div className="r-item-head">
         <h3 className="r-item-title">
           {title}
-          {link && (
-            <a className="r-link" href={normalizeUrl(link)} target="_blank" rel="noreferrer" aria-label={`${title} link`}>
+          {link && safeHref(link) && (
+            <a className="r-link" href={safeHref(link)} target="_blank" rel="noreferrer" aria-label={`${title} link`}>
               <Icon name="link" />
             </a>
           )}

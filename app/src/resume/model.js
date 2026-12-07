@@ -72,7 +72,8 @@ export const FONT_OPTIONS = [
 
 // Make "github.com/you" a real link instead of one relative to this app.
 export function normalizeUrl(value) {
-  const v = value.trim();
+  // Browsers ignore tabs and line breaks inside a URL, so "java\nscript:" is "javascript:".
+  const v = value.replace(/[\u0000-\u001f\u007f]/g, "").trim();
   if (!v || /^[a-z][a-z\d+.-]*:/i.test(v)) return v;
   return `https://${v.replace(/^\/+/, "")}`;
 }
