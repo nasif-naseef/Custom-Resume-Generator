@@ -90,3 +90,19 @@ Built straight after round 1, because import without export is half a way out of
 **Built:** the ATS check has a `links` warning. It lists links whose address isn't in the PDF text (project and certificate links, and `[text](url)` links whose text isn't the address), with a fix that doesn't invent addresses. It's a warning, not a failure: the click still works in the PDF. The resume-pdf skill says to ask the user before writing an address into the text.
 
 **Filter note:** a source's licence matters. AGPL/GPL projects (CVAurum, Lanjut, Oh My CV, OpenResume) are read for what they do, never for how; the rules at the top already say "ideas only", and this makes the reason explicit.
+
+## Round 5 (2026-12-07): fit to a page target
+
+**Idea:** "magic fit" in CVAurum and the fit-to-page guide in Resumx (both seen in round 4): shrink the page until it reaches a page target, and say what changed. The resume-pdf skill did this by hand, one option at a time; now it's a command.
+
+**Built:** `shortlist-resume fit <file> [--pages N] [--out file]` and the `fit_to_pages` MCP tool.
+
+- **Order, from the skill:** line spacing, then side margins, then text size, one notch at a time (relaxed → normal → compact; wide → normal → narrow; large → medium → small), counting pages with the editor's own preview after each notch. It stops at the first fit, so a resume that needs only compact spacing keeps its normal margins and size.
+- **Never the words.** It changes page options and nothing else. A test checks the written file's content is identical.
+- **If the floor doesn't fit, nothing changes** (`fits: false`, exit code 1). A page squeezed to its tightest and still too long is worse to read than a roomy one, and the next step is a content decision for the user. I did consider applying the tightest settings anyway, to get "closest"; the report says how far it got (`pages`), which is enough.
+- **Default target is the mode's norm** (students one page, others two), the same norm the ATS check uses. `--pages 1` overrides it.
+- **Read-only unless asked.** Without `--out` it reports what it would change; the skill shows the user, then writes. `--out` edits only `theme` inside the file's own JSON, so a backup stays a backup. A JSON Resume file is refused with a reason: it has nowhere to keep page options.
+- **The real check:** a 3-page resume (the professional example with 8 more roles) fits 2 pages with compact spacing alone, and the printed PDF agrees (2 pages, preview and PDF match). Fake page counts test the notch order, stopping early and the floor.
+- **Skill and eval:** resume-pdf step 3 now runs `fit_to_pages` first. The eval `pdf-fit-one-page` still scores 1.00 with the plugin against 0.50 without (the same as before). A mock for the tool was added to the eval mocks.
+
+**Not done from this idea:** a "fit" button in the editor. The editor already shows the page count live and has the three options in one panel; a button would be a fourth way to do the same thing. Revisit if people ask.

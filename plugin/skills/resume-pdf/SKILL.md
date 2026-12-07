@@ -11,12 +11,9 @@ The engine prints through the Shortlist web app itself, so the PDF matches the e
 
 1. **Validate** the file and fix anything that would be dropped.
 2. **Count pages** (`count_pages`, or `npx -y shortlist-resume pages <file>`). The norm: students 1 page; everyone else 1–2. A page that's only a few lines long is a sign to tighten.
-3. **If it's too long, tighten the layout before the words,** one step at a time, recounting after each, in this order:
-   1. `theme.spacing`: `compact`
-   2. `theme.margins`: `narrow`
-   3. `theme.size`: `small`
-   4. Only then content: suggest the weakest lines to cut (oldest roles, duty-only bullets, optional sections), and cut only what the user agrees to.
-   Tell the user which options you changed. If it's much shorter than a page, the reverse steps can make it breathe (`relaxed` spacing, `wide` margins).
+3. **If it's too long, tighten the layout before the words.** Run `fit_to_pages` (or `npx -y shortlist-resume fit <file> --pages <n>`). It tightens one notch at a time, recounting with the editor's own preview after each: `theme.spacing` (`compact`), then `theme.margins` (`narrow`), then `theme.size` (`small`), and stops at the first fit. It never touches the words. Without `--out` it only reports; show the user what it would change, then write it (`--out <file>`, or `apply: true` with a path in the tool) once they agree.
+   If it says `fits: false`, the options alone can't do it and it has changed nothing: only then look at content. Suggest the weakest lines to cut (oldest roles, duty-only bullets, optional sections), and cut only what the user agrees to.
+   Tell the user which options changed. If it's much shorter than a page, the reverse steps can make it breathe (`relaxed` spacing, `wide` margins).
 4. **Render** (`render_pdf`, or `npx -y shortlist-resume render <file> --out <name>.pdf`). Name the PDF after the person and the target, e.g. `maya-okafor-acme.pdf`. If the result says the preview and the PDF disagree (`match: false`), tell the user; it's a Shortlist bug worth reporting.
 5. **ATS check** (`ats_check`, or `npx -y shortlist-resume ats-check <file>`), with the job ad's keywords if there's a target. For each failure, explain it plainly and fix what's in the content (unusual characters, a missing email). A *links* warning means a project's or certificate's link prints only as a clickable icon, so its address isn't in the text: ask whether to write the address into the description (only an address the user gave you); don't invent one. A failure in headings or reading order is a template problem: report it, and suggest the Professional mode in the meantime.
 6. **Report** in two or three lines: the file written, the page count, the ATS result, and any layout options you changed.

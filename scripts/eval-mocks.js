@@ -21,6 +21,17 @@ const mocks = {
   "example_resume.md": await exampleText("professional"),
   "validate_resume.md": json({ ok: true, changes: [] }),
   "count_pages.md": json({ pages: 1 }),
+  "fit_to_pages.md": json({
+    target: 1,
+    before: 2,
+    pages: 1,
+    fits: true,
+    steps: [
+      { option: "spacing", to: "compact", pages: 2 },
+      { option: "margins", to: "narrow", pages: 1 },
+    ],
+    theme: { spacing: "compact", margins: "narrow" },
+  }),
   "compare_resumes.md": json({ ok: true, coverage: 1, missing: [], newNumbers: [], newNames: [] }),
   "ats_check.md": json({ ok: true, summary: { fail: 0, warn: 0, pass: 9 }, checks: [] }),
 };

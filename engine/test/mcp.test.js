@@ -44,6 +44,7 @@ describe("the MCP server", () => {
       "compare_resumes",
       "count_pages",
       "example_resume",
+      "fit_to_pages",
       "open_editor",
       "pdf_text",
       "render_pdf",
@@ -73,6 +74,8 @@ describe("the MCP server", () => {
 
   it("counts pages, renders the PDF and reads it back", async () => {
     expect((await call("count_pages", { path: "seed.json" })).data).toEqual({ pages: 1 });
+    expect((await call("fit_to_pages", { path: "seed.json" })).data).toMatchObject({ fits: true, steps: [], theme: {} });
+    expect((await call("fit_to_pages", { resume: { info: { name: "A" } }, apply: true })).isError).toBe(true);
     const out = join(dir, "cv.pdf");
     const rendered = await call("render_pdf", { path: "seed.json", out });
     expect(rendered.data).toMatchObject({ pages: 1, previewPages: 1, match: true });
@@ -111,7 +114,7 @@ describe("shortlist-resume mcp (stdio)", () => {
     const stdio = new Client({ name: "stdio-test", version: "1.0.0" });
     await stdio.connect(transport);
     try {
-      expect((await stdio.listTools()).tools.length).toBe(9);
+      expect((await stdio.listTools()).tools.length).toBe(10);
       const result = await stdio.callTool({ name: "validate_resume", arguments: { path: "seed.json" } });
       expect(JSON.parse(result.content[0].text)).toMatchObject({ ok: true, person: "Jane Doe" });
     } finally {

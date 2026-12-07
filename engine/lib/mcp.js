@@ -9,6 +9,7 @@ import { formatGuide } from "./format.js";
 import { exampleText, EXAMPLE_MODES } from "./examples.js";
 import { changes, parseResumeText, readResumeFile } from "./resume-file.js";
 import { pages, render } from "./render.js";
+import { fit, fitFile } from "./fit.js";
 import { extractText } from "./text.js";
 import { openInEditor } from "./open.js";
 import { atsCheck } from "./ats.js";
@@ -86,6 +87,26 @@ export function createMcpServer({ version = "0.0.0", cwd = process.cwd() } = {})
     tool(async ({ letter, ...args }) => {
       const { resume } = await load(args, cwd);
       return pages(resume, { doc: letter ? "letter" : "resume" });
+    })
+  );
+
+  server.registerTool(
+    "fit_to_pages",
+    {
+      title: "Fit to a page target",
+      description:
+        "Fits the resume to a page target by tightening page options only, never the words: line spacing, then side margins, then text size, one notch at a time, counting pages as the editor's preview does. Returns the options to set (theme) and what each step gave. If even the tightest settings don't fit, nothing is changed and fits is false: cut words or sections then. Default target: one page for students, two for the others. With apply and a path, writes the options into that file (only when it fits).",
+      inputSchema: {
+        ...source,
+        pages: z.number().int().min(1).optional().describe("Target page count. Default: the mode's norm."),
+        apply: z.boolean().default(false).describe("Write the new page options into the file at path. Needs path."),
+      },
+    },
+    tool(async ({ pages: target, apply, ...args }) => {
+      if (apply && !args.path) throw new Error("apply needs a path to write to.");
+      if (apply) return fitFile(resolve(cwd, args.path), { pages: target, out: resolve(cwd, args.path) });
+      const { resume } = await load(args, cwd);
+      return fit(resume, { pages: target });
     })
   );
 

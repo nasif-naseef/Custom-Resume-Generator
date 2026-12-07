@@ -15,6 +15,8 @@ Usage: shortlist-resume <command> [file] [options]
 Commands:
   validate <resume.json>   Check a resume file; report anything the app would drop or change
   pages <resume.json>      Page count, exactly as the editor's preview shows it
+  fit <resume.json>        Fit it to a page target by tightening spacing, margins, then text size
+                           (--pages 1; default is the mode's norm; --out file writes the new options)
   render <resume.json>     Print the PDF through the Shortlist app (--out cv.pdf)
   text <cv.pdf>            Extract the text from a PDF, as an ATS parser reads it
   ats-check <resume.json>  Print it and check what an ATS parser would read (--keywords)
@@ -57,6 +59,7 @@ try {
       letter: { type: "boolean" },
       port: { type: "string" },
       keywords: { type: "string" },
+      pages: { type: "string" },
       json: { type: "boolean" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
@@ -76,7 +79,7 @@ if (opts.help || !command || command === "help") {
   console.log(HELP);
   process.exit(command || opts.help ? 0 : 2);
 }
-const COMMANDS = ["validate", "pages", "render", "text", "ats-check", "compare", "export", "open", "format", "example", "mcp", "doctor"];
+const COMMANDS = ["validate", "pages", "fit", "render", "text", "ats-check", "compare", "export", "open", "format", "example", "mcp", "doctor"];
 const NO_FILE = ["format", "example", "mcp", "doctor"]; // example takes an optional mode instead
 if (!COMMANDS.includes(command)) usage(`Unknown command "${command}".`);
 if (!file && !NO_FILE.includes(command)) usage(`${command} needs a file.`);
@@ -110,6 +113,21 @@ try {
     const { resume } = await lib.readResumeFile(file);
     const result = await lib.pages(resume, { doc });
     print(plural(result.pages, "page"), { file, doc, ...result });
+  }
+
+  if (command === "fit") {
+    const target = opts.pages === undefined ? undefined : Number(opts.pages);
+    if (target !== undefined && !(Number.isInteger(target) && target >= 1)) usage("--pages must be a whole number, 1 or more.");
+    const r = await lib.fitFile(file, { pages: target, out: opts.out });
+    const names = { spacing: "line spacing", margins: "side margins", size: "text size" };
+    const changes = Object.entries(r.theme).map(([o, v]) => `${names[o]} ${v}`).join(", ");
+    const human = r.fits && !r.steps.length
+      ? `✔ Already ${plural(r.before, "page")} (target ${r.target}). Nothing to change.`
+      : r.fits
+        ? `✔ ${plural(r.before, "page")} → ${plural(r.pages, "page")} (target ${r.target}) with ${changes}.${r.out ? ` Wrote ${r.out}.` : " Add --out to write it."}`
+        : `✖ Still ${plural(r.pages, "page")} at the tightest settings (target ${r.target}); nothing changed. Cut words or sections to fit.`;
+    print(human, { file, ...r });
+    if (!r.fits) process.exitCode = 1;
   }
 
   if (command === "render") {

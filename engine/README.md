@@ -13,6 +13,7 @@ npx shortlist-resume text cv.pdf              # the text an ATS parser would rea
 npx shortlist-resume ats-check resume.json --keywords "SQL, Kafka"   # what an ATS would read, checked
 npx shortlist-resume compare old-cv.pdf resume.json   # what an import lost, and numbers or names it added
 npx shortlist-resume compare resume.json resume.acme.json   # the same for a tailored copy
+npx shortlist-resume fit resume.json --pages 1 --out resume.json   # tighten spacing, margins, size; never the words
 npx shortlist-resume export resume.json --out resume.jsonresume.json   # JSON Resume, for other tools
 npx shortlist-resume open resume.json         # edit it in the web editor (imported as a new resume)
 npx shortlist-resume format                   # the file format: every field and allowed value

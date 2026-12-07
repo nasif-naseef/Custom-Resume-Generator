@@ -23,7 +23,7 @@ Shortlist helps someone get shortlisted: it writes and checks the resume with th
 
 ## Tools
 
-Use the Shortlist MCP tools when they are available: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `render_pdf`, `pdf_text`, `ats_check`, `compare_resumes`, `open_editor`.
+Use the Shortlist MCP tools when they are available: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `fit_to_pages`, `render_pdf`, `pdf_text`, `ats_check`, `compare_resumes`, `open_editor`.
 
 Otherwise run the same operations with the command line, adding `--json` when you need to read the result:
 
@@ -33,6 +33,7 @@ npx -y shortlist-resume example professional
 npx -y shortlist-resume validate resume.json
 npx -y shortlist-resume pages resume.json
 npx -y shortlist-resume render resume.json --out cv.pdf
+npx -y shortlist-resume fit resume.json --pages 1            # tighten spacing, margins, size to fit
 npx -y shortlist-resume ats-check resume.json --keywords "SQL, Kafka"
 npx -y shortlist-resume compare resume.json resume.acme.json   # what a copy lost, and numbers or names it added
 npx -y shortlist-resume open resume.json    # the user polishes it in the visual editor
