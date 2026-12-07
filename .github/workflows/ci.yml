@@ -40,6 +40,8 @@ jobs:
       # by itself; doctor fails early with a clear message if that changes.
       - run: npm run build:engine
       - run: node engine/cli.js doctor
+      - name: Eval mocks match the engine
+        run: node scripts/eval-mocks.js --check
       - run: npm test --workspace engine
 
   plugin:

@@ -11,6 +11,8 @@ npx shortlist-resume render resume.json --out cv.pdf
 npx shortlist-resume render resume.json --letter   # the cover letter instead
 npx shortlist-resume text cv.pdf              # the text an ATS parser would read
 npx shortlist-resume ats-check resume.json --keywords "SQL, Kafka"   # what an ATS would read, checked
+npx shortlist-resume compare old-cv.pdf resume.json   # what an import lost, and numbers or names it added
+npx shortlist-resume compare resume.json resume.acme.json   # the same for a tailored copy
 npx shortlist-resume open resume.json         # edit it in the web editor (imported as a new resume)
 npx shortlist-resume format                   # the file format: every field and allowed value
 npx shortlist-resume example developer        # a complete example file (student, professional, developer)
@@ -26,7 +28,7 @@ Add `--json` to any command for machine-readable output. Exit codes: `0` ok, `1`
 
 ## As an MCP server
 
-`shortlist-resume mcp` serves the same operations as MCP tools: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `render_pdf`, `pdf_text`, `ats_check` and `open_editor`. Paths are relative to the folder the client starts it in.
+`shortlist-resume mcp` serves the same operations as MCP tools: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `render_pdf`, `pdf_text`, `ats_check`, `compare_resumes` and `open_editor`. Paths are relative to the folder the client starts it in.
 
 - **Claude Code:** `claude mcp add shortlist -- npx -y shortlist-resume mcp` (or install the Shortlist plugin, which includes it).
 - **Claude Desktop, Cursor, and other clients with an `mcpServers` JSON config:**
@@ -64,3 +66,13 @@ It prints the resume, reads the PDF's text layer the way a parser does, and comp
 - **Optional job-ad keywords** (`--keywords`), matched as whole words.
 
 Failures exit with code 1. Judging whether the resume is *good* is the job of the Shortlist skills, not this command.
+
+## What `compare` checks
+
+`compare <source> <target>` proves that a new version of a resume lost nothing and added nothing. The source can be a PDF, a text or Markdown file, or a resume file. The target is usually a resume file.
+
+- **Lines not covered:** each source line of three or more words where fewer than 60% of its words (ignoring words like "the" and "by") appear anywhere in the target. These are lost, or reworded so far that they no longer match.
+- **Numbers only in the target:** `1,200` and `1200` count as the same number.
+- **Names only in the target:** capitalised words (Mixpanel, AWS), plus words with inner capitals or digits (TypeScript, S3). The first word of a sentence doesn't count. The page's own words, such as headings and "Present", are ignored in every page language.
+
+It can't judge meaning, so each item is something to check, not proof of a fault. It exits 1 when there's anything to check. Word files aren't read: save them as PDF or text first, or pass the text you read to the `compare_resumes` MCP tool as `sourceText`.

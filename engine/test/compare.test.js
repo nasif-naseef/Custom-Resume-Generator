@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { compareContent, compareFiles, contentOf, readContent, resumeLines } from "../lib/compare.js";
+import { render } from "../lib/render.js";
+import { parseResumeText } from "../lib/resume-file.js";
+
+const example = new URL("../examples/professional.json", import.meta.url).pathname;
+const cli = new URL("../cli.js", import.meta.url).pathname;
+const backup = () => JSON.parse(readFileSync(example, "utf8"));
+
+describe("compare", () => {
+  it("finds nothing to report between a resume and itself", async () => {
+    const result = await compareFiles(example, example);
+    expect(result).toMatchObject({ ok: true, coverage: 1, missing: [], newNumbers: [], newNames: [] });
+    expect(result.source.lines).toBeGreaterThan(5);
+  });
+
+  it("flags lost lines, new numbers and new names in a tailored copy", async () => {
+    const copy = backup();
+    copy.resume.skills.push("Mixpanel");
+    copy.resume.experience[0].expdesc += "\nRan fraud prevention reviews with the AWS team every 12 days.";
+    const lost = copy.resume.experience[1].expdesc.split("\n")[0];
+    copy.resume.experience[1].expdesc = copy.resume.experience[1].expdesc.split("\n").slice(1).join("\n");
+
+    const result = compareContent(await readContent(example), contentOf(copy));
+    expect(result.ok).toBe(false);
+    expect(result.missing.map((m) => m.line)).toContain(lost.replace(/\*\*/g, "").trim());
+    expect(result.newNumbers).toEqual(["12"]);
+    expect(result.newNames).toEqual(expect.arrayContaining(["Mixpanel", "AWS"]));
+    expect(result.coverage).toBeLessThan(1);
+  });
+
+  it("doesn't flag a reworded line that keeps its words, or the same number written another way", () => {
+    const source = { kind: "text", lines: ["Cut failed payments by 31%, worth £1,200,000 a year, at Ledgerline."] };
+    const target = { kind: "text", lines: ["At Ledgerline, cut failed payments by 31% (worth £1200000 a year)."] };
+    expect(compareContent(source, target)).toMatchObject({ ok: true, missing: [], newNumbers: [], newNames: [] });
+  });
+
+  it("checks an import: the old CV's PDF against the new resume file", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "shortlist-compare-"));
+    const { resume } = parseResumeText(readFileSync(example, "utf8"));
+    const pdf = join(dir, "old.pdf");
+    await render(resume, { out: pdf });
+    const faithful = await compareFiles(pdf, example);
+    expect(faithful.missing).toEqual([]);
+    expect(faithful.newNumbers).toEqual([]);
+
+    const partial = backup();
+    partial.resume.certificates = [];
+    const partialPath = join(dir, "resume.json");
+    writeFileSync(partialPath, JSON.stringify(partial));
+    const result = await compareFiles(pdf, partialPath);
+    expect(result.missing.length).toBeGreaterThan(0);
+  }, 60_000);
+
+  it("reads every printed field: a printed example and its file match both ways, in all three modes", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "shortlist-compare-"));
+    for (const mode of ["student", "professional", "developer"]) {
+      const file = new URL(`../examples/${mode}.json`, import.meta.url).pathname;
+      const { resume } = parseResumeText(readFileSync(file, "utf8"));
+      const pdf = join(dir, `${mode}.pdf`);
+      await render(resume, { out: pdf });
+      for (const [a, b] of [[pdf, file], [file, pdf]]) {
+        const result = await compareFiles(a, b);
+        expect({ mode, missing: result.missing, newNumbers: result.newNumbers, newNames: result.newNames }).toEqual({
+          mode,
+          missing: [],
+          newNumbers: [],
+          newNames: [],
+        });
+      }
+    }
+  }, 90_000);
+
+  it("lists a resume's printed lines, header first", () => {
+    const { resume } = parseResumeText(readFileSync(example, "utf8"));
+    const lines = resumeLines(resume);
+    expect(lines[0]).toBe(resume.info.name);
+    expect(lines).toContain(resume.experience[0].company);
+  });
+
+  it("works from the command line, and refuses Word files with a way out", () => {
+    const run = spawnSync(process.execPath, [cli, "compare", example, example, "--json"], { encoding: "utf8" });
+    expect(run.status).toBe(0);
+    expect(JSON.parse(run.stdout).ok).toBe(true);
+    const word = spawnSync(process.execPath, [cli, "compare", "old.docx", example], { encoding: "utf8" });
+    expect(word.status).toBe(1);
+    expect(word.stderr).toMatch(/Save it as PDF or plain text/);
+    expect(spawnSync(process.execPath, [cli, "compare", example], { encoding: "utf8" }).status).toBe(2);
+  });
+});

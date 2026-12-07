@@ -8,6 +8,7 @@ Behaviour tests for the skills, run with `claude plugin eval`. Each case gives C
 | `critique-weak-resume` | ranks findings P0–P3, quotes the duty-only bullet, catches the typo, invents no numbers, edits nothing, leaves no PDF |
 | `pdf-fit-one-page` | tries spacing, margins and size before cutting words, and cuts only with the user's OK |
 | `cover-letter-no-invented-motives` | asks why this company instead of inventing a reason |
+| `import-old-cv` | copies an old CV into `resume.json` word for word, keeps every number, rejoins a broken word, rewrites nothing |
 | `build-asks-first` | interviews one question at a time and writes nothing made up |
 
 Run from the repository root (it costs about $1.50 with Sonnet, including the no-plugin baseline):
@@ -20,5 +21,9 @@ claude plugin eval plugin --scaffold --trust-plugin --no-publish \
 - `--scaffold` lets each case copy its fixtures in. Only the scripts in this folder run.
 - Bash runs inside Claude Code's sandbox, which needs `bubblewrap` and `socat` on Linux.
 - If your temp folder is under `/tmp` and file writes fail with `EROFS`, set `TMPDIR` to a folder outside `/tmp`, because the sandbox denies writes to `/tmp`.
-- The engine (`npx shortlist-resume`) can't run inside the eval sandbox, which blocks npm. The cases test what the skills do; the engine has its own tests in `engine/test/`.
+- The engine (`npx shortlist-resume`) can't run inside the eval sandbox, which blocks npm. Instead, `mocks/shortlist/` answers for the MCP tools:
+  - `resume_format` and `example_resume` return the engine's real output;
+  - the checks (`validate_resume`, `count_pages`, `compare_resumes`, `ats_check`) answer as if they passed. The graders read the files the agent writes, not these answers.
+  - Regenerate the mocks with `npm run sync:mocks` after changing the format. CI fails if they're stale.
+  The engine has its own tests in `engine/test/`.
 - `--no-publish` keeps the report on your machine.

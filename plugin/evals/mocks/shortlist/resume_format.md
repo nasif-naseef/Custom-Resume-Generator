@@ -1,0 +1,119 @@
+---
+type: fixed
+---
+
+# The Shortlist resume file
+
+A JSON object: either { "format": "shortlist", "version": 1, "name": "<label for this resume>", "resume": { ... } } or the resume object on its own.
+
+- Every value is a string unless shown otherwise. Missing fields are filled in empty; unknown fields are dropped (validate lists them).
+- Multi-line fields: each line becomes a bullet point where the field says so; otherwise lines print as written.
+- Inline formatting in descriptions and the summary: **bold**, *italic*, [link text](https://example.com).
+- Dates are free text, printed as written (e.g. Mar 2021). Use "Present" for a current role.
+- Order entries most recent first; the app prints them in array order.
+
+## mode
+
+- `student`: Student: Education and projects first, for a first job or internship. Section order: education, projects, skills, experience, achievements, certificates.
+- `professional`: Professional: Experience first in a single column that applicant-tracking systems read cleanly. Section order: experience, skills, education, certificates, achievements, projects.
+- `developer`: Developer: Projects and skills up front in two columns, with your GitHub prominent. Section order: projects, skills, experience, education, certificates, achievements.
+
+## info (the header)
+
+- `name`: Name, e.g. Jane Doe
+- `subtitle`: Headline: the role you want or hold, e.g. Senior Software Engineer
+- `userdesc`: Summary: two or three sentences, 30–80 words
+- `email`: Email
+- `contact`: Phone
+- `address`: Location, e.g. City, Country
+- `github`: GitHub URL
+- `linkedin`: LinkedIn URL
+- `portfolio`: Website URL
+- `photourl`: Photo as a data: URL (usually left empty; the editor shrinks uploads)
+
+## Entry sections (arrays of objects)
+
+- `experience`: Roles you've held, most recent first.
+  - `postname`: Job title; e.g. Senior Product Designer
+  - `company`: Company; e.g. Acme Inc.
+  - `from`: From; e.g. Jan 2021
+  - `to`: To; e.g. Mar 2024; "Present" for a current role
+  - `expdesc`: What you did; Each line becomes a bullet point.
+- `education`: Degrees, courses and schools.
+  - `school`: School; e.g. State University
+  - `course`: Course; e.g. BSc Computer Science
+  - `from`: From; e.g. Sep 2016
+  - `to`: To; e.g. Jun 2020; "Present" for a current role
+  - `ach`: Highlights; Each line becomes a bullet point.
+- `projects`: Things you've built. Add a link so people can see them.
+  - `name`: Name; e.g. Resume Builder
+  - `link`: Link; e.g. https://github.com/you/project
+  - `tech`: Tech used; e.g. React, Vite, Node
+  - `desc`: Description; e.g. What it does and why it matters.
+- `certificates`: Certifications and licences.
+  - `name`: Name; e.g. AWS Certified Developer
+  - `link`: Link
+  - `certified`: Certified by; e.g. Amazon Web Services
+  - `desc`: Description; e.g. Associate level, 2024.
+- `languages` (optional): Languages you speak, and how well.
+  - `name`: Language; e.g. Spanish
+  - `level`: Level; e.g. Fluent; one of: Native, Fluent, Professional, Conversational, Basic
+- `volunteering` (optional): Unpaid roles, causes and community work.
+  - `role`: Role; e.g. Mentor
+  - `org`: Organisation; e.g. Code Club
+  - `from`: From; e.g. Jan 2022
+  - `to`: To; e.g. Dec 2023; "Present" for a current role
+  - `desc`: What you did; Each line becomes a bullet point.
+- `references` (optional): People who can vouch for you. Ask them first.
+  - `name`: Name; e.g. Alex Morgan
+  - `relation`: Role and company; e.g. Engineering Manager, Acme Inc.
+  - `email`: Email; e.g. alex@example.com
+  - `phone`: Phone; e.g. +1 555 0100
+
+## Tag sections (arrays of strings)
+
+- `skills`: Skills, one short string each
+- `achievements`: Achievements: awards, prizes, wins; one sentence each
+- `interests` (optional): Interests, one short string each
+
+## custom
+
+Anything that doesn't fit elsewhere: publications, talks, courses, patents. An array of { "id": "custom-<letters>", "title": "<section heading>", "entries": [ ... ] }.
+
+Entry fields:
+- `title`: Title; e.g. Designing calm interfaces
+- `subtitle`: Subtitle; e.g. Talk at FrontendConf
+- `from`: From; e.g. 2024
+- `to`: To; "Present" for a current role
+- `desc`: Details; e.g. One line per point.; Each line becomes a bullet point.
+
+## sections (arrangement)
+
+- `order`: null to follow the mode's order, or an array of section ids (custom ids included) in print order
+- `hidden`: section ids that keep their content but don't print
+- `added`: optional sections switched on (languages, volunteering, interests, references); one with content is added automatically
+
+## letter (the cover letter)
+
+- `date`: Date line; leave empty to print today's date
+- `recipient`: Recipient, e.g. Alex Morgan, Hiring Manager
+- `company`: Company
+- `address`: Company address, one line per line
+- `greeting`: Greeting, e.g. Dear Alex,
+- `body`: The letter, paragraphs separated by blank lines; 200–400 words
+- `closing`: Sign-off, e.g. Kind regards,
+
+## theme (the look)
+
+- `size`: medium | small | large
+- `spacing`: normal | compact | relaxed
+- `margins`: normal | narrow | wide
+- `align`: left | center
+- `photo`: auto | round | square | hidden
+- `language`: en | de | fr | es | pt | nl
+- `fontFamily`: Instrument Sans Variable | IBM Plex Sans | Source Serif 4 Variable | Georgia | Arial
+
+- size: text size (small, medium, large). spacing: space between sections. margins: page side margins.
+- language: the printed page's headings and fixed words (en, de, fr, es, pt, nl); the content stays as written.
+- primary and secondary: CSS colours for headings and accents. Palettes: Harbour (#34678c, rgb(242, 100, 100)); Evergreen (#2b273f, #2f9e44); Ink & olive (#1f1d1a, #8a7d12); Lagoon (#00797a, #d9730d); Periwinkle (#4658b2, #4a8bb0); Slate teal (#264653, #2a9d8f); Saddle (#8f4f16, #b9772d); Navy & red (#003049, #d62828); Claret (#8c2f39, #b23a48).
+- fontFamily default: Instrument Sans Variable.

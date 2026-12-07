@@ -18,6 +18,10 @@ Commands:
   render <resume.json>     Print the PDF through the Shortlist app (--out cv.pdf)
   text <cv.pdf>            Extract the text from a PDF, as an ATS parser reads it
   ats-check <resume.json>  Print it and check what an ATS parser would read (--keywords)
+  compare <source> <target>
+                           What the target lost from the source, and numbers or names it
+                           added: an old CV (PDF or text) against its import, or a master
+                           resume against a tailored copy
   open <resume.json>       Open the web editor with this file loaded (as a new resume)
   format                   The resume file format: every field and allowed value
   example [mode]           An example resume file (student, professional, developer)
@@ -70,12 +74,14 @@ if (opts.help || !command || command === "help") {
   console.log(HELP);
   process.exit(command || opts.help ? 0 : 2);
 }
-const COMMANDS = ["validate", "pages", "render", "text", "ats-check", "open", "format", "example", "mcp", "doctor"];
+const COMMANDS = ["validate", "pages", "render", "text", "ats-check", "compare", "open", "format", "example", "mcp", "doctor"];
 const NO_FILE = ["format", "example", "mcp", "doctor"]; // example takes an optional mode instead
 if (!COMMANDS.includes(command)) usage(`Unknown command "${command}".`);
 if (!file && !NO_FILE.includes(command)) usage(`${command} needs a file.`);
 if (["format", "mcp", "doctor"].includes(command) && file) usage(`Unexpected argument "${file}".`);
-if (extra.length) usage(`Unexpected argument "${extra[0]}".`);
+const [target, ...rest] = command === "compare" ? extra : [undefined, ...extra];
+if (command === "compare" && !target) usage("compare needs two files: the source, then the target.");
+if (rest.length) usage(`Unexpected argument "${rest[0]}".`);
 
 const print = (human, data) => console.log(opts.json ? JSON.stringify(data, null, 2) : human);
 const show = (value) => (typeof value === "string" ? JSON.stringify(value) : JSON.stringify(value)?.slice(0, 60));
@@ -135,6 +141,22 @@ try {
     if (!result.ok) process.exitCode = 1;
   }
 
+  if (command === "compare") {
+    const { compareFiles } = await import("./lib/compare.js");
+    const result = await compareFiles(file, target);
+    const human = [
+      result.ok
+        ? `✔ ${target} covers every line of ${file} and adds no numbers or names.`
+        : `${target} against ${file}: ${Math.round(result.coverage * 100)}% of ${plural(result.source.lines, "line")} covered.`,
+      ...(result.missing.length ? ["Lines not covered (lost, or reworded beyond recognition):", ...result.missing.map((m) => `  - ${m.line}`)] : []),
+      ...(result.newNumbers.length ? [`Numbers only in ${target}: ${result.newNumbers.join(", ")}`] : []),
+      ...(result.newNames.length ? [`Names only in ${target}: ${result.newNames.join(", ")}`] : []),
+      ...(result.ok ? [] : ["Check each one: keep it only if it's true and the user said so."]),
+    ].join("\n");
+    print(human, { source: file, target, ...result });
+    if (!result.ok) process.exitCode = 1;
+  }
+
   if (command === "format") {
     const { formatGuide, describeFormat } = await import("./lib/format.js");
     print(formatGuide(), describeFormat());
@@ -177,7 +199,7 @@ try {
     process.on("SIGINT", () => server.close().then(() => process.exit(0)));
   }
 } catch (error) {
-  const known = ["ResumeFileError", "NoBrowserError", "RenderError", "RangeError"].includes(error.constructor?.name) || error.code === "ENOENT";
+  const known = ["ResumeFileError", "NoBrowserError", "RenderError", "RangeError", "CompareError"].includes(error.constructor?.name) || error.code === "ENOENT";
   if (opts.json) console.log(JSON.stringify({ ok: false, error: error.message }, null, 2));
   else console.error(`✖ ${known ? error.message : `Something went wrong: ${error.stack || error.message}`}`);
   process.exit(1);

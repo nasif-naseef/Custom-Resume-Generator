@@ -12,6 +12,7 @@ import { pages, render } from "./render.js";
 import { extractText } from "./text.js";
 import { openInEditor } from "./open.js";
 import { atsCheck } from "./ats.js";
+import { compareContent, contentOf, readContent } from "./compare.js";
 
 const source = {
   path: z.string().optional().describe("Path to a resume file (Shortlist backup or bare resume JSON). Relative to the project folder."),
@@ -130,6 +131,29 @@ export function createMcpServer({ version = "0.0.0", cwd = process.cwd() } = {})
     tool(async ({ keywords, ...args }) => {
       const { resume } = await load(args, cwd);
       return atsCheck(resume, { keywords });
+    })
+  );
+
+  server.registerTool(
+    "compare_resumes",
+    {
+      title: "Compare two versions",
+      description:
+        "Compares a source with a target and lists source lines the target doesn't cover, plus numbers and names that appear only in the target. Use it after importing an old CV (source: its PDF or text file; target: the new resume.json) and after tailoring (source: the master; target: the copy), and check every item it lists with the user.",
+      inputSchema: {
+        source: z.string().optional().describe("Path to the source: a PDF, a text or Markdown file, or a resume file. Relative to the project folder."),
+        sourceText: z.string().optional().describe("The source as plain text, instead of a path (for example a Word document you have read)."),
+        target: z.string().optional().describe("Path to the target resume file. Relative to the project folder."),
+        targetResume: z.record(z.any()).optional().describe("The target resume (or backup) object itself, instead of a path."),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    tool(async ({ source: s, sourceText, target, targetResume }) => {
+      if (!s === !sourceText) throw new Error("Give either source (a path) or sourceText.");
+      if (!target === !targetResume) throw new Error("Give either target (a path) or targetResume.");
+      const from = s ? await readContent(resolve(cwd, s)) : contentOf(sourceText);
+      const to = target ? await readContent(resolve(cwd, target)) : contentOf(targetResume);
+      return compareContent(from, to);
     })
   );
 

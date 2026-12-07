@@ -10,7 +10,7 @@ Shortlist (formerly Custom Resume Generator; the GitHub repo still has the old n
 - `npm run test:engine`: builds the app into `engine/dist` and runs the engine's tests (they print real PDFs, so they need Chrome/Chromium, or `SHORTLIST_CHROME=/path/to/chrome`).
 - `claude plugin validate --strict . && claude plugin validate --strict plugin`: checks the marketplace and the plugin. Run it after touching either.
 - `plugin/evals/`: behaviour tests for the skills (`claude plugin eval`); see its README for the command. They cost money: run them when you change a skill, not on every change. CI (`.github/workflows/ci.yml`) runs the app and engine tests and checks the packaging for Claude, Codex and Gemini; the evals workflow is manual.
-- `npm run sync:skills`: copies `plugin/skills/` to `skills/` after you change a skill. `npm run check:skills` fails if the copy is stale.
+- `npm run sync:skills`: copies `plugin/skills/` to `skills/` after you change a skill. `npm run check:skills` fails if the copy is stale. `npm run sync:mocks` regenerates the evals' MCP mocks from the engine (after `npm run build:engine`).
 - `npm run deploy`: publishes `build/` to GitHub Pages. Only when asked.
 
 ## Where things are
@@ -32,7 +32,7 @@ Other agents use the same plugin:
   - `library.js`: multiple resumes and the backup file format (`backupFile`, `parseBackup`, `importResume`).
   - `modes.js`: the three audience modes, `student`, `professional` and `developer`. Each sets the layout and the default section order.
   - `jobs.js`: the applications tracker. `i18n.js`: headings for the page languages. `inline.jsx`: `**bold**`, `*italic*` and link formatting, with safe hrefs.
-- `engine/`: the npm package `shortlist-resume` (CLI, MCP server and library): `validate`, `pages`, `render`, `text`, `open`, `format`, `example`, `ats-check`, `mcp`, `doctor`. `lib/format.js` builds the file-format guide from the app's model and the editor's labels (`sections.js`); `examples/` holds one example file per mode. It renders by loading the built app in headless Chromium and printing it, so it never reimplements layout. `dist/` (gitignored) holds the app's model bundled for Node and the editor build: run `npm run build:engine` after changing the app.
+- `engine/`: the npm package `shortlist-resume` (CLI, MCP server and library): `validate`, `pages`, `render`, `text`, `open`, `format`, `example`, `ats-check`, `compare`, `mcp`, `doctor`. `lib/format.js` builds the file-format guide from the app's model and the editor's labels (`sections.js`); `examples/` holds one example file per mode. It renders by loading the built app in headless Chromium and printing it, so it never reimplements layout. `dist/` (gitignored) holds the app's model bundled for Node and the editor build: run `npm run build:engine` after changing the app.
 - `app/src/component/`: the UI.
   - `editor/`: forms. Section configs live in `sections.js`.
   - `preview/`: the printed page (`ResumePreview`, `CoverLetter`, `Paper`).

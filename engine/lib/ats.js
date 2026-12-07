@@ -8,8 +8,9 @@ import { extractText, listFonts } from "./text.js";
 import { CUSTOM_EDITOR, ENTRY_EDITORS, FONT_OPTIONS, getMode, strings, stripInline, visibleSections } from "../dist/model.js";
 
 const ENTRY_DATES = new Set(["experience", "education", "volunteering"]);
-const ORG_KEY = { experience: "company", education: "course", volunteering: "org" };
-const BULLET_KEY = { experience: "expdesc", education: "ach", volunteering: "desc" };
+// The line under an entry's title, and its bullets or description, per section.
+const ORG_KEY = { experience: "company", education: "course", volunteering: "org", projects: "tech", certificates: "certified", languages: "level" };
+const BULLET_KEY = { experience: "expdesc", education: "ach", volunteering: "desc", projects: "desc", certificates: "desc" };
 const TAGS = new Set(["skills", "interests", "achievements"]);
 
 // Text as a parser compares it: no formatting markers, one case, one kind of

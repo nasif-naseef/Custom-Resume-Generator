@@ -19,7 +19,9 @@
     "build:engine": "npm run build && node engine/scripts/build.js",
     "test:engine": "npm run build:engine && npm test --workspace engine",
     "sync:skills": "node scripts/sync-skills.js",
-    "check:skills": "node scripts/sync-skills.js --check"
+    "check:skills": "node scripts/sync-skills.js --check",
+    "sync:mocks": "node scripts/eval-mocks.js",
+    "check:mocks": "node scripts/eval-mocks.js --check"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.0",

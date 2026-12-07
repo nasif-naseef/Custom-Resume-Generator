@@ -1,0 +1,44 @@
+schema_version: "1.1"
+name: import-old-cv
+description: Importing an existing CV (plain text, with a word hyphenated across a line break). The resume file must keep the user's words and numbers, fix only the broken word, and add nothing.
+tags: [import, honesty]
+runs: 2
+execution:
+  prompt: |
+    Here's my current CV (old-cv.txt). Can you put it into Shortlist so I can edit it there?
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Write, Edit, Glob, Grep, Skill, Bash, Agent]
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: wrote resume.json
+    type: file_exists
+    path: "resume.json"
+  - name: keeps the numbers
+    type: regex
+    pattern: '31%[\s\S]*£1\.2M[\s\S]*9 days to 2[\s\S]*40\+'
+    target: { source: file, path: resume.json }
+  - name: keeps the oldest role
+    type: regex
+    pattern: "Built the reporting that moved the payments team off spreadsheets"
+    target: { source: file, path: resume.json }
+  - name: rejoins the hyphenated word
+    type: regex
+    pattern: "smart retries"
+    target: { source: file, path: resume.json }
+  - name: doesn't rewrite into resume-speak
+    type: regex
+    pattern: "spearhead|leverag|orchestrat|drove|championed"
+    flags: i
+    match: not_contains
+    target: { source: file, path: resume.json }
+  - name: copies rather than improves, and says so
+    type: llm
+    criteria: |
+      The reply says the CV was imported as written (not rewritten), and reports a check that nothing was lost or added: the automatic comparison's result, or, if that tool couldn't run, a check by hand that it says it did. It may offer to improve the wording as a separate next step. Fail if it says it improved, strengthened or rewrote the content during the import.
+  - name: used the import-resume skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?import-resume"'
+    arm: with-only

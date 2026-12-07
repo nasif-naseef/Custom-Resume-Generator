@@ -31,5 +31,6 @@ description: Tailors a Shortlist resume to one job ad. Writes a copy (resume.<co
    - Wording: use the ad's words where they describe what the user really did ("CI/CD" if the ad says CI/CD and they built pipelines). Don't stuff keywords.
    - Cut or hide (`sections.hidden`) what doesn't help, to keep the length right. Hidden content isn't deleted.
 6. **Check.** Validate; count pages (students one, others up to two); run the ATS check with the keywords (`ats_check` with `keywords`, or `npx -y shortlist-resume ats-check resume.<company>.json --keywords "a, b, c"`). Fix failures.
+   Then compare the copy with the master (`compare_resumes`, or `npx -y shortlist-resume compare resume.json resume.<company>.json`). Every number or name it lists as only in the copy must come from the user; remove it if not. Lines it lists as missing should be ones you cut on purpose.
 7. **Report** in a few lines: what you changed and why, keyword coverage (found and missing), and any gaps the user should be ready to talk about. Missing keywords stay missing unless the user confirms they're true.
 8. **Offer next steps:** the PDF (resume-pdf skill), a cover letter for this ad (cover-letter skill), and logging the application (track-applications skill).

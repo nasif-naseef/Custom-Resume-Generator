@@ -1,6 +1,6 @@
 ---
 name: shortlist
-description: Starting point for resume, CV and job-application work with Shortlist. Explains the files, the tools and the rules, checks the setup, and routes to the right Shortlist skill (build, tailor, critique, bullets, cover letter, PDF, tracking, memory, translation). Use when the user mentions a resume, CV, cover letter, job ad or application and no more specific Shortlist skill fits, or asks what Shortlist can do.
+description: Starting point for resume, CV and job-application work with Shortlist. Explains the files, the tools and the rules, checks the setup, and routes to the right Shortlist skill (build, import, tailor, critique, bullets, cover letter, PDF, tracking, memory, translation). Use when the user mentions a resume, CV, cover letter, job ad or application and no more specific Shortlist skill fits, or asks what Shortlist can do.
 ---
 
 <!-- Generated from plugin/skills by scripts/sync-skills.js. Edit the source, then run npm run sync:skills. -->
@@ -25,7 +25,7 @@ Shortlist helps someone get shortlisted: it writes and checks the resume with th
 
 ## Tools
 
-Use the Shortlist MCP tools when they are available: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `render_pdf`, `pdf_text`, `ats_check`, `open_editor`.
+Use the Shortlist MCP tools when they are available: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `render_pdf`, `pdf_text`, `ats_check`, `compare_resumes`, `open_editor`.
 
 Otherwise run the same operations with the command line, adding `--json` when you need to read the result:
 
@@ -36,6 +36,7 @@ npx -y shortlist-resume validate resume.json
 npx -y shortlist-resume pages resume.json
 npx -y shortlist-resume render resume.json --out cv.pdf
 npx -y shortlist-resume ats-check resume.json --keywords "SQL, Kafka"
+npx -y shortlist-resume compare resume.json resume.acme.json   # what a copy lost, and numbers or names it added
 npx -y shortlist-resume open resume.json    # the user polishes it in the visual editor
 ```
 
@@ -51,7 +52,8 @@ When starting, or when a tool fails:
 
 | The user wants to | Skill |
 |---|---|
-| Write a resume from scratch, or turn an old CV into Shortlist's format | build-resume (career-memory to import an old CV) |
+| Write a resume from scratch | build-resume |
+| Bring in a resume they already have (PDF, Word, text, LinkedIn export) | import-resume |
 | Fit the resume to a job ad | tailor-resume |
 | Know what's weak and how a recruiter sees it | critique-resume |
 | Make bullet points stronger | improve-bullets |
