@@ -223,3 +223,17 @@ Read from a shallow clone (`docs/changelog.md`, `docs/ats_compatibility.md`).
 | Their test of three commercial parsers via a paid API | ats report | Dropped: needs a server and paid keys; the engine's own text-layer checks stand in. |
 
 **Filter note:** RenderCV's test *methods* are better material than its features. Ask "what do they verify that we don't?" as well as "what do they offer?".
+
+## Round 14: OpenResume's parser (AGPL: read for ideas only)
+
+Read `src/app/lib/parse-resume-from-pdf/` and the parser article from a shallow clone. Its parser is heuristic and leans on the bullet character `•` to split a description into bullets and to tell a wrapped line from a new one.
+
+| Idea / finding | Verdict |
+|---|---|
+| **Our PDFs have no bullet characters in the text layer.** The bullets are drawn shapes (a deliberate choice, see the CSS comment on `li::before`), so a bullet that wraps reads as two lines with nothing marking where one bullet ends. Parsers that expect `•` (OpenResume's, and many commercial ones) can't split them. | **Fixed.** Each bullet now starts with a real "•" that is invisible (transparent, zero width, `aria-hidden`), placed in flow so it's first in the text order. Printed the three examples before and after at 60 dpi: pixel-identical, so the preview, page count and look are unchanged. Extracted text now reads `•Own invoicing…`. Engine tests print all three layouts and check it; `ats-check` and `compare` still pass. |
+| An invisible glyph with `overflow: hidden` | Tried first: Chrome drops clipped text from the PDF. The glyph must be unclipped, zero-width and transparent. |
+| A space after the bullet | Not possible: zero-width text loses its trailing space in extraction. `•Text` is read fine by parsers that look for the character. |
+| Section titles detected by capitals or bold | Already how ours print (headings are real text in the language's words; `ats-check` verifies them). |
+| Parse our own PDF and show the result (their "resume parser" page) | Already covered: `shortlist-resume text` and `ats-check`. |
+
+**Filter note:** reading a *parser's* source is a better ATS test than reading builders'. A parser's assumptions (bullet character, heading words, date shapes) are what the PDF has to satisfy. Next: check date shapes ("Apr 2022 – Present") the same way.

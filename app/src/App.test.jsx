@@ -142,7 +142,10 @@ test("experience lines become bullets and bare links get https", async () => {
   await user.type(screen.getByLabelText("Job title"), "Dev");
   await user.type(screen.getByLabelText("What you did"), "Shipped A{Enter}- Shipped B");
   const items = within(preview()).getAllByRole("listitem").map((li) => li.textContent);
-  expect(items).toEqual(expect.arrayContaining(["Shipped A", "Shipped B"]));
+  // Each bullet carries an invisible real "•", for the PDF's text layer.
+  expect(items).toEqual(expect.arrayContaining(["•Shipped A", "•Shipped B"]));
+  const shipped = within(preview()).getAllByRole("listitem").find((li) => li.textContent.includes("Shipped A"));
+  expect(shipped.querySelector(".r-bm")).toHaveAttribute("aria-hidden", "true");
 });
 
 test("sections with content are marked in the tab list", async () => {

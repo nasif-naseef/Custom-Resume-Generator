@@ -100,6 +100,17 @@ describe("text", () => {
   });
 });
 
+describe("bullets in the text layer", () => {
+  it.each(["student", "professional", "developer"])("puts a real bullet before each bullet line in the %s layout", async (mode) => {
+    const resume = { ...seed, mode, experience: [{ postname: "Engineer", company: "Acme", from: "2020", to: "Present", expdesc: "First bullet that is long enough to wrap onto a second line when the column is narrow, as many real bullets do.\nSecond bullet." }] };
+    const out = join(dir, `bullets-${mode}.pdf`);
+    await render(resume, { out });
+    const text = (await extractText(out)).pages.join("\n");
+    expect(text).toMatch(/•First bullet/);
+    expect(text).toMatch(/•Second bullet\./);
+  });
+});
+
 describe("international text", () => {
   // The parser reads the PDF's text layer: accented and non-Latin letters must
   // come back as the same characters, not as pieces or boxes.

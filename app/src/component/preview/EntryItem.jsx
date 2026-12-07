@@ -30,7 +30,10 @@ function EntryItem({ title, link, from, to, org, metaLabel, meta, desc, bullets 
         ? lines.length > 0 && (
             <ul className="r-bullets">
               {lines.map((line, i) => (
-                <li key={i}>{renderInline(line)}</li>
+                <li key={i}>
+                  <span className="r-bm" aria-hidden="true">•</span>
+                  {renderInline(line)}
+                </li>
               ))}
             </ul>
           )

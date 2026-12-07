@@ -97,7 +97,10 @@ function Section({ id, resume, t }) {
       ) : def.list ? (
         <ul className="r-achievements">
           {items.map((a, i) => (
-            <li key={i}>{renderInline(a)}</li>
+            <li key={i}>
+              <span className="r-bm" aria-hidden="true">•</span>
+              {renderInline(a)}
+            </li>
           ))}
         </ul>
       ) : def.wrap ? (

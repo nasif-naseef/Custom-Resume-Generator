@@ -153,6 +153,17 @@
   background: var(--r-secondary);
 }
 
+/* A real bullet character in the text layer, invisible and without width: the
+   drawn dash is a shape, so a parser would otherwise see a wrapped bullet as
+   two lines with no sign where one bullet ends. Zero width keeps the layout,
+   and so the page count, exactly as it was. */
+.r-bm {
+  display: inline-block;
+  width: 0;
+  color: transparent;
+  user-select: none;
+}
+
 /* Inline formatting typed as **bold**, *italic* and [text](url). */
 .resume :is(.r-desc, .r-summary, .r-bullets, .r-achievements) strong {
   font-weight: 650;
