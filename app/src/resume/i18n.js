@@ -8,6 +8,7 @@ export const LANGUAGES = {
   es: "Español",
   pt: "Português",
   nl: "Nederlands",
+  it: "Italiano",
 };
 
 const STRINGS = {
@@ -58,6 +59,14 @@ const STRINGS = {
     present: "heden", builtWith: "Gemaakt met", issuedBy: "Uitgegeven door",
     greeting: "Geachte heer/mevrouw,", closing: "Met vriendelijke groet,",
     levels: { native: "Moedertaal", fluent: "Vloeiend", professional: "Professioneel", conversational: "Gespreksniveau", basic: "Basiskennis" },
+  },
+  it: {
+    experience: "Esperienza lavorativa", education: "Formazione", skills: "Competenze", projects: "Progetti",
+    certificates: "Certificazioni", achievements: "Risultati", languages: "Lingue",
+    volunteering: "Volontariato", interests: "Interessi", references: "Referenze", other: "Altro",
+    present: "oggi", builtWith: "Realizzato con", issuedBy: "Rilasciato da",
+    greeting: "Gentile responsabile della selezione,", closing: "Cordiali saluti,",
+    levels: { native: "Madrelingua", fluent: "Fluente", professional: "Professionale", conversational: "Intermedio", basic: "Base" },
   },
 };
 

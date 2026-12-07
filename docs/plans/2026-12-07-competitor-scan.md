@@ -141,3 +141,26 @@ Built straight after round 1, because import without export is half a way out of
 **Checked in a real browser at 1440 and 390 px:** no overflow; the count, the two chip lists and the caution read clearly. The track-applications skill documents the optional `ad` field.
 
 **Not done:** the same match in the engine for a file (`ats-check --keywords` takes a list the agent writes). A shared extractor would be easy now that it's a pure module, but the agent already reads the ad better than a regex does. Revisit if people paste ads into the CLI directly.
+
+## Round 8 (2026-12-07): Italian, and what the scan turned up
+
+**Scan (GitHub clones, no issue data):** Reactive Resume v6.1.x and RenderCV had new work; Resumx and JSON Resume had almost nothing recent; YAMLResume's recent work is AI import and conversion (out of scope) plus an Italian locale. RenderCV 2.8 also added Vietnamese, Hungarian, Dutch and Norwegian, and right-to-left languages.
+
+| Idea | Seen at | Decision | Why |
+|---|---|---|---|
+| Italian as a page language | YAMLResume (Italian locale), RenderCV locales | **Built** | The language table is data, so it's a small, safe addition, and Italy is a large market for printed CVs. |
+| Several roles under one employer: print the company once | Reactive Resume `packages/schema/src/resume/data.ts` (`roles[]`), RenderCV issues #254/#545 | Dropped (the cheap version) | Leaving the company off the later roles puts an empty company in the PDF text, and many parsers don't inherit it from the line above. Repeating the company is what parsers read best, and that's what we do. The proper model (company → roles) is a bigger parked item. |
+| Document-wide date format (short, long, numeric, ISO) | Reactive Resume `dateFormat` | Dropped | Decided in the first plan: dates are free text ("Summer 2022"), so reformatting would guess. |
+| "Expected May 2027" for a degree in progress | Reactive Resume `expected` | Dropped | The end date is free text; typing "Expected May 2027" already works. |
+| Start a section on a new page / keep sections together | Reactive Resume (`startOnNewPage`, `keepTogether`), RenderCV `allow_page_break` | Parked | Small booleans, but they interact with the preview's own pagination; needs a printed-PDF check in all three modes on its own. |
+| Sort entries by date | Reactive Resume #3981, RenderCV v2.3 | Dropped (again) | Free-text dates; the move buttons exist. |
+| Archive resumes and applications | Reactive Resume #4014 | Parked | Delete now has undo, which covers the mistake case. |
+| Hide icons / link underlines toggles | Reactive Resume `hideIcons`, `hideLinkUnderline` | Parked | Option sprawl with little to gain; icons are decorative SVG and don't reach the text layer. |
+| More page languages (Vietnamese, Hungarian, Norwegian…); right-to-left | RenderCV 2.6–2.8 | Parked | Each needs a native check of the headings; RTL needs a layout pass in three modes. Add one at a time when it can be checked. |
+| Tag bullets by audience | Resumx `docs/guide/tags.md` | Parked | Model change; the tailor skill makes per-job copies for now. |
+
+**Built: Italian ("it").** Headings, "Present" (oggi), "Built with" (Realizzato con), "Issued by" (Rilasciato da), the cover letter's greeting and closing, and the five suggested language levels (Madrelingua, Fluente, Professionale, Intermedio, Base). Added to `LANGUAGES` and the model's allowed list, which a test keeps in step. Printed the three examples in Italian with Large text and Wide margins: headings render, the ATS check reads them (it finds the headings in the PDF text), and `compare` matches the PDF with its file in both directions. The translate-resume skill and the format guide name Italian.
+
+**Caveat for the owner:** the Italian strings are mine, and a native speaker should glance at them (especially "Referenze" versus "Referenti", and "oggi" versus "in corso") before the next release.
+
+**Filter note:** a scan finds many "new" features that are really other tools' answers to problems we solved differently (date formats, sorting). Rule 5 (check the decision logs first) did most of the work again; I added "dropped for a reason" to the table so a later round doesn't reconsider them from scratch.

@@ -110,10 +110,10 @@ Entry fields:
 - `margins`: normal | narrow | wide
 - `align`: left | center
 - `photo`: auto | round | square | hidden
-- `language`: en | de | fr | es | pt | nl
+- `language`: en | de | fr | es | pt | nl | it
 - `fontFamily`: Instrument Sans Variable | IBM Plex Sans | Source Serif 4 Variable | Georgia | Arial
 
 - size: text size (small, medium, large). spacing: space between sections. margins: page side margins.
-- language: the printed page's headings and fixed words (en, de, fr, es, pt, nl); the content stays as written.
+- language: the printed page's headings and fixed words (en, de, fr, es, pt, nl, it); the content stays as written.
 - primary and secondary: CSS colours for headings and accents. Palettes: Harbour (#34678c, rgb(242, 100, 100)); Evergreen (#2b273f, #2f9e44); Ink & olive (#1f1d1a, #8a7d12); Lagoon (#00797a, #d9730d); Periwinkle (#4658b2, #4a8bb0); Slate teal (#264653, #2a9d8f); Saddle (#8f4f16, #b9772d); Navy & red (#003049, #d62828); Claret (#8c2f39, #b23a48).
 - fontFamily default: Instrument Sans Variable.

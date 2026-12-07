@@ -16,6 +16,14 @@ describe("page language", () => {
     expect(strings("xx").experience).toBe("Experience");
   });
 
+  it("prints Italian headings, its 'Present' and its suggested levels", () => {
+    const it = strings("it");
+    expect(it.experience).toBe("Esperienza lavorativa");
+    expect(it.end("Present")).toBe("oggi");
+    expect(it.level("Fluent")).toBe("Fluente");
+    expect(it.level("Native")).toBe("Madrelingua");
+  });
+
   it("translates the suggested language levels, and nothing the user typed themselves", () => {
     for (const lang of Object.keys(LANGUAGES)) expect(Object.keys(strings(lang).levels)).toEqual(Object.keys(strings("en").levels));
     expect(strings("de").level("Fluent")).toBe("Fließend");

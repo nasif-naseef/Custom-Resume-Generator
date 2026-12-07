@@ -121,7 +121,7 @@ export function describeFormat() {
       defaults: { ...emptyResume().theme, palette: undefined },
       notes: [
         "size: text size (small, medium, large). spacing: space between sections. margins: page side margins.",
-        "language: the printed page's headings and fixed words (en, de, fr, es, pt, nl); the content stays as written.",
+        "language: the printed page's headings and fixed words (en, de, fr, es, pt, nl, it); the content stays as written.",
         `primary and secondary: CSS colours for headings and accents. Palettes: ${PALETTE_NAMES.map((n, i) => `${n} (${DEFAULT_PALETTE[i].join(", ")})`).join("; ")}.`,
         `fontFamily default: ${DEFAULT_FONT}.`,
       ],

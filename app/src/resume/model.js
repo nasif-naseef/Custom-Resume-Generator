@@ -96,7 +96,7 @@ export const PAGE_OPTIONS = {
   align: ["left", "center"],
   photo: ["auto", "round", "square", "hidden"],
   // The printed page's language (headings and fixed words); see i18n.js.
-  language: ["en", "de", "fr", "es", "pt", "nl"],
+  language: ["en", "de", "fr", "es", "pt", "nl", "it"],
 };
 
 const defaultTheme = () => ({
