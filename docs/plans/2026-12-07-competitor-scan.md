@@ -323,3 +323,19 @@ Built a resume with 300 roles (2,100 bullets, 76 pages) and one with a single 10
 | Huge photo in an imported file | Left: it is stored as given, and the storage message above covers the failure. |
 
 **Filter note:** no fault found; the round's value is a test that stops a future pagination change from breaking long documents. A clean result is a result: log it and move on.
+
+## Round 22: keyboard-only walkthrough
+
+Playwright, at 1440 and 390 px, using only the keyboard (scripts kept outside the repo, like the axe sweep).
+
+| Check | Result |
+|---|---|
+| Tab through the whole app | 25 stops on desktop, 24 on a phone, then focus leaves the page (no trap). The first stop is "Skip to editor". |
+| A visible focus indicator on every stop | Yes. Buttons and links use the global `:focus-visible` outline; text fields draw the ring on their `.field` (border and inset shadow), since the field's own outline is removed. |
+| Section tabs | Roving tabindex: Right moves to the next tab and selects it, End and Home jump to the last and first. |
+| Theme, resumes and "Add & arrange" popovers | Enter or Space opens; the next Tab goes into the panel; Escape closes and focus returns to the button that opened it. |
+| Removing an entry, then undo | The Undo button is reachable by Tab and Enter restores the entry. |
+
+No fault found, so no code changed. The first pass of the script reported nine text fields "without a ring": that was the script looking at the input instead of its field; recorded here so the next run starts from the right check.
+
+**Filter note:** a clean walkthrough is the expected outcome for work that was done carefully in earlier rounds (steps 11–12 and round 9). Re-run the three scripts after any change to the editor's structure.
