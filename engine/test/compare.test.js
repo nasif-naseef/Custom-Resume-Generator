@@ -75,6 +75,19 @@ describe("compare", () => {
     }
   }, 90_000);
 
+  it("ignores the page's own words in another language (Umgesetzt mit, Muttersprache)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "shortlist-compare-"));
+    const file = join(dir, "de.json");
+    const copy = JSON.parse(readFileSync(new URL("../examples/developer.json", import.meta.url), "utf8"));
+    copy.resume.theme = { ...copy.resume.theme, language: "de" };
+    writeFileSync(file, JSON.stringify(copy));
+    const pdf = join(dir, "de.pdf");
+    await render(parseResumeText(JSON.stringify(copy)).resume, { out: pdf });
+    for (const [a, b] of [[pdf, file], [file, pdf]]) {
+      expect(await compareFiles(a, b)).toMatchObject({ missing: [], newNumbers: [], newNames: [] });
+    }
+  }, 60_000);
+
   it("lists a resume's printed lines, header first", () => {
     const { resume } = parseResumeText(readFileSync(example, "utf8"));
     const lines = resumeLines(resume);

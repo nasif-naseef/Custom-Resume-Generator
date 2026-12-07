@@ -57,7 +57,7 @@ A JSON object: either { "format": "shortlist", "version": 1, "name": "<label for
   - `desc`: Description; e.g. Associate level, 2024.
 - `languages` (optional): Languages you speak, and how well.
   - `name`: Language; e.g. Spanish
-  - `level`: Level; e.g. Fluent; one of: Native, Fluent, Professional, Conversational, Basic
+  - `level`: Level; e.g. Fluent; one of: Native, Fluent, Professional, Conversational, Basic (in English; the page prints them in its language)
 - `volunteering` (optional): Unpaid roles, causes and community work.
   - `role`: Role; e.g. Mentor
   - `org`: Organisation; e.g. Code Club

@@ -15,4 +15,12 @@ describe("page language", () => {
     expect(strings("fr").end("2023")).toBe("2023");
     expect(strings("xx").experience).toBe("Experience");
   });
+
+  it("translates the suggested language levels, and nothing the user typed themselves", () => {
+    for (const lang of Object.keys(LANGUAGES)) expect(Object.keys(strings(lang).levels)).toEqual(Object.keys(strings("en").levels));
+    expect(strings("de").level("Fluent")).toBe("Fließend");
+    expect(strings("de").level(" native ")).toBe("Muttersprache");
+    expect(strings("fr").level("C1")).toBe("C1");
+    expect(strings("en").level("Conversational")).toBe("Conversational");
+  });
 });

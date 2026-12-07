@@ -62,7 +62,7 @@ const describeFields = (fields) =>
         // Placeholders cut short with "…" make poor examples; leave them out.
         f.placeholder && !f.placeholder.includes("…") ? `e.g. ${f.placeholder.split("\n")[0]}` : "",
         f.present ? `"Present" for a current role` : "",
-        f.options ? `one of: ${f.options.join(", ")}` : "",
+        f.options ? `one of: ${f.options.join(", ")} (in English; the page prints them in its language)` : "",
         f.help ?? "",
       ]
         .filter(Boolean)

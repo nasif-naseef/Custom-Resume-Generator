@@ -38,10 +38,10 @@ const SECTIONS = {
     items: (r) => filled(r.languages, "name"),
     // A compact list: "Spanish  Fluent".
     wrap: (children) => <ul className="r-langs">{children}</ul>,
-    render: (l, i) => (
+    render: (l, i, t) => (
       <li key={i}>
         <span className="r-lang">{l.name}</span>
-        {l.level && <span className="r-level">{l.level}</span>}
+        {l.level && <span className="r-level">{t.level(l.level)}</span>}
       </li>
     ),
   },

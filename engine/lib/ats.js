@@ -44,7 +44,7 @@ export function expectedContent(resume) {
       .filter((e) => e[editor.titleKey])
       .map((e) => ({
         title: e[editor.titleKey],
-        org: custom ? e.subtitle : e[ORG_KEY[id]] || "",
+        org: custom ? e.subtitle : id === "languages" ? t.level(e.level || "") : e[ORG_KEY[id]] || "",
         dates: custom || ENTRY_DATES.has(id) ? [e.from, e.to ? t.end(e.to) : ""].filter(Boolean) : [],
         bullets: lines(custom ? e.desc : e[BULLET_KEY[id]]),
       }));

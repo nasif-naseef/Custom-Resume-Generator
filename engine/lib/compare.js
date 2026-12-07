@@ -17,6 +17,7 @@ import { LANGUAGES, strings, stripInline } from "../dist/model.js";
 const PAGE_WORDS = new Set(
   Object.keys(LANGUAGES).flatMap((lang) =>
     Object.values(strings(lang))
+      .flatMap((v) => (v && typeof v === "object" ? Object.values(v) : [v]))
       .filter((v) => typeof v === "string")
       .flatMap((v) => flat(v).split(/[^\p{L}\p{N}]+/u))
   )
@@ -25,9 +26,10 @@ const PAGE_WORDS = new Set(
 const INFO = ["name", "subtitle", "userdesc", "email", "contact", "address", "github", "linkedin", "portfolio"];
 const MIN_WORDS = 3; // shorter lines (headings, dates, page numbers) are too ambiguous to judge
 const COVERED = 0.6; // share of a line's words the target must have
-// Words too common to show that a line survived (and the page's own labels, like "Issued by").
+// Words too common to show that a line survived. The page's own labels ("Issued by",
+// "Umgesetzt mit") are skipped too, through PAGE_WORDS.
 const STOP = new Set(
-  "a an and are as at be by for from has have in into is it its of on or our that the their this to was were with issued built".split(" ")
+  "a an and are as at be by for from has have in into is it its of on or our that the their this to was were with".split(" ")
 );
 
 // A resume's printed content as lines of text, header first, in print order.
@@ -99,7 +101,7 @@ export function compareContent(source, target) {
   const missing = [];
   for (const raw of source.lines) {
     const line = raw.trim();
-    const w = words(line).filter((x) => (x.length > 1 || /\d/.test(x)) && !STOP.has(x));
+    const w = words(line).filter((x) => (x.length > 1 || /\d/.test(x)) && !STOP.has(x) && !PAGE_WORDS.has(x));
     if (w.length < MIN_WORDS) continue;
     const found = w.filter((x) => targetWords.has(x)).length / w.length;
     judged.push(line);
