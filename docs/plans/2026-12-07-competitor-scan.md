@@ -310,3 +310,16 @@ Fed `parseBackup` (backup, JSON Resume and bare resume), `parseApplications` and
 | MCP read paths outside the project | Left as is, same reason: reading what the user points at is the tool's job. |
 
 **Filter note:** for a local tool, "who can reach this?" matters as much as "what does it do?": a localhost port is reachable by every web page the user opens.
+
+## Round 21: stress the rendering
+
+Built a resume with 300 roles (2,100 bullets, 76 pages) and one with a single 100 KB description (19 pages), and ran them through `pages`, `render` and `ats-check`, then the editor in a real browser at 1440 px, then a full localStorage.
+
+| Finding | Verdict |
+|---|---|
+| `pages` and `render` agree on both (76 and 19 pages), in about 3 s and 1.5 s; `ats-check` on the 76-page resume reads cleanly, in 4 s | Fine. Pinned by an engine test (150 roles, all three modes: the preview's page count equals the PDF's, the last role and its real bullet are in the text). |
+| Editor typing latency | A normal resume: one keystroke settles in about 33 ms (two frames). The 300-role extreme: about 220 ms, noticeable but usable; nobody has 300 roles, so no optimisation (rule 6: not worth a round). |
+| Full localStorage | **Not silent:** the header says "Not saved: storage is full. Remove the photo or clear site data to free space." and nothing is lost from the screen. (Photos are shrunk to a small JPEG on upload; only an imported backup can carry a big one, and the import refuses with its own message when it won't fit.) |
+| Huge photo in an imported file | Left: it is stored as given, and the storage message above covers the failure. |
+
+**Filter note:** no fault found; the round's value is a test that stops a future pagination change from breaking long documents. A clean result is a result: log it and move on.

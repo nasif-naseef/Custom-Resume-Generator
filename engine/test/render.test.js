@@ -100,6 +100,25 @@ describe("text", () => {
   });
 });
 
+describe("a very large resume", () => {
+  it.each(["student", "professional", "developer"])("keeps the preview's page count and every line in the %s layout", async (mode) => {
+    const experience = Array.from({ length: 150 }, (_, i) => ({
+      postname: `Role ${i}`,
+      company: `Company ${i}`,
+      from: "2010",
+      to: "2011",
+      expdesc: Array.from({ length: 6 }, (_, j) => `Bullet ${j} of role ${i} with enough words to wrap onto a second line.`).join("\n"),
+    }));
+    const out = join(dir, `large-${mode}.pdf`);
+    const result = await render({ ...seed, mode, experience }, { out });
+    expect(result.pages).toBeGreaterThan(10);
+    expect(result.match).toBe(true);
+    const text = (await extractText(out)).pages.join("\n");
+    expect(text).toContain("Role 149");
+    expect(text).toMatch(/•Bullet 5 of role 149/);
+  }, 60000);
+});
+
 describe("bullets in the text layer", () => {
   it.each(["student", "professional", "developer"])("puts a real bullet before each bullet line in the %s layout", async (mode) => {
     const resume = { ...seed, mode, experience: [{ postname: "Engineer", company: "Acme", from: "2020", to: "Present", expdesc: "First bullet that is long enough to wrap onto a second line when the column is narrow, as many real bullets do.\nSecond bullet." }] };
