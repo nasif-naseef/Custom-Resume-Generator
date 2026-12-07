@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { changes, parseResumeText, ResumeFileError, validateFile } from "../lib/resume-file.js";
+import { changes, exportJsonResume, parseResumeText, ResumeFileError, validateFile } from "../lib/resume-file.js";
 
 const seedPath = new URL("./fixtures/seed.json", import.meta.url).pathname;
 const seed = JSON.parse(readFileSync(seedPath, "utf8"));
@@ -28,6 +28,17 @@ describe("parseResumeText", () => {
     expect(format).toBe("jsonresume");
     expect(resume.experience[0]).toMatchObject({ postname: "Data Engineer", company: "Fieldwise", from: "Mar 2021", to: "Present", expdesc: "Cut load time by 80%" });
     expect(changes(raw, resume)).toEqual([]);
+  });
+
+  it("exports a resume file as JSON Resume, and reads it back", async () => {
+    const text = await exportJsonResume(seedPath);
+    const data = JSON.parse(text);
+    expect(data.basics.name).toBe("Jane Doe");
+    expect(Array.isArray(data.work)).toBe(true);
+    const back = parseResumeText(text);
+    expect(back.format).toBe("jsonresume");
+    expect(back.resume.info.name).toBe("Jane Doe");
+    expect(back.resume.experience).toHaveLength(seed.experience.length);
   });
 
   it("explains what's wrong with a bad file", () => {

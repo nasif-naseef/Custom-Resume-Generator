@@ -5,7 +5,7 @@
 
 import { STORAGE_KEY, loadResume, saveResume, clearResume, emptyResume, isResumeEmpty, normalizeResume } from "./model";
 import { getMode } from "./modes";
-import { fromJsonResume, isJsonResume } from "./jsonresume";
+import { fromJsonResume, isJsonResume, toJsonResume } from "./jsonresume";
 
 export const INDEX_KEY = "resumes:index";
 export const MAIN_ID = "main";
@@ -109,6 +109,13 @@ export function backupFile(id, name, storage = window.localStorage) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
   return { filename: `${base || "resume"}.json`, text: JSON.stringify(payload, null, 2) };
+}
+
+// The same resume as a JSON Resume file, for other tools.
+export function jsonResumeFile(id, name, storage = window.localStorage) {
+  const { filename } = backupFile(id, name, storage);
+  const resume = loadResume(storage, keyFor(id));
+  return { filename: filename.replace(/\.json$/, ".jsonresume.json"), text: JSON.stringify(toJsonResume(resume), null, 2) };
 }
 
 // Reads a backup (or a bare resume object). Throws an Error whose message is

@@ -475,6 +475,21 @@ test("a backup file opens as a new resume; a bad file explains itself", async ()
   expect(JSON.parse(localStorage.getItem("resumes:index")).items).toHaveLength(3);
 });
 
+test("a resume can be saved as a JSON Resume file", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.type(screen.getByLabelText("Name"), "Jane Doe");
+  let blob;
+  URL.createObjectURL = vi.fn((b) => ((blob = b), "blob:x"));
+  URL.revokeObjectURL = vi.fn();
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  await user.click(switcher());
+  await user.click(screen.getByRole("button", { name: "Save as JSON Resume", hidden: true }));
+  expect(click).toHaveBeenCalled();
+  expect(JSON.parse(await blob.text()).basics.name).toBe("Jane Doe");
+  click.mockRestore();
+});
+
 test("the cover letter reuses the resume's name and prints its own body", async () => {
   const user = userEvent.setup();
   render(<App />);

@@ -4,7 +4,7 @@
 // The web app's own normaliser decides what is valid (dist/model.js is built
 // from app/src/resume/model.js), so the CLI and the editor never disagree.
 import { readFile } from "node:fs/promises";
-import { BACKUP_FORMAT, LEGACY_BACKUP_FORMATS, fromJsonResume, isJsonResume, isResumeEmpty, normalizeResume } from "../dist/model.js";
+import { BACKUP_FORMAT, LEGACY_BACKUP_FORMATS, fromJsonResume, isJsonResume, isResumeEmpty, normalizeResume, toJsonResume } from "../dist/model.js";
 
 export class ResumeFileError extends Error {}
 
@@ -73,4 +73,11 @@ export function changes(raw, normalized) {
 export async function validateFile(path) {
   const { resume, raw, name, format } = await readResumeFile(path);
   return { ok: true, format, name, person: resume.info.name, mode: resume.mode, changes: changes(raw, resume), resume };
+}
+
+// A resume file as JSON Resume (jsonresume.org) text, for other tools. Custom
+// sections, the look and the cover letter have no field in that format.
+export async function exportJsonResume(path) {
+  const { resume } = await readResumeFile(path);
+  return JSON.stringify(toJsonResume(resume), null, 2) + "\n";
 }

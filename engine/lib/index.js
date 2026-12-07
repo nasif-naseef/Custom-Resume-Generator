@@ -1,5 +1,5 @@
 // shortlist-resume as a library: the same operations the CLI runs.
-export { parseResumeText, readResumeFile, validateFile, changes, ResumeFileError } from "./resume-file.js";
+export { parseResumeText, readResumeFile, validateFile, changes, exportJsonResume, ResumeFileError } from "./resume-file.js";
 export { pages, render, RenderError } from "./render.js";
 export { extractText, countPdfPages, listFonts } from "./text.js";
 export { openInEditor } from "./open.js";

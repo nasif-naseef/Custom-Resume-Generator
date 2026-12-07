@@ -2,7 +2,7 @@
 // shortlist-resume: validate, render and check resumes from the command line.
 // Agents (Claude Code, Codex, Gemini CLI, ...) call these through their shell;
 // --json gives them output they can parse. Exit codes: 0 ok, 1 failed, 2 usage.
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { basename, extname } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -22,6 +22,7 @@ Commands:
                            What the target lost from the source, and numbers or names it
                            added: an old CV (PDF or text) against its import, or a master
                            resume against a tailored copy
+  export <resume.json>     The resume as a JSON Resume file, for other tools (--out file.json, else printed)
   open <resume.json>       Open the web editor with this file loaded (as a new resume)
   format                   The resume file format: every field and allowed value
   example [mode]           An example resume file (student, professional, developer)
@@ -75,7 +76,7 @@ if (opts.help || !command || command === "help") {
   console.log(HELP);
   process.exit(command || opts.help ? 0 : 2);
 }
-const COMMANDS = ["validate", "pages", "render", "text", "ats-check", "compare", "open", "format", "example", "mcp", "doctor"];
+const COMMANDS = ["validate", "pages", "render", "text", "ats-check", "compare", "export", "open", "format", "example", "mcp", "doctor"];
 const NO_FILE = ["format", "example", "mcp", "doctor"]; // example takes an optional mode instead
 if (!COMMANDS.includes(command)) usage(`Unknown command "${command}".`);
 if (!file && !NO_FILE.includes(command)) usage(`${command} needs a file.`);
@@ -118,6 +119,16 @@ try {
     const warn = result.match ? "" : `\n⚠ The editor's preview shows ${plural(result.previewPages, "page")}; please report this mismatch.`;
     print(`✔ Wrote ${out} (${plural(result.pages, "page")}).${warn}`, { file, doc, ...result });
     if (!result.match) process.exitCode = 1;
+  }
+
+  if (command === "export") {
+    const text = await lib.exportJsonResume(file);
+    if (opts.out) {
+      writeFileSync(opts.out, text);
+      print(`✔ Wrote ${opts.out} (JSON Resume). Custom sections, the look and the cover letter aren't part of that format.`, { file, out: opts.out });
+    } else {
+      process.stdout.write(text);
+    }
   }
 
   if (command === "text") {

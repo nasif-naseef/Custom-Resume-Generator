@@ -6,7 +6,7 @@ import { describe } from "../resume/library";
 // rename, delete. A native popover hanging from the brand, top left.
 // Resume details are read from storage only while the panel is open.
 function ResumeSwitcher({ library, currentName }) {
-  const { index, open, create, rename, remove, backup, restore } = library;
+  const { index, open, create, rename, remove, backup, jsonResume, restore } = library;
   const id = useId();
   const panelId = `resumes-${id}`;
   const panelRef = useRef(null);
@@ -30,8 +30,8 @@ function ResumeSwitcher({ library, currentName }) {
   const title = current?.name.trim() || currentName.trim() || "Untitled resume";
   const close = () => panelRef.current?.hidePopover?.();
 
-  const download = () => {
-    const { filename, text } = backup(index.active);
+  const download = (make = backup) => {
+    const { filename, text } = make(index.active);
     const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: filename });
     document.body.append(a);
@@ -136,7 +136,7 @@ function ResumeSwitcher({ library, currentName }) {
           Everything stays in this browser. Save a file to keep a copy, or to move a resume to another computer. Open file also reads JSON Resume files from other resume builders.
         </p>
         <div className="resume-actions resume-actions-2">
-          <button type="button" className="btn btn-secondary" onClick={download}>
+          <button type="button" className="btn btn-secondary" onClick={() => download()}>
             <Icon name="download" />
             Save file
           </button>
@@ -153,6 +153,11 @@ function ResumeSwitcher({ library, currentName }) {
             onChange={onFile}
           />
         </div>
+        <button type="button" className="btn btn-secondary resume-json" onClick={() => download(jsonResume)}>
+          <Icon name="download" />
+          Save as JSON Resume
+        </button>
+        <p className="arrange-note">For other resume tools. Custom sections and the look aren't part of that format.</p>
         {importError && (
           <p className="field-error" role="alert">
             {importError}

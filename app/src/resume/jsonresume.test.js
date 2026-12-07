@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, fromJsonResume, isJsonResume } from "./jsonresume";
+import { formatDate, fromJsonResume, isJsonResume, isoDate, toJsonResume } from "./jsonresume";
 import { normalizeResume, emptyResume } from "./model";
 import { parseBackup } from "./library";
 
@@ -102,5 +102,42 @@ describe("JSON Resume import", () => {
     const odd = { basics: { name: 5, profiles: "x", location: null }, work: [null, "x", { position: ["a"] }], skills: [{ keywords: "x" }] };
     expect(() => normalizeResume(fromJsonResume(odd).resume)).not.toThrow();
     expect(normalizeResume(fromJsonResume(odd).resume).info.name).toBe("5");
+  });
+});
+
+describe("JSON Resume export", () => {
+  it("writes dates as ISO where it can, and leaves free text alone", () => {
+    expect(isoDate("Mar 2021")).toBe("2021-03");
+    expect(isoDate("September 2019")).toBe("2019-09");
+    expect(isoDate("2021")).toBe("2021");
+    expect(isoDate("Summer 2022")).toBe("Summer 2022");
+  });
+
+  it("maps a resume to the schema, and leaves empty fields out", () => {
+    const resume = normalizeResume({
+      info: { name: "Sam Rivera", subtitle: "Backend Engineer", email: "sam@example.com", github: "https://github.com/sam" },
+      experience: [{ postname: "Engineer", company: "Parcelhop", from: "Feb 2021", to: "Present", expdesc: "- Rebuilt routing\nCut latency by half" }],
+      projects: [{ name: "tracelite", tech: "Go, OpenTelemetry", desc: "A collector." }],
+      skills: ["Go", "Kafka"],
+    });
+    const out = toJsonResume(resume);
+    expect(out.basics).toMatchObject({ name: "Sam Rivera", label: "Backend Engineer", profiles: [{ network: "GitHub", url: "https://github.com/sam" }] });
+    expect(out.basics.phone).toBeUndefined();
+    expect(out.work).toEqual([{ name: "Parcelhop", position: "Engineer", startDate: "2021-02", highlights: ["Rebuilt routing", "Cut latency by half"] }]);
+    expect(out.projects[0]).toMatchObject({ keywords: ["Go", "OpenTelemetry"], description: "A collector." });
+    expect(out.skills).toEqual([{ name: "Go" }, { name: "Kafka" }]);
+    expect(out.volunteer).toBeUndefined();
+  });
+
+  it("round-trips: what goes out comes back in with its facts", () => {
+    const first = normalizeResume(fromJsonResume(sample).resume);
+    const back = normalizeResume(fromJsonResume(toJsonResume(first)).resume);
+    expect(back.info.name).toBe(first.info.name);
+    expect(back.info.github).toBe(first.info.github);
+    expect(back.experience.map((e) => [e.postname, e.company, e.from, e.to])).toEqual(first.experience.map((e) => [e.postname, e.company, e.from, e.to]));
+    expect(back.experience[0].expdesc).toBe(first.experience[0].expdesc);
+    expect(back.skills).toEqual(first.skills);
+    expect(back.languages).toEqual(first.languages);
+    expect(back.projects[0].tech).toBe(first.projects[0].tech);
   });
 });

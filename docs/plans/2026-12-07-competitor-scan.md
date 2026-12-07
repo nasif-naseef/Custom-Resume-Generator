@@ -23,7 +23,7 @@ Ranking among kept ideas: bringing data in and out (no lock-in, nothing retyped)
 | Idea | Seen at | Decision | Why |
 |---|---|---|---|
 | Import JSON Resume files | [OpenResume #18](https://github.com/xitanggg/open-resume/issues/18) (top-voted request), [schema](https://github.com/jsonresume/resume-schema/blob/master/schema.json) | **Built** | The format many tools export, so no lock-in. Pure data mapping, no server. Before this, a JSON Resume file failed with "no resume content". |
-| Export as JSON Resume | same | Kept, next | The other half of no lock-in. Needs care with what has no JSON Resume field (custom sections, theme). |
+| Export as JSON Resume | same | **Built** (round 2) | The other half of no lock-in. Needs care with what has no JSON Resume field (custom sections, theme). |
 | Job-ad keyword match in the app | [Reactive Resume README](https://github.com/AmruthPillai/Reactive-Resume) | Kept, parked | Fits (client-side, no AI) and the engine already does it. In the app it needs a design pass (where the ad text lives: on the application?). |
 | PDF title metadata, custom download name | [RenderCV v2.7](https://github.com/rendercv/rendercv/releases), [Reactive Resume v6.1.2](https://github.com/AmruthPillai/Reactive-Resume/releases) | Kept, check | The editor already sets the print document title from the name. Check what the engine's PDFs carry as their title. |
 | Several roles under one employer | [RenderCV #254](https://github.com/rendercv/rendercv/issues/254), [#545](https://github.com/rendercv/rendercv/issues/545) | Kept, parked | Real need (promotions), but it touches the model, the editor and three print layouts. Too big for one round; split it first. |
@@ -50,3 +50,16 @@ Ranking among kept ideas: bringing data in and out (no lock-in, nothing retyped)
 - **Tests:** 5 unit tests for the converter, an app test opening a file through the switcher, and an engine test that `parseResumeText` converts and validates with no changes reported.
 
 **Filter note after round 1:** rule 5 caught two ideas (headline, grade) that looked new but already fit existing fields. Keep checking the model before calling something missing.
+
+## Round 2 (2026-12-07): JSON Resume export
+
+Built straight after round 1, because import without export is half a way out of a tool.
+
+- **Where:** the switcher's Backup group has "Save as JSON Resume" (a `.jsonresume.json` file), and the engine has `shortlist-resume export resume.json [--out file]`.
+- **What's left out, and said so:** custom sections, the look (mode, theme) and the cover letter have no field in JSON Resume. The button's note and the CLI's message both say this, rather than pretending it's a full backup. "Save file" stays the lossless backup.
+- **Dates go to ISO where they can** ("Mar 2021" becomes "2021-03"), because tools that read JSON Resume expect it; free text ("Summer 2022") stays as written. "Present" becomes a missing end date, which is how the format says it.
+- **Bullets** become `highlights`, one per line, with list markers removed.
+- **Round trip tested:** export, then import, keeps names, roles, companies, dates, bullets, skills, languages and project stacks.
+- **Bug caught by the tests:** my first `clean` helper dropped nested objects as "empty text", so `basics` vanished. The export test caught it before the app test did.
+
+**Loop pacing:** the user asked for rounds without the 30-minute wait, so the next rounds run back to back.

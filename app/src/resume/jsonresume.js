@@ -135,3 +135,66 @@ export function fromJsonResume(data) {
   }
   return { resume, name: "" };
 }
+
+// ---- the other way: Shortlist to JSON Resume ----
+
+const MONTH_NUMBER = Object.fromEntries(MONTHS.map((m, i) => [m.toLowerCase(), i + 1]));
+
+// "Mar 2021" as "2021-03", "2021" as "2021". Free text ("Summer 2022") stays as written.
+export function isoDate(value) {
+  const s = str(value);
+  const m = s.match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{4})$/);
+  if (m && MONTH_NUMBER[m[1].toLowerCase()]) return `${m[2]}-${String(MONTH_NUMBER[m[1].toLowerCase()]).padStart(2, "0")}`;
+  return s;
+}
+
+const split = (text) => str(text).split("\n").map((l) => l.replace(/^\s*(?:[-•]\s*|\*\s+)/, "").trim()).filter(Boolean);
+const csv = (text) => str(text).split(",").map((s) => s.trim()).filter(Boolean);
+const end = (to) => (/^present$/i.test(str(to)) ? "" : isoDate(to));
+// JSON Resume has no place for a field that is empty: leave the key out.
+const filled = (v) => (Array.isArray(v) ? v.length > 0 : isObject(v) ? Object.keys(v).length > 0 : str(v) !== "");
+const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => filled(v)));
+const named = (list, key) => list.filter((e) => str(e[key]));
+
+// A normalised Shortlist resume as a JSON Resume (schema v1) object. Custom
+// sections, the look (theme, mode) and the cover letter have no field in that
+// format and are left out; everything else is kept.
+export function toJsonResume(resume) {
+  const i = resume.info;
+  const profiles = [
+    i.github && { network: "GitHub", url: i.github },
+    i.linkedin && { network: "LinkedIn", url: i.linkedin },
+  ].filter(Boolean);
+  return clean({
+    $schema: "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+    basics: clean({
+      name: i.name,
+      label: i.subtitle,
+      email: i.email,
+      phone: i.contact,
+      url: i.portfolio,
+      summary: i.userdesc,
+      image: i.photourl,
+      location: clean({ address: i.address }),
+      profiles,
+    }),
+    work: named(resume.experience, "postname").map((e) =>
+      clean({ name: e.company, position: e.postname, startDate: isoDate(e.from), endDate: end(e.to), highlights: split(e.expdesc) })
+    ),
+    volunteer: named(resume.volunteering, "role").map((e) =>
+      clean({ organization: e.org, position: e.role, startDate: isoDate(e.from), endDate: end(e.to), highlights: split(e.desc) })
+    ),
+    education: named(resume.education, "school").map((e) =>
+      clean({ institution: e.school, area: e.course, startDate: isoDate(e.from), endDate: end(e.to), courses: split(e.ach) })
+    ),
+    awards: resume.achievements.filter((a) => str(a)).map((title) => ({ title: str(title) })),
+    certificates: named(resume.certificates, "name").map((c) => clean({ name: c.name, issuer: c.certified, url: c.link, date: isoDate(c.desc) })),
+    skills: resume.skills.filter((s) => str(s)).map((name) => ({ name: str(name) })),
+    languages: named(resume.languages, "name").map((l) => clean({ language: l.name, fluency: l.level })),
+    interests: resume.interests.filter((s) => str(s)).map((name) => ({ name: str(name) })),
+    references: named(resume.references, "name").map((r) => clean({ name: r.name, reference: r.relation })),
+    projects: named(resume.projects, "name").map((p) =>
+      clean({ name: p.name, url: p.link, description: p.desc, keywords: csv(p.tech) })
+    ),
+  });
+}

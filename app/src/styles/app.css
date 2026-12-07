@@ -2864,3 +2864,9 @@ textarea.input {
     box-shadow: none;
   }
 }
+
+/* "Save as JSON Resume" sits under the two backup buttons, full width. */
+.resume-json {
+  width: 100%;
+  margin-top: 8px;
+}

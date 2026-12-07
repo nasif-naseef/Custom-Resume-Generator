@@ -16,7 +16,7 @@ import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
 import { useJobs } from "../resume/jobs";
 import {
-  backupFile, createResume, deleteResumeWithUndo, describe, importResume, keyFor, loadIndex, parseBackup, renameResume, saveIndex,
+  backupFile, jsonResumeFile, createResume, deleteResumeWithUndo, describe, importResume, keyFor, loadIndex, parseBackup, renameResume, saveIndex,
   undeleteResume,
 } from "../resume/library";
 import {
@@ -450,6 +450,7 @@ function Homepage() {
       },
       dismissDeleted,
       backup: (id) => backupFile(id, index.items.find((i) => i.id === id)?.name ?? ""),
+      jsonResume: (id) => jsonResumeFile(id, index.items.find((i) => i.id === id)?.name ?? ""),
       // Throws with a message for the user if the file isn't usable.
       restore: (text) => setIndex(importResume(index, parseBackup(text))),
     }),
