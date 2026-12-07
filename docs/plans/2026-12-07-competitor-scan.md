@@ -164,3 +164,17 @@ Built straight after round 1, because import without export is half a way out of
 **Caveat for the owner:** the Italian strings are mine, and a native speaker should glance at them (especially "Referenze" versus "Referenti", and "oggi" versus "in corso") before the next release.
 
 **Filter note:** a scan finds many "new" features that are really other tools' answers to problems we solved differently (date formats, sorting). Rule 5 (check the decision logs first) did most of the work again; I added "dropped for a reason" to the table so a later round doesn't reconsider them from scratch.
+
+## Round 9: accessibility sweep
+
+Ran axe-core (wcag2a, wcag2aa, wcag21aa, best-practice) on the built app in headless Chromium: 1440 and 390 px, all three modes, the resume view, the Theme and Arrange popovers, the cover letter and the applications view (12 runs per width). Axe is not an app dependency; the script lives outside the repo.
+
+| Finding | Verdict |
+|---|---|
+| `scrollable-region-focusable` (serious): the preview pane scrolls but a keyboard user can't focus it, so a long resume can't be scrolled without a mouse | Fixed: the pane is a labelled region with `tabindex="0"`; a test pins it. |
+| Everything else (names, roles, contrast, landmarks, popover contents) | No violations at either width. |
+| Skip link, decorative icons hidden from the accessibility tree (what Reactive Resume and RenderCV fixed this year) | Already done here (`.skip-link`, `aria-hidden` icons). |
+
+**Limits of the check:** axe finds about a third of real problems. It can't judge focus order, a sensible reading order or whether the labels make sense. Those were checked by hand in earlier rounds (critique pass in step 12). Re-run the sweep after any big UI change.
+
+**Filter note:** an automated sweep is cheap and finds the things competitors list as "accessibility fixes"; run it each time the editor changes shape instead of waiting for a dedicated round.

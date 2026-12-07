@@ -678,3 +678,9 @@ test("prose is spellchecked, links aren't, and the summary counts its words", as
   await user.type(screen.getByLabelText("Summary"), "Engineer who ships calm software.");
   expect(screen.getByText("5 words · aim for 30–80")).toHaveClass("is-short");
 });
+
+test("the scrollable preview pane can be reached with the keyboard", () => {
+  render(<App />);
+  const pane = screen.getByRole("region", { name: "Resume preview", hidden: true });
+  expect(pane).toHaveAttribute("tabindex", "0");
+});

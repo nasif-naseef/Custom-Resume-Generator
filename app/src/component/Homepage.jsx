@@ -370,7 +370,7 @@ function Workspace({ storageKey, library }) {
           </>
           )}
         </div>
-        <section className="preview-pane" aria-label="Resume preview">
+        <section className="preview-pane" aria-label="Resume preview" tabIndex={0}>
           <div className="preview-bar">
             <dl className="preview-facts">
               <div>
