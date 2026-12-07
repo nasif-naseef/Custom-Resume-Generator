@@ -176,8 +176,8 @@ try {
 
   if (command === "match") {
     const { resume } = await lib.readResumeFile(file);
-    const { adTerms, matchTerms } = await import("./dist/model.js");
-    const result = matchTerms(adTerms(readFileSync(target, "utf8")), resume);
+    const { matchAd } = await import("./lib/match.js");
+    const result = matchAd(resume, readFileSync(target, "utf8"));
     const list = (found) => result.terms.filter((t) => t.found === found).map((t) => t.term).join(", ");
     const human = result.total
       ? [`${result.found} of ${plural(result.total, "term")} from the ad appear in the resume.`, `Has: ${list(true) || "none"}`, `Lacks: ${list(false) || "none"}`, "Add a missing term only where it is true of the person's work."].join("\n")

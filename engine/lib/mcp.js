@@ -10,6 +10,7 @@ import { exampleText, EXAMPLE_MODES } from "./examples.js";
 import { changes, parseResumeText, readResumeFile } from "./resume-file.js";
 import { pages, render } from "./render.js";
 import { fit, fitFile } from "./fit.js";
+import { matchAd } from "./match.js";
 import { extractText } from "./text.js";
 import { openInEditor } from "./open.js";
 import { atsCheck } from "./ats.js";
@@ -152,6 +153,21 @@ export function createMcpServer({ version = "0.0.0", cwd = process.cwd() } = {})
     tool(async ({ keywords, ...args }) => {
       const { resume } = await load(args, cwd);
       return atsCheck(resume, { keywords });
+    })
+  );
+
+  server.registerTool(
+    "match_job_ad",
+    {
+      title: "Match a job ad",
+      description:
+        "Lists the names (tools, technologies, acronyms) and repeated words in a job ad, and whether the resume has each one. Use it to see what a tailored resume still lacks. A missing term is advice, not an error: add it only where it is true of the person's work.",
+      inputSchema: { ...source, ad: z.string().describe("The job ad's text.") },
+      annotations: { readOnlyHint: true },
+    },
+    tool(async ({ ad, ...args }) => {
+      const { resume } = await load(args, cwd);
+      return matchAd(resume, ad);
     })
   );
 

@@ -25,7 +25,7 @@ Shortlist helps someone get shortlisted: it writes and checks the resume with th
 
 ## Tools
 
-Use the Shortlist MCP tools when they are available: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `fit_to_pages`, `render_pdf`, `pdf_text`, `ats_check`, `compare_resumes`, `open_editor`.
+Use the Shortlist MCP tools when they are available: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `fit_to_pages`, `render_pdf`, `pdf_text`, `ats_check`, `match_job_ad`, `compare_resumes`, `open_editor`.
 
 Otherwise run the same operations with the command line, adding `--json` when you need to read the result:
 

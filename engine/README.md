@@ -31,7 +31,7 @@ Add `--json` to any command for machine-readable output. Exit codes: `0` ok, `1`
 
 ## As an MCP server
 
-`shortlist-resume mcp` serves the same operations as MCP tools: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `render_pdf`, `pdf_text`, `ats_check`, `compare_resumes` and `open_editor`. Paths are relative to the folder the client starts it in.
+`shortlist-resume mcp` serves the same operations as MCP tools: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `fit_to_pages`, `render_pdf`, `pdf_text`, `ats_check`, `match_job_ad`, `compare_resumes` and `open_editor`. Paths are relative to the folder the client starts it in.
 
 - **Claude Code:** `claude mcp add shortlist -- npx -y shortlist-resume mcp` (or install the Shortlist plugin, which includes it).
 - **Claude Desktop, Cursor, and other clients with an `mcpServers` JSON config:**

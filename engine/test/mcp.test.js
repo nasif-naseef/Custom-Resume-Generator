@@ -45,6 +45,7 @@ describe("the MCP server", () => {
       "count_pages",
       "example_resume",
       "fit_to_pages",
+      "match_job_ad",
       "open_editor",
       "pdf_text",
       "render_pdf",
@@ -64,6 +65,12 @@ describe("the MCP server", () => {
     expect((await call("validate_resume", { path: "seed.json" })).data).toMatchObject({ ok: true, person: "Jane Doe", changes: [] });
     const inline = await call("validate_resume", { resume: { info: { name: "Ada" }, hobbies: ["chess"] } });
     expect(inline.data.changes).toContainEqual({ path: "hobbies", kind: "dropped", from: ["chess"] });
+  });
+
+  it("matches a job ad against the resume", async () => {
+    const { data } = await call("match_job_ad", { path: "seed.json", ad: "We need Zorblax, Zorblax and Zorblax people." });
+    expect(data.terms.find((t) => t.term === "Zorblax")).toMatchObject({ found: false });
+    expect(data.total).toBe(data.terms.length);
   });
 
   it("reports mistakes as tool errors, not crashes", async () => {
@@ -114,7 +121,7 @@ describe("shortlist-resume mcp (stdio)", () => {
     const stdio = new Client({ name: "stdio-test", version: "1.0.0" });
     await stdio.connect(transport);
     try {
-      expect((await stdio.listTools()).tools.length).toBe(10);
+      expect((await stdio.listTools()).tools.length).toBe(11);
       const result = await stdio.callTool({ name: "validate_resume", arguments: { path: "seed.json" } });
       expect(JSON.parse(result.content[0].text)).toMatchObject({ ok: true, person: "Jane Doe" });
     } finally {

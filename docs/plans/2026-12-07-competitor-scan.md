@@ -187,3 +187,7 @@ Ran axe-core (wcag2a, wcag2aa, wcag21aa, best-practice) on the built app in head
 | Keyword match from the command line | Built: `shortlist-resume match resume.json ad.txt` uses the app's own `adTerms`/`matchTerms` (exported through `model-entry.js`, so there is one definition), prints what the resume has and lacks, `--json` for agents. Always exits 0: a missing term is advice, not an error. Test in `cli.test.js`. |
 
 **Filter note:** before parking an idea, grep the CSS and model for it. Two "parked" items (keep-together, and part of hide-icons) turned out to be done or pointless.
+
+## Round 11: `match_job_ad` for agents
+
+Exposed the keyword match as an MCP tool (the engine now has 11), sharing one `engine/lib/match.js` with the CLI so the editor, CLI and MCP agree. The tailor-resume skill checks what the copy still lacks after the ATS check, and says to add a term only where it's true. Mock regenerated; skills re-synced. No fresh GitHub scan this round: finishing the previous round's feature came first, and the scan doc's remaining parked items all need a native check or a bigger model change.

@@ -32,6 +32,7 @@ const mocks = {
     ],
     theme: { spacing: "compact", margins: "narrow" },
   }),
+  "match_job_ad.md": json({ terms: [{ term: "Kafka", count: 3, kind: "name", found: true }, { term: "Airflow", count: 1, kind: "name", found: false }], found: 1, total: 2 }),
   "compare_resumes.md": json({ ok: true, coverage: 1, missing: [], newNumbers: [], newNames: [] }),
   "ats_check.md": json({ ok: true, summary: { fail: 0, warn: 0, pass: 9 }, checks: [] }),
 };
