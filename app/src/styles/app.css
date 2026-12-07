@@ -2894,3 +2894,48 @@ textarea.input {
 .color-warn + .btn-block {
   margin-top: 8px;
 }
+
+/* The job ad on an application card, and its keyword match. */
+.job-ad {
+  border-top: 1px solid var(--cell-rule);
+  padding: 10px 14px 12px;
+}
+.job-ad > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.job-ad[open] > summary {
+  margin-bottom: 8px;
+}
+.ad-match {
+  margin-top: 10px;
+}
+.ad-count {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ad-heading {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.ad-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ad-chips li {
+  padding: 2px 8px;
+  border: 1px solid var(--cell-rule);
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--ink-2);
+}

@@ -603,6 +603,23 @@ test("a deleted resume comes back with Undo, and deleting the only one really st
   expect(JSON.parse(localStorage.getItem("resumes:index")).items).toHaveLength(2);
 });
 
+test("a pasted job ad shows which of its terms the resume has and lacks", async () => {
+  localStorage.setItem("resume:v2", JSON.stringify({ info: { name: "Jane Doe" }, skills: ["Python", "Kafka"], experience: [{ postname: "Engineer", company: "Acme", expdesc: "Built pipelines on AWS" }] }));
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(screen.getByRole("button", { name: "Applications" }));
+  await user.click(screen.getByRole("button", { name: /add application/i }));
+  await user.click(screen.getByText("Ad text", { selector: "summary" }));
+  const ad = "We build pipelines. You will use Python, Kafka, Airflow and Snowflake on AWS every day.";
+  fireEvent.change(screen.getByLabelText("Job ad text"), { target: { value: ad } });
+  const match = screen.getByRole("group", { name: "Keyword match" });
+  expect(within(match).getByRole("status")).toHaveTextContent("3 of 5 terms from the ad are in this resume.");
+  const [missing, present] = within(match).getAllByRole("list");
+  expect(within(missing).getAllByRole("listitem").map((li) => li.textContent).sort()).toEqual(["Airflow", "Snowflake"]);
+  expect(within(present).getAllByRole("listitem").map((li) => li.textContent).sort()).toEqual(["AWS", "Kafka", "Python"]);
+  expect(JSON.parse(localStorage.getItem("jobs:v1"))[0].ad).toBe(ad);
+});
+
 test("applications files from the plugin open, add only what's new, and keep the file name of the resume sent", async () => {
   const user = userEvent.setup({ applyAccept: false });
   render(<App />);

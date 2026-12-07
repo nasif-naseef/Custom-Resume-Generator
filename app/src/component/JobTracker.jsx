@@ -1,9 +1,55 @@
-import { useId, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import Field from "./editor/Field";
 import { Icon } from "./icons";
 import { STATUSES, STATUS_LABELS, applicationsFile, parseApplications } from "../resume/jobs";
 import { safeHref } from "../resume/inline";
-import { describe } from "../resume/library";
+import { describe, keyFor } from "../resume/library";
+import { loadResume } from "../resume/model";
+import { adTerms, matchTerms } from "../resume/keywords";
+
+// The ad's names and repeated words, against the resume sent (or the open one
+// while none is chosen). Words only: it can't tell that "led" is "managed".
+function AdMatch({ job, library, resumeIds }) {
+  const id = job.resume || library.index.active;
+  const known = resumeIds.has(id);
+  const result = useMemo(() => {
+    if (!job.ad.trim() || !known) return null;
+    return matchTerms(adTerms(job.ad), loadResume(window.localStorage, keyFor(id)));
+  }, [job.ad, id, known]);
+  if (!job.ad.trim()) return null;
+  if (!known) return <p className="section-hint">Pick a resume under “Resume sent” to compare with.</p>;
+  if (!result.total) return <p className="section-hint">No tools, names or repeated words found in this ad.</p>;
+  const missing = result.terms.filter((t) => !t.found);
+  const present = result.terms.filter((t) => t.found);
+  const chips = (list) => (
+    <ul className="ad-chips">
+      {list.map((t) => (
+        <li key={t.term}>{t.count > 1 ? `${t.term} ×${t.count}` : t.term}</li>
+      ))}
+    </ul>
+  );
+  return (
+    <div className="ad-match" role="group" aria-label="Keyword match">
+      <p className="ad-count" role="status">
+        {result.found} of {result.total} terms from the ad are in this resume.
+      </p>
+      {missing.length > 0 && (
+        <>
+          <h3 className="ad-heading">Not in your resume</h3>
+          {chips(missing)}
+          <p className="section-hint">Add one only if it's true for you, in your own words. A skill you don't have costs you at the interview.</p>
+        </>
+      )}
+      {present.length > 0 && (
+        <>
+          <h3 className="ad-heading">In your resume</h3>
+          {chips(present)}
+        </>
+      )}
+      <p className="section-hint">Matches whole words, not meaning, and can miss a tool written in lowercase.</p>
+    </div>
+  );
+}
 
 function SelectField({ label, value, onChange, children }) {
   const id = useId();
@@ -161,6 +207,19 @@ function JobTracker({ library, store }) {
                     ))}
                   </SelectField>
                 </div>
+                <details className="job-ad">
+                  <summary>Ad text{job.ad.trim() ? " and keyword match" : ""}</summary>
+                  <Field
+                    label="Job ad text"
+                    placeholder="Paste the job ad here to see which of its words your resume has."
+                    multiline
+                    rows={5}
+                    formatting={false}
+                    value={job.ad}
+                    onChange={(v) => update(job.id, "ad", v)}
+                  />
+                  <AdMatch job={job} library={library} resumeIds={resumeIds} />
+                </details>
                 <div className="cells">
                   <Field
                     label="Notes"

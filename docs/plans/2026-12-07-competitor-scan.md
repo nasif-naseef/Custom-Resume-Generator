@@ -120,3 +120,24 @@ Built straight after round 1, because import without export is half a way out of
 **Found on the way, and fixed:** at 390px the Theme panel opened 56px off the left edge, with or without this change. It lined up its right edge with the Theme button, which on a phone is nowhere near the right edge, so a 344px panel started at x = -56 and its palette swatches were cut off. `panelRight` now keeps it 8px inside the window; checked at 1440, 768, 390 and 320px. Lesson for the filter: the 390px check in AGENTS.md catches things that tests in jsdom can't, since jsdom has no layout. New UI gets looked at in a real browser at both widths.
 
 **Dropped from the same source:** PDF/UA tagging (Chromium's print tagging isn't ours to control), and per-ATS vendor scores (see round 4).
+
+## Round 7 (2026-12-07): the job ad's words against the resume, in the app
+
+**Idea:** match a pasted job ad against the resume and list what's matched and missing (Reactive Resume's keyword matching, CVAurum's "live job-description tailoring": both seen earlier; both parked until the ad had a home). The engine already had `ats-check --keywords`; the app had nothing.
+
+**Where it lives:** on the application card, under "Ad text" (collapsed). An ad belongs to an application, not to a resume: one resume goes to many ads. The text is a new optional `ad` field on the application, so it's saved in `jobs:v1` like the other fields and travels in `applications.json`. Older files without it still load (a test), and the key didn't change.
+
+**How it picks terms, with no model:**
+- **Names:** acronyms (AWS), words with inner capitals, digits or dots (TypeScript, S3, Node.js, C++), and capitalised words in the middle of a sentence (Kafka, Spark).
+- **Not a name if it's also written in lowercase** elsewhere in the ad: in "Senior Data Engineer ... data quality", "Data" is a plain word, not a product.
+- **Repeated plain words** (three or more times, four or more letters, not filler), lowercase, capped at 12; names capped at 24.
+- **Matching is whole words,** so "Java" doesn't match "Javascript", and "C#" is its own term.
+- **Known limits, written in the UI and in the tests:** it matches words, not meaning ("led" isn't "managed", "Postgres" isn't "PostgreSQL"), and a tool written only in lowercase (dbt, npm) can't be told from an ordinary word.
+
+**The wording is part of the design.** "Not in your resume" carries one line: add a term only if it's true for you, in your own words. A keyword list invites stuffing, and ATS stuffing is what recruiters notice first; the product's job is to show where to look, not to tell people to claim skills.
+
+**Which resume:** the one chosen under "Resume sent", else the open one. If "Resume sent" names a file the editor doesn't know (it came from the plugin), it asks to pick one rather than guessing.
+
+**Checked in a real browser at 1440 and 390 px:** no overflow; the count, the two chip lists and the caution read clearly. The track-applications skill documents the optional `ad` field.
+
+**Not done:** the same match in the engine for a file (`ats-check --keywords` takes a list the agent writes). A shared extractor would be easy now that it's a pure module, but the agent already reads the ad better than a regex does. Revisit if people paste ads into the CLI directly.

@@ -10,7 +10,8 @@ export const STATUS_LABELS = {
   offer: "Offer",
   rejected: "Rejected",
 };
-const FIELDS = ["company", "role", "date", "link", "notes", "resume"];
+// `ad` is the job ad's text, kept on the application for the keyword match.
+const FIELDS = ["company", "role", "date", "link", "notes", "resume", "ad"];
 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const str = (v) => (typeof v === "string" ? v : "");
@@ -87,7 +88,7 @@ export function saveJobs(jobs, storage = window.localStorage) {
 }
 
 // An application with nothing typed in: removed without an undo.
-export const isBlankJob = (job) => !job.company.trim() && !job.role.trim() && !job.notes.trim() && !job.link.trim();
+export const isBlankJob = (job) => !job.company.trim() && !job.role.trim() && !job.notes.trim() && !job.link.trim() && !job.ad.trim();
 
 export function useJobs() {
   const [jobs, setJobs] = useState(() => loadJobs());

@@ -12,10 +12,15 @@ describe("job tracker data", () => {
         "x",
       ])
     ).toEqual([
-      { id: "a", status: "offer", company: "Acme", role: "", date: "", link: "", notes: "", resume: "" },
-      { id: "b", status: "wishlist", company: "", role: "", date: "", link: "", notes: "", resume: "" },
+      { id: "a", status: "offer", company: "Acme", role: "", date: "", link: "", notes: "", resume: "", ad: "" },
+      { id: "b", status: "wishlist", company: "", role: "", date: "", link: "", notes: "", resume: "", ad: "" },
     ]);
     expect(normalizeJobs("nope")).toEqual([]);
+  });
+
+  it("keeps the job ad's text, and reads older files that don't have one", () => {
+    expect(normalizeJobs([{ id: "a", ad: "We use Kafka." }])[0].ad).toBe("We use Kafka.");
+    expect(normalizeJobs([{ id: "a", company: "Old file" }])[0].ad).toBe("");
   });
 
   it("round-trips the applications file the plugin writes", () => {

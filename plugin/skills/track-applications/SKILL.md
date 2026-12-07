@@ -32,6 +32,7 @@ description: Keeps a simple job-application tracker in applications.json (compan
 - `id`: 8 random lowercase letters and digits, unique in the file.
 - `date`: the date of the last status change, as YYYY-MM-DD.
 - `resume`: the file that was sent, so it can be found again for the interview.
+- `ad` (optional): the job ad's text. The editor's Applications view reads it to show which of the ad's words the resume has and lacks. Leave it out if the ad is saved as a file under `career/ads/`; add it only when the user wants the match in the editor.
 - Every other value is a string; use `""` when unknown. Newest first.
 - The Shortlist editor opens this file (Applications, then "Open file") and adds the applications it doesn't have yet; its "Save file" writes the same format. If the user tracks in the editor too, ask for the saved file and merge by `id` before changing anything.
 
