@@ -35,6 +35,12 @@ describe("ATS analysis (on given text)", () => {
     expect(statusOf(analyze(resume, { ...base, pages: [cleanText(resume)] }), "dates")).toBeUndefined();
   });
 
+  it("warns when something comes before the name", () => {
+    const pages = [`Page 1 of 2\n${cleanText(resume)}`];
+    expect(statusOf(analyze(resume, { ...base, pages }), "name-first")).toBe("warn");
+    expect(statusOf(analyze(resume, { ...base, pages: [cleanText(resume)] }), "name-first")).toBeUndefined();
+  });
+
   it("fails letter-spaced headings", () => {
     const pages = [cleanText(resume).replace("EXPERIENCE", "E X P E R I E N C E")];
     const result = analyze(resume, { ...base, pages });

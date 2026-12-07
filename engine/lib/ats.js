@@ -139,6 +139,15 @@ export function analyze(resume, { pages, fonts, pageCount }, { keywords = [] } =
     checks.push(check("contact", "pass", "Contact details are readable", contacts.map(([k]) => k).join(", ")));
   }
 
+  // 2b. Parsers take the first line of a resume to be the name (OpenResume's,
+  //     and most commercial ones). Only a problem is reported.
+  const first = raw.split("\n").find((l) => l.trim());
+  if (resume.info.name.trim() && first && !flat(first).includes(flat(resume.info.name))) {
+    checks.push(
+      check("name-first", "warn", "The name isn't the first line", `The text starts with "${first.trim().slice(0, 60)}".`, "A parser usually reads the first line as the name. Look for a layout or content that prints something above it.")
+    );
+  }
+
   // 3. Section headings must read as words (letter-spacing can break them up).
   const sections = expectedContent(resume);
   const lostHeadings = sections.filter((s) => !has(s.heading)).map((s) => s.heading);

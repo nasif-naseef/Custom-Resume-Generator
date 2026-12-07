@@ -250,3 +250,16 @@ OpenResume's date finder (`common-features.ts`) looks for a four-digit year (19x
 | Seasons | Fine: with a year ("Summer 2022") they pass; without one they warn. |
 
 **Filter note:** the check follows the parser's assumption (a year), not a style opinion about how dates should look.
+
+## Round 16: header and contact block
+
+OpenResume's profile extraction (`extract-profile.ts`) scores lines: the name is the first line made of letters, spaces and periods (bold and all caps score higher); an email is `x@y.z`; a phone is ten digits in groups; a location is "City, ST"; a URL is `x.y/z`; a line with four or more words is the summary.
+
+| Finding | Verdict |
+|---|---|
+| The name must come first in the text layer | Checked by printing every example in every mode (9 PDFs): the name is always line 1, then the title, then the summary. **Built:** `ats-check` warns (`name-first`) if anything prints above the name, so a future layout change or a stray header can't slip by. Silent when fine, so existing result counts don't change. Test added. |
+| Their phone/location patterns are US-shaped (ten digits, "City, ST") | Dropped: a limit of their parser, not a rule for ours. International numbers ("+44 20 7946 0000") are printed as typed, and the `contact` check already confirms each is readable. |
+| Name regex excludes hyphens, apostrophes and accents | Dropped, same reason; the round 13 diacritics test covers that our text layer keeps them whole. |
+| Summary as the first line with four or more words | Already so in all modes. |
+
+**Filter note:** a competitor parser's quirks are not requirements. Take the assumption that is general (the name comes first) and leave the one that is only that parser's (US phone shape).

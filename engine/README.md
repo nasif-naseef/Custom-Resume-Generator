@@ -65,6 +65,7 @@ It prints the resume, reads the PDF's text layer the way a parser does, and comp
 
 - **Readable characters:** nothing the parser can't map to text.
 - **Contact details:** name, email, phone, location and links are all readable.
+- **The name first:** warns if anything is printed above the name, which parsers read as the name.
 - **Headings as words:** e.g. "Experience", not "E X P E R I E N C E".
 - **All content present:** every title, organisation, date and bullet.
 - **Dates a parser can place:** warns when a date has no four-digit year ("03/22", "Summer"); "Present" is fine.
