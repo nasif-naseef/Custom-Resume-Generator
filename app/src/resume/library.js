@@ -67,6 +67,33 @@ export function deleteResume(index, id, storage = window.localStorage) {
   return { active, items };
 }
 
+// Deleting can be undone for a few seconds: keep what deleteResume removes
+// (the stored text, the name and the place in the list) to put it back.
+export function deleteResumeWithUndo(index, id, storage = window.localStorage) {
+  const at = index.items.findIndex((i) => i.id === id);
+  const deleted = { section: "resume", label: "Resume deleted", item: index.items[at], at, text: storage.getItem(keyFor(id)), last: index.items.length === 1 };
+  return { index: deleteResume(index, id, storage), deleted };
+}
+
+export function undeleteResume(index, deleted, storage = window.localStorage) {
+  const { item, at, text, last } = deleted;
+  if (!item) return index;
+  try {
+    if (text !== null) storage.setItem(keyFor(item.id), text);
+  } catch {
+    return index; // storage full: leave things as they are rather than restore half
+  }
+  let items = index.items.filter((i) => i.id !== item.id);
+  // Deleting the last resume left a blank one in its place. If it's still blank, it goes.
+  const blank = last && item.id !== MAIN_ID && items.find((i) => i.id === MAIN_ID && !i.name);
+  if (blank && isResumeEmpty(loadResume(storage, STORAGE_KEY))) {
+    items = items.filter((i) => i !== blank);
+    clearResume(storage, STORAGE_KEY);
+  }
+  items.splice(Math.min(at, items.length), 0, item);
+  return { active: item.id, items };
+}
+
 // ---- backup files ----
 
 export const BACKUP_FORMAT = "shortlist";

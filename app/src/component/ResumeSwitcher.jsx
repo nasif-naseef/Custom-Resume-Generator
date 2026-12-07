@@ -56,8 +56,8 @@ function ResumeSwitcher({ library, currentName }) {
   const confirmDelete = () => {
     const message =
       index.items.length > 1
-        ? `Delete “${title}”? This can't be undone.`
-        : `Delete “${title}”? It's your only resume, so you'll start again with a blank one.`;
+        ? `Delete “${title}”? You can undo it for a few seconds afterwards.`
+        : `Delete “${title}”? It's your only resume, so you'll start again with a blank one. You can undo it for a few seconds afterwards.`;
     if (window.confirm(message)) {
       close();
       remove(index.active);

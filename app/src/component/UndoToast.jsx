@@ -30,7 +30,7 @@ function UndoToast({ removed, onUndo, onDismiss }) {
   useEffect(() => {
     if (removed) {
       // A fresh object per removal, so a second removal re-enters instead of reusing the old toast.
-      setShown({ section: removed.section, serial: Math.random() });
+      setShown({ text: removed.label ?? label(removed.section), serial: Math.random() });
       setLeaving(false);
       return;
     }
@@ -113,7 +113,7 @@ function UndoToast({ removed, onUndo, onDismiss }) {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
         >
-          <span className="toast-text">{label(shown.section)}</span>
+          <span className="toast-text">{shown.text}</span>
           <button type="button" className="toast-action" onClick={onUndo} disabled={leaving}>
             Undo
           </button>

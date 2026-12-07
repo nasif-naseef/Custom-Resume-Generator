@@ -14,8 +14,10 @@ import LetterEditor from "./editor/LetterEditor";
 import JobTracker from "./JobTracker";
 import Paper from "./preview/Paper";
 import { useResume } from "../resume/useResume";
+import { useJobs } from "../resume/jobs";
 import {
-  backupFile, createResume, deleteResume, describe, importResume, keyFor, loadIndex, parseBackup, renameResume, saveIndex,
+  backupFile, createResume, deleteResumeWithUndo, describe, importResume, keyFor, loadIndex, parseBackup, renameResume, saveIndex,
+  undeleteResume,
 } from "../resume/library";
 import {
   ENTRY_SECTIONS, OPTIONAL_SECTIONS, TAG_SECTIONS, isCustom, isLetterEmpty, isResumeEmpty, sectionOrder, visibleSections,
@@ -168,6 +170,7 @@ function DocSwitch({ doc, onChange }) {
 // resume, so every piece of state starts fresh from that resume's storage.
 function Workspace({ storageKey, library }) {
   const store = useResume(storageKey);
+  const jobs = useJobs();
   const { resume } = store;
   const [chosen, setSection] = useState("info");
   const [view, setView] = useState("edit"); // small screens show one pane at a time
@@ -177,6 +180,27 @@ function Workspace({ storageKey, library }) {
   const name = resume.info.name.trim();
   const documentTitle = isLetter ? `${name || "Cover"} – cover letter` : name || "Resume";
   const print = useReactToPrint({ contentRef: previewRef, documentTitle, pageStyle: PAGE_STYLE });
+
+  // One undo toast for three kinds of removal: an entry or section, an
+  // application, a whole resume. A new removal replaces the older undo.
+  const { removed: entryRemoved, dismissUndo: dismissEntry } = store;
+  const { removed: jobRemoved, dismissUndo: dismissJob } = jobs;
+  const { dismissDeleted } = library;
+  useEffect(() => {
+    if (!entryRemoved) return;
+    dismissJob();
+    dismissDeleted();
+  }, [entryRemoved, dismissJob, dismissDeleted]);
+  useEffect(() => {
+    if (!jobRemoved) return;
+    dismissEntry();
+    dismissDeleted();
+  }, [jobRemoved, dismissEntry, dismissDeleted]);
+  const undo = entryRemoved
+    ? { removed: entryRemoved, onUndo: store.undoRemove, onDismiss: dismissEntry }
+    : jobRemoved
+      ? { removed: jobRemoved, onUndo: jobs.undoRemove, onDismiss: dismissJob }
+      : { removed: library.deleted, onUndo: library.undoDelete, onDismiss: dismissDeleted };
   const isJobs = doc === "jobs"; // not a document: nothing to print
   const empty = isJobs || (isLetter ? isLetterEmpty(resume) : isResumeEmpty(resume));
   const mode = getMode(resume.mode);
@@ -287,7 +311,7 @@ function Workspace({ storageKey, library }) {
           <div className="editor jobs-view">
             <DocSwitch doc={doc} onChange={setDoc} />
             <div className="editor-body" id="editor-panel" tabIndex={-1}>
-              <JobTracker library={library} />
+              <JobTracker library={library} store={jobs} />
             </div>
           </div>
         </main>
@@ -387,7 +411,7 @@ function Workspace({ storageKey, library }) {
         <ViewSwitch view={view} onChange={setView} />
       </main>
       )}
-      <UndoToast removed={store.removed} onUndo={store.undoRemove} onDismiss={store.dismissUndo} />
+      <UndoToast {...undo} />
       <Tooltips />
     </div>
   );
@@ -396,6 +420,9 @@ function Workspace({ storageKey, library }) {
 // Keeps the list of resumes and which one is open.
 function Homepage() {
   const [index, setIndex] = useState(() => loadIndex());
+  const [deleted, setDeleted] = useState(null); // the last deleted resume, for undo
+  const [generation, setGeneration] = useState(0);
+  const dismissDeleted = useCallback(() => setDeleted(null), []);
   useEffect(() => {
     saveIndex(index);
   }, [index]);
@@ -408,15 +435,30 @@ function Homepage() {
       open: (id) => setIndex((i) => ({ ...i, active: id })),
       create: (from) => setIndex(createResume(index, from ? { from, name: copyName(index, from) } : {})),
       rename: (id, name) => setIndex((i) => renameResume(i, id, name)),
-      remove: (id) => setIndex(deleteResume(index, id)),
+      remove: (id) => {
+        const result = deleteResumeWithUndo(index, id);
+        setDeleted(result.deleted);
+        setIndex(result.index);
+        setGeneration((g) => g + 1);
+      },
+      deleted,
+      undoDelete: () => {
+        if (!deleted) return;
+        setIndex(undeleteResume(index, deleted));
+        setDeleted(null);
+        setGeneration((g) => g + 1);
+      },
+      dismissDeleted,
       backup: (id) => backupFile(id, index.items.find((i) => i.id === id)?.name ?? ""),
       // Throws with a message for the user if the file isn't usable.
       restore: (text) => setIndex(importResume(index, parseBackup(text))),
     }),
-    [index]
+    [index, deleted, dismissDeleted]
   );
 
-  return <Workspace key={index.active} storageKey={keyFor(index.active)} library={library} />;
+  // The editor remounts on every switch, delete and undo, so it always reads
+  // what's in storage (deleting the only resume keeps the same id).
+  return <Workspace key={`${index.active}:${generation}`} storageKey={keyFor(index.active)} library={library} />;
 }
 
 // "Jane Doe (copy)": a duplicate is named after what it was copied from.

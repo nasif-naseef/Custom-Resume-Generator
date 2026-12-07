@@ -1,11 +1,9 @@
 import { useId, useRef, useState } from "react";
 import Field from "./editor/Field";
 import { Icon } from "./icons";
-import { STATUSES, STATUS_LABELS, applicationsFile, parseApplications, useJobs } from "../resume/jobs";
+import { STATUSES, STATUS_LABELS, applicationsFile, parseApplications } from "../resume/jobs";
 import { safeHref } from "../resume/inline";
 import { describe } from "../resume/library";
-
-const isBlank = (job) => !job.company.trim() && !job.role.trim() && !job.notes.trim() && !job.link.trim();
 
 function SelectField({ label, value, onChange, children }) {
   const id = useId();
@@ -22,9 +20,10 @@ function SelectField({ label, value, onChange, children }) {
 }
 
 // Applications you're tracking, across all your resumes. Filter by status;
-// each one is a card like a resume entry. Stays in this browser.
-function JobTracker({ library }) {
-  const { jobs, saved, add, update, remove, importJobs } = useJobs();
+// each one is a card like a resume entry. Stays in this browser. The list
+// (useJobs) lives in the workspace, so a removal's undo outlasts this view.
+function JobTracker({ library, store }) {
+  const { jobs, saved, add, update, remove, importJobs } = store;
   const [filter, setFilter] = useState("all");
   const [fileMessage, setFileMessage] = useState({ text: "", error: false });
   const fileRef = useRef(null);
@@ -38,8 +37,14 @@ function JobTracker({ library }) {
     const id = add(library.index.active);
     requestAnimationFrame(() => document.getElementById(`job-${id}`)?.querySelector("input")?.focus());
   };
+  // No question first: the toast offers Undo. Focus moves to the next card's
+  // remove button (or the one before, or Add), so the keyboard isn't left on nothing.
+  const addRef = useRef(null);
   const onRemove = (job) => {
-    if (isBlank(job) || window.confirm(`Remove the application to ${job.company || "this company"}?`)) remove(job.id);
+    const at = shown.indexOf(job);
+    const next = shown[at + 1] ?? shown[at - 1];
+    remove(job.id);
+    requestAnimationFrame(() => (next ? document.getElementById(`job-${next.id}`)?.querySelector(".icon-btn-danger") : addRef.current)?.focus());
   };
 
   const download = () => {
@@ -79,7 +84,7 @@ function JobTracker({ library }) {
             Where you've applied and with which resume. {saved ? "Saved in this browser." : "Not saved: storage is full."}
           </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={onAdd}>
+        <button type="button" className="btn btn-primary" onClick={onAdd} ref={addRef}>
           <Icon name="plus" />
           Add application
         </button>

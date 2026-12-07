@@ -525,9 +525,38 @@ test("applications are tracked with status, filtered, saved and linked to a resu
   expect(saved.map((j) => [j.company, j.status])).toEqual([["Globex", "wishlist"], ["Acme", "interview"]]);
   expect(saved[1].resume).toBe("main");
 
-  vi.spyOn(window, "confirm").mockReturnValue(true);
+  // Removing asks nothing; the toast offers Undo, and focus moves to the next card.
+  const confirm = vi.spyOn(window, "confirm");
   await user.click(screen.getByRole("button", { name: "Remove Globex" }));
+  expect(confirm).not.toHaveBeenCalled();
   expect(JSON.parse(localStorage.getItem("jobs:v1"))).toHaveLength(1);
+  expect(screen.getByText("Application removed")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Undo" }));
+  expect(JSON.parse(localStorage.getItem("jobs:v1")).map((j) => j.company)).toEqual(["Globex", "Acme"]);
+});
+
+test("a deleted resume comes back with Undo, and deleting the only one really starts blank", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.type(screen.getByLabelText("Name"), "Jane");
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  await user.click(switcher());
+  await user.click(screen.getByRole("button", { name: "Delete", hidden: true }));
+  expect(screen.getByLabelText("Name")).toHaveValue("");
+  expect(screen.getByText("Resume deleted")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Undo" }));
+  expect(screen.getByLabelText("Name")).toHaveValue("Jane");
+  expect(JSON.parse(localStorage.getItem("resume:v2")).info.name).toBe("Jane");
+
+  await user.click(switcher());
+  await user.click(screen.getByRole("button", { name: "New", hidden: true }));
+  await user.type(screen.getByLabelText("Name"), "Second");
+  await user.click(switcher());
+  await user.click(screen.getByRole("button", { name: "Delete", hidden: true }));
+  expect(screen.getByLabelText("Name")).toHaveValue("Jane");
+  await user.click(screen.getByRole("button", { name: "Undo" }));
+  expect(screen.getByLabelText("Name")).toHaveValue("Second");
+  expect(JSON.parse(localStorage.getItem("resumes:index")).items).toHaveLength(2);
 });
 
 test("applications files from the plugin open, add only what's new, and keep the file name of the resume sent", async () => {

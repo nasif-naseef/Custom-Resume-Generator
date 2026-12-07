@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  BACKUP_FORMAT, INDEX_KEY, MAIN_ID, backupFile, consumeHandoff, createResume, deleteResume, importResume, keyFor, loadIndex, parseBackup, renameResume,
+  BACKUP_FORMAT, INDEX_KEY, MAIN_ID, backupFile, consumeHandoff, createResume, deleteResume, deleteResumeWithUndo, undeleteResume, importResume, keyFor, loadIndex, parseBackup, renameResume,
 } from "./library";
 import { STORAGE_KEY, saveResume, emptyResume, loadResume } from "./model";
 
@@ -35,6 +35,33 @@ describe("resume library", () => {
     const after = deleteResume(loadIndex(localStorage), MAIN_ID, localStorage);
     expect(after.items).toEqual([{ id: MAIN_ID, name: "" }]);
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("puts a deleted resume back where it was, with its name and content", () => {
+    saveResume({ ...emptyResume(), info: { ...emptyResume().info, name: "Jane" } }, localStorage);
+    let index = createResume(loadIndex(localStorage), { from: MAIN_ID, name: "Copy" }, localStorage);
+    index = createResume({ ...index, active: MAIN_ID }, { name: "Third" }, localStorage);
+    const copy = index.items[1];
+    const { index: after, deleted } = deleteResumeWithUndo({ ...index, active: copy.id }, copy.id, localStorage);
+    expect(after.items.map((i) => i.name)).toEqual(["", "Third"]);
+    const back = undeleteResume(after, deleted, localStorage);
+    expect(back).toEqual({ active: copy.id, items: index.items });
+    expect(loadResume(localStorage, keyFor(copy.id)).info.name).toBe("Jane");
+  });
+
+  it("undoing the delete of the last resume drops the blank one put in its place, unless it was used", () => {
+    let index = createResume(loadIndex(localStorage), { name: "Only" }, localStorage);
+    saveResume({ ...emptyResume(), info: { ...emptyResume().info, name: "Jane" } }, localStorage, keyFor(index.active));
+    index = deleteResume(index, MAIN_ID, localStorage);
+    const { index: after, deleted } = deleteResumeWithUndo(index, index.active, localStorage);
+    expect(after.items).toEqual([{ id: MAIN_ID, name: "" }]);
+    saveResume(emptyResume(), localStorage); // the blank resume's editor saves it on opening
+    expect(undeleteResume(after, deleted, localStorage).items).toEqual([deleted.item]);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+
+    const again = deleteResumeWithUndo(undeleteResume(after, deleted, localStorage), deleted.item.id, localStorage);
+    saveResume({ ...emptyResume(), info: { ...emptyResume().info, name: "New start" } }, localStorage);
+    expect(undeleteResume(again.index, again.deleted, localStorage).items.map((i) => i.id)).toEqual([deleted.item.id, MAIN_ID]);
   });
 });
 
