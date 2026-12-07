@@ -17,7 +17,7 @@ An import is a copy, not a rewrite. The user's words go into `resume.json` as th
 ## Steps
 
 1. **Read the source.**
-   - **PDF:** `pdf_text`, or `npx -y shortlist-resume text old-cv.pdf`. A scanned PDF has no text layer; if it comes back empty, ask for a Word or text version instead.
+   - **PDF:** `pdf_text`, or `npx -y shortlist-resume text old-cv.pdf`. A scanned PDF has no text layer: the tool then reports a warning (the command exits 1, and `compare` refuses the file), and you should ask for a Word or text version instead of guessing from nothing.
    - **Word, Pages or similar:** read it with your own tools, or ask the user to save it as PDF or plain text. Keep the text you read: it's the source for step 5.
    - **LinkedIn data export** (a folder or zip of CSV files): `Profile.csv` (name, headline, summary), `Positions.csv` (roles), `Education.csv`, `Skills.csv`, plus `Certifications.csv`, `Languages.csv`, `Projects.csv`, `Honors.csv` and `Volunteering.csv` when present.
    - **Pasted text:** save it as `old-resume.txt` first, so there is a source to compare against.

@@ -49,7 +49,8 @@ export class CompareError extends Error {}
 export async function readContent(path) {
   const ext = extname(path).toLowerCase();
   if (ext === ".pdf") {
-    const { pages } = await extractText(path);
+    const { pages, empty, warning } = await extractText(path);
+    if (empty) throw new CompareError(warning); // an empty source would "match" anything
     return { kind: "pdf", lines: pages.join("\n").split("\n") };
   }
   if (ext === ".json") {

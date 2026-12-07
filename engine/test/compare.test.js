@@ -104,4 +104,26 @@ describe("compare", () => {
     expect(word.stderr).toMatch(/Save it as PDF or plain text/);
     expect(spawnSync(process.execPath, [cli, "compare", example], { encoding: "utf8" }).status).toBe(2);
   });
+
+  it("refuses a PDF with no text layer instead of matching everything against nothing", async () => {
+    const { launchBrowser } = await import("../lib/browser.js");
+    const { extractText } = await import("../lib/text.js");
+    const browser = await launchBrowser();
+    let blank;
+    try {
+      const page = await browser.newPage();
+      await page.setContent("<body style='background:#eee'></body>");
+      blank = await page.pdf();
+    } finally {
+      await browser.close();
+    }
+    const dir = mkdtempSync(join(tmpdir(), "shortlist-scan-"));
+    const path = join(dir, "scan.pdf");
+    writeFileSync(path, blank);
+    expect(await extractText(path)).toMatchObject({ empty: true, warning: expect.stringMatching(/no text layer/) });
+    await expect(readContent(path)).rejects.toThrow(/no text layer/);
+    const cliRun = spawnSync(process.execPath, [cli, "text", path], { encoding: "utf8" });
+    expect(cliRun.status).toBe(1);
+    expect(cliRun.stderr).toMatch(/no text layer/);
+  });
 });

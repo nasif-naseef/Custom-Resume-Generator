@@ -153,8 +153,12 @@ try {
   }
 
   if (command === "text") {
-    const { pages } = await lib.extractText(file);
-    print(pages.map((t, i) => (pages.length > 1 ? `--- page ${i + 1} ---\n${t}` : t)).join("\n\n"), { file, pages });
+    const { pages, warning } = await lib.extractText(file);
+    print(pages.map((t, i) => (pages.length > 1 ? `--- page ${i + 1} ---\n${t}` : t)).join("\n\n"), { file, pages, ...(warning && { warning }) });
+    if (warning) {
+      if (!opts.json) console.error(warning);
+      process.exitCode = 1;
+    }
   }
 
   if (command === "ats-check") {

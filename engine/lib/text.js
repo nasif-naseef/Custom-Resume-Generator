@@ -18,6 +18,8 @@ export async function countPdfPages(source) {
 }
 
 // Returns { pages: [text of page 1, ...] }. Lines are joined with "\n".
+export const NO_TEXT = "This PDF has no text layer (it looks like a scan or an image). Ask for a Word or plain-text version, or paste the text.";
+
 export async function extractText(source) {
   const doc = await open(source);
   try {
@@ -39,7 +41,9 @@ export async function extractText(source) {
           .join("\n")
       );
     }
-    return { pages };
+    // A scan or an image-only PDF has no text layer; say so rather than return nothing.
+    const empty = !pages.some(Boolean);
+    return empty ? { pages, empty, warning: NO_TEXT } : { pages };
   } finally {
     await doc.destroy();
   }

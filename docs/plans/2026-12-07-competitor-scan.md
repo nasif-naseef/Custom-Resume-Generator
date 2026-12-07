@@ -263,3 +263,16 @@ OpenResume's profile extraction (`extract-profile.ts`) scores lines: the name is
 | Summary as the first line with four or more words | Already so in all modes. |
 
 **Filter note:** a competitor parser's quirks are not requirements. Take the assumption that is general (the name comes first) and leave the one that is only that parser's (US phone shape).
+
+## Round 17: the import side
+
+Read Reactive Resume's importing guide (`docs/guides/importing-resumes.mdx`) and OpenResume's PDF import for failure modes.
+
+| Finding | Verdict |
+|---|---|
+| **A PDF with no text layer (a scan) made `compare` pass:** an empty source has no lines to lose, so "covers every line" came back true. | **Fixed (a real bug).** `extractText` now reports `empty` and a warning; `compare` refuses such a PDF with the reason; the `text` command prints the warning and exits 1; the MCP `pdf_text` result carries the `warning`. Test prints a blank PDF to cover it. The import-resume skill says what the warning means. |
+| LinkedIn data export (zip of CSVs), JSON Resume, Word | Already in the import-resume skill (file names listed; JSON Resume read directly; Word via the agent's own tools). No app-side importer: an agent maps the CSVs, and `compare` proves it. |
+| AI-read PDF import (their optional provider) | Out of scope for the app; the plugin's agent is the reader. |
+| Per-page repeated headers/footers and multi-column PDFs | Parked: needs real-world sample PDFs to tune; `compare` already shows lost lines, and extra footer lines are only noise on the source side. |
+
+**Filter note:** reading an importer's failure modes found a bug in our own verifier. Ask of every guard: "what does it say when its input is empty?"
