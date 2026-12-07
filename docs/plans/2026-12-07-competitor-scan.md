@@ -237,3 +237,16 @@ Read `src/app/lib/parse-resume-from-pdf/` and the parser article from a shallow 
 | Parse our own PDF and show the result (their "resume parser" page) | Already covered: `shortlist-resume text` and `ats-check`. |
 
 **Filter note:** reading a *parser's* source is a better ATS test than reading builders'. A parser's assumptions (bullet character, heading words, date shapes) are what the PDF has to satisfy. Next: check date shapes ("Apr 2022 – Present") the same way.
+
+## Round 15: date shapes
+
+OpenResume's date finder (`common-features.ts`) looks for a four-digit year (19xx/20xx), English month names (full or first four letters), seasons, and the word "Present". Ours prints "Mar 2022 – Present" (en dash, English month abbreviations; "Present" and months follow the page language, on purpose).
+
+| Finding | Verdict |
+|---|---|
+| Dates are free text, so "03/22", "'22" or "Summer" alone have no year a parser can use | **Built:** `ats-check` warns (`dates`) with the offending values and the fix ("Mar 2022", "Summer 2022", "2022"). The translated end-of-role word is not flagged. Test in `ats-check.test.js`; all three examples stay clean. |
+| En dash instead of hyphen between dates | Not changed: parsers that handle ranges at all accept both, and the text layer already carries the en dash (same as RenderCV's output). |
+| Translated "Present", month names | Kept: the page language is a user choice; the check doesn't flag a translated end word. |
+| Seasons | Fine: with a year ("Summer 2022") they pass; without one they warn. |
+
+**Filter note:** the check follows the parser's assumption (a year), not a style opinion about how dates should look.

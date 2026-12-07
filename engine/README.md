@@ -67,6 +67,7 @@ It prints the resume, reads the PDF's text layer the way a parser does, and comp
 - **Contact details:** name, email, phone, location and links are all readable.
 - **Headings as words:** e.g. "Experience", not "E X P E R I E N C E".
 - **All content present:** every title, organisation, date and bullet.
+- **Dates a parser can place:** warns when a date has no four-digit year ("03/22", "Summer"); "Present" is fine.
 - **Reading order:** each job's bullets come after that job and before the next.
 - **Length** against the mode's norm, and whether **the chosen font was embedded**.
 - **Notes** on two-column layouts and photos.

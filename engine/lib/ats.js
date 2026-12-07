@@ -53,6 +53,22 @@ export function expectedContent(resume) {
   return sections;
 }
 
+// Dates a parser can't place. Date finders look for a four-digit year, so
+// "03/22", "'22" or "Summer" alone are read as nothing. The end of a role
+// ("Present", or its translation) is a word on purpose and isn't flagged.
+const YEAR = /(?:^|\D)(?:19|20)\d{2}(?!\d)/;
+export function undatedDates(resume) {
+  const t = strings(resume.theme.language);
+  const found = [];
+  for (const s of expectedContent(resume)) {
+    if (s.tags) continue;
+    for (const e of s.entries) {
+      for (const d of e.dates) if (!YEAR.test(d) && d !== t.end("Present")) found.push(`${s.heading}: "${d}" (${e.title})`);
+    }
+  }
+  return found;
+}
+
 // Links whose address the page doesn't print: the link icon beside a project or
 // certificate, and [text](url) links whose text isn't the address.
 const LINK_SECTIONS = { projects: "Projects", certificates: "Certificates" };
@@ -159,6 +175,20 @@ export function analyze(resume, { pages, fonts, pageCount }, { keywords = [] } =
         "A long word breaks across two lines",
         split.slice(0, 6).join("\n"),
         "The word is too long for its column, so parsers read it as two words. Shorten it or add a space or hyphen where it can break, or use a smaller text size or narrower margins."
+      )
+    );
+  }
+
+  // 4a. Dates: a parser reads a year, so every date should have one.
+  const undated = undatedDates(resume);
+  if (undated.length) {
+    checks.push(
+      check(
+        "dates",
+        "warn",
+        undated.length === 1 ? "A date has no four-digit year" : `${undated.length} dates have no four-digit year`,
+        undated.slice(0, 6).join("\n") + (undated.length > 6 ? `\n…and ${undated.length - 6} more` : ""),
+        'Write the year in full ("Mar 2022", "Summer 2022", or "2022"): parsers look for a year to place a date.'
       )
     );
   }

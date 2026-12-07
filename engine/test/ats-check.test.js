@@ -24,6 +24,17 @@ describe("ATS analysis (on given text)", () => {
     expect(result.ok).toBe(true);
   });
 
+  it("warns about dates a parser can't place, but not the end-of-role word", () => {
+    const edited = { ...resume, experience: resume.experience.map((e, i) => (i === 0 ? { ...e, from: "03/22", to: "Present" } : { ...e, from: "Summer", to: "2019" })) };
+    const result = analyze(edited, { ...base, pages: [cleanText(edited)] });
+    const dates = result.checks.find((c) => c.id === "dates");
+    expect(dates.status).toBe("warn");
+    expect(dates.detail).toContain('"03/22"');
+    expect(dates.detail).toContain('"Summer"');
+    expect(dates.detail).not.toContain("Present");
+    expect(statusOf(analyze(resume, { ...base, pages: [cleanText(resume)] }), "dates")).toBeUndefined();
+  });
+
   it("fails letter-spaced headings", () => {
     const pages = [cleanText(resume).replace("EXPERIENCE", "E X P E R I E N C E")];
     const result = analyze(resume, { ...base, pages });
