@@ -1,0 +1,169 @@
+// Several resumes in one browser. A small index lists them; each resume is
+// stored under its own key, so one large photo can't stop the others saving.
+// The first resume keeps the original "resume:v2" key: data saved before
+// there were several resumes simply becomes resume number one.
+
+import { STORAGE_KEY, loadResume, saveResume, clearResume, emptyResume, isResumeEmpty, normalizeResume } from "./model";
+import { getMode } from "./modes";
+import { fromJsonResume, isJsonResume, toJsonResume } from "./jsonresume";
+
+export const INDEX_KEY = "resumes:index";
+export const MAIN_ID = "main";
+
+export const keyFor = (id) => (id === MAIN_ID ? STORAGE_KEY : `${STORAGE_KEY}:${id}`);
+
+const newId = () => Math.random().toString(36).slice(2, 10);
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+export function loadIndex(storage = window.localStorage) {
+  let raw;
+  try {
+    raw = JSON.parse(storage.getItem(INDEX_KEY));
+  } catch {
+    raw = null;
+  }
+  const seen = new Set();
+  const items = (isObject(raw) && Array.isArray(raw.items) ? raw.items : [])
+    .filter((i) => isObject(i) && typeof i.id === "string" && /^[\w-]+$/.test(i.id) && !seen.has(i.id) && seen.add(i.id))
+    .map((i) => ({ id: i.id, name: typeof i.name === "string" ? i.name : "" }));
+  if (!items.length) items.push({ id: MAIN_ID, name: "" });
+  const active = items.some((i) => i.id === raw?.active) ? raw.active : items[0].id;
+  return { active, items };
+}
+
+export function saveIndex(index, storage = window.localStorage) {
+  try {
+    storage.setItem(INDEX_KEY, JSON.stringify(index));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// What the switcher shows for a resume: its own name, else the person's name.
+export function describe(item, storage = window.localStorage) {
+  const resume = loadResume(storage, keyFor(item.id));
+  const fallback = resume.info.name.trim() || "Untitled resume";
+  return { ...item, title: item.name.trim() || fallback, mode: getMode(resume.mode).label, person: resume.info.name.trim() };
+}
+
+// The operations return the next index; they also write the resume data.
+export function createResume(index, { from, name = "" } = {}, storage = window.localStorage) {
+  const id = newId();
+  const resume = from ? loadResume(storage, keyFor(from)) : emptyResume();
+  if (!saveResume(resume, storage, keyFor(id))) return index;
+  return { active: id, items: [...index.items, { id, name }] };
+}
+
+export function renameResume(index, id, name) {
+  return { ...index, items: index.items.map((i) => (i.id === id ? { ...i, name } : i)) };
+}
+
+export function deleteResume(index, id, storage = window.localStorage) {
+  clearResume(storage, keyFor(id));
+  const items = index.items.filter((i) => i.id !== id);
+  if (!items.length) return { active: MAIN_ID, items: [{ id: MAIN_ID, name: "" }] };
+  const at = index.items.findIndex((i) => i.id === id);
+  const active = index.active === id ? items[Math.min(at, items.length - 1)].id : index.active;
+  return { active, items };
+}
+
+// Deleting can be undone for a few seconds: keep what deleteResume removes
+// (the stored text, the name and the place in the list) to put it back.
+export function deleteResumeWithUndo(index, id, storage = window.localStorage) {
+  const at = index.items.findIndex((i) => i.id === id);
+  const deleted = { section: "resume", label: "Resume deleted", item: index.items[at], at, text: storage.getItem(keyFor(id)), last: index.items.length === 1 };
+  return { index: deleteResume(index, id, storage), deleted };
+}
+
+export function undeleteResume(index, deleted, storage = window.localStorage) {
+  const { item, at, text, last } = deleted;
+  if (!item) return index;
+  try {
+    if (text !== null) storage.setItem(keyFor(item.id), text);
+  } catch {
+    return index; // storage full: leave things as they are rather than restore half
+  }
+  let items = index.items.filter((i) => i.id !== item.id);
+  // Deleting the last resume left a blank one in its place. If it's still blank, it goes.
+  const blank = last && item.id !== MAIN_ID && items.find((i) => i.id === MAIN_ID && !i.name);
+  if (blank && isResumeEmpty(loadResume(storage, STORAGE_KEY))) {
+    items = items.filter((i) => i !== blank);
+    clearResume(storage, STORAGE_KEY);
+  }
+  items.splice(Math.min(at, items.length), 0, item);
+  return { active: item.id, items };
+}
+
+// ---- backup files ----
+
+export const stripBom = (text) => (typeof text === "string" ? text.replace(/^\uFEFF/, "") : text);
+
+export const BACKUP_FORMAT = "shortlist";
+// Files saved before the rename to Shortlist carry the old id; keep reading them.
+export const LEGACY_BACKUP_FORMATS = ["custom-resume-generator"];
+
+export function backupFile(id, name, storage = window.localStorage) {
+  const resume = loadResume(storage, keyFor(id));
+  const payload = { format: BACKUP_FORMAT, version: 1, exportedAt: new Date().toISOString(), name, resume };
+  const base = (name.trim() || resume.info.name.trim() || "resume")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return { filename: `${base || "resume"}.json`, text: JSON.stringify(payload, null, 2) };
+}
+
+// The same resume as a JSON Resume file, for other tools.
+export function jsonResumeFile(id, name, storage = window.localStorage) {
+  const { filename } = backupFile(id, name, storage);
+  const resume = loadResume(storage, keyFor(id));
+  return { filename: filename.replace(/\.json$/, ".jsonresume.json"), text: JSON.stringify(toJsonResume(resume), null, 2) };
+}
+
+// Reads a backup (or a bare resume object). Throws an Error whose message is
+// written for the person who picked the file.
+export function parseBackup(text) {
+  let data;
+  try {
+    data = JSON.parse(stripBom(text)); // Windows editors often save a BOM first
+  } catch {
+    throw new Error("That file isn't a resume backup: it isn't valid JSON.");
+  }
+  if (!isObject(data)) throw new Error("That file isn't a resume backup.");
+  // A JSON Resume file (from another builder or exporter) is read too.
+  if (isJsonResume(data)) {
+    const resume = normalizeResume(fromJsonResume(data).resume);
+    if (isResumeEmpty(resume)) throw new Error("That JSON Resume file has no resume content in it.");
+    return { resume, name: "" };
+  }
+  const wrapped = data.format === BACKUP_FORMAT || LEGACY_BACKUP_FORMATS.includes(data.format);
+  const resume = normalizeResume(wrapped ? data.resume : data);
+  if (isResumeEmpty(resume)) throw new Error("That file has no resume content in it.");
+  return { resume, name: wrapped && typeof data.name === "string" ? data.name : "" };
+}
+
+// An imported resume is always added as a new one, never written over another.
+// Unnamed, it's called "<person> (imported)" so it can't be mistaken for the original.
+export function importResume(index, { resume, name: given }, storage = window.localStorage) {
+  const id = newId();
+  const name = given.trim() || `${resume.info.name.trim() || "Resume"} (imported)`;
+  if (!saveResume(resume, storage, keyFor(id))) throw new Error("There isn't enough storage space left to import it.");
+  return { active: id, items: [...index.items, { id, name }] };
+}
+
+// ---- hand-off from the command line ----
+
+// `shortlist-resume open resume.json` serves this app with the file's text in
+// window.__SHORTLIST_IMPORT__ = { id, text }. It is imported once per id (a
+// reload doesn't add it again), always as a new resume. Returns the next index,
+// or null when there's nothing new to import. Throws parseBackup's errors.
+export const HANDOFF_KEY = "shortlist:handoff";
+
+export function consumeHandoff(handoff, storage = window.localStorage) {
+  if (!isObject(handoff) || typeof handoff.id !== "string" || typeof handoff.text !== "string") return null;
+  if (storage.getItem(HANDOFF_KEY) === handoff.id) return null;
+  const index = importResume(loadIndex(storage), parseBackup(handoff.text), storage);
+  saveIndex(index, storage);
+  storage.setItem(HANDOFF_KEY, handoff.id);
+  return index;
+}

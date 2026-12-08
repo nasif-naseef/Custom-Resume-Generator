@@ -1,0 +1,40 @@
+name: Plugin evals
+
+# Runs the skills' behaviour tests against Claude. Manual only: each run costs
+# money (about $1.50) and needs the ANTHROPIC_API_KEY repository secret.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs per case
+        default: "2"
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get install -y bubblewrap socat
+      - run: npm install --global @anthropic-ai/claude-code
+      - name: Run the evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TMPDIR: ${{ runner.temp }}
+          RUNS: ${{ inputs.runs }}
+        run: |
+          claude plugin eval plugin --scaffold --trust-plugin --no-publish \
+            --allow-tools Bash Write Edit Agent \
+            --model sonnet --judge-model sonnet --runs "$RUNS" \
+            --threshold 0.8 --max-cost-usd 10 --json evals-result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evals-result
+          path: evals-result.json

@@ -1,0 +1,13 @@
+{
+  "name": "shortlist",
+  "owner": { "name": "nasif-naseef", "url": "https://github.com/nasif-naseef" },
+  "description": "Shortlist for Claude: a local-first resume plugin with a visual editor.",
+  "plugins": [
+    {
+      "name": "shortlist",
+      "source": "./plugin",
+      "description": "Write, tailor and check your resume with Claude, then print it on a real A4 or Letter page.",
+      "category": "productivity"
+    }
+  ]
+}

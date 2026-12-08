@@ -1,0 +1,87 @@
+# shortlist-resume
+
+The engine behind [Shortlist](https://github.com/nasif-naseef/Custom-Resume-Generator): validate, render and check resumes from a JSON file. It prints the PDF **through the Shortlist web app itself**, so the PDF is exactly what the editor previews, page breaks included.
+
+It works on its own, and it's what the Shortlist skills call from any agent (Claude Code, Codex, Gemini CLI, …). There's no AI in it and no network calls: everything runs on your machine.
+
+```sh
+npx shortlist-resume validate resume.json     # is the file valid? what would the app drop or change?
+npx shortlist-resume pages resume.json        # page count, as the editor's preview shows it
+npx shortlist-resume render resume.json --out cv.pdf
+npx shortlist-resume render resume.json --letter   # the cover letter instead
+npx shortlist-resume text cv.pdf              # the text an ATS parser would read
+npx shortlist-resume ats-check resume.json --keywords "SQL, Kafka"   # what an ATS would read, checked
+npx shortlist-resume match resume.json ad.txt   # which names and repeated words in a job ad the resume has or lacks
+npx shortlist-resume compare old-cv.pdf resume.json   # what an import lost, and numbers or names it added
+npx shortlist-resume compare resume.json resume.acme.json   # the same for a tailored copy
+npx shortlist-resume fit resume.json --pages 1 --out resume.json   # tighten spacing, margins, size; never the words
+npx shortlist-resume export resume.json --out resume.jsonresume.json   # JSON Resume, for other tools
+npx shortlist-resume open resume.json         # edit it in the web editor (imported as a new resume)
+npx shortlist-resume format                   # the file format: every field and allowed value
+npx shortlist-resume example developer        # a complete example file (student, professional, developer)
+npx shortlist-resume mcp                      # run as an MCP server (stdio)
+npx shortlist-resume doctor                   # can this machine print? Node, browser, a test page
+```
+
+Add `--json` to any command for machine-readable output. Exit codes: `0` ok, `1` failed, `2` usage mistake.
+
+**Resume files:** a Shortlist backup ("Save file" in the editor: `{ "format": "shortlist", "version": 1, "name", "resume" }`), a bare resume object, or a [JSON Resume](https://jsonresume.org) file from another builder, converted as it is read (`validate` says so).
+
+**A browser for printing:** `render` and `pages` use Chrome, Edge or Chromium. If none is installed, run `npx playwright install chromium`, or set `SHORTLIST_CHROME` to a browser executable. No browser is bundled.
+
+## As an MCP server
+
+`shortlist-resume mcp` serves the same operations as MCP tools: `resume_format`, `example_resume`, `validate_resume`, `count_pages`, `fit_to_pages`, `render_pdf`, `pdf_text`, `ats_check`, `match_job_ad`, `compare_resumes` and `open_editor`. Paths are relative to the folder the client starts it in.
+
+- **Claude Code:** `claude mcp add shortlist -- npx -y shortlist-resume mcp` (or install the Shortlist plugin, which includes it).
+- **Claude Desktop, Cursor, and other clients with an `mcpServers` JSON config:**
+  ```json
+  { "mcpServers": { "shortlist": { "command": "npx", "args": ["-y", "shortlist-resume", "mcp"] } } }
+  ```
+- **Codex:** `codex mcp add shortlist -- npx -y shortlist-resume mcp` (or install the Shortlist plugin).
+- **Gemini CLI:** `gemini mcp add --scope user shortlist npx -y shortlist-resume mcp` (or install the Shortlist extension).
+
+(Tested with Codex CLI 0.174 and Gemini CLI 0.72.)
+
+## As a library
+
+```js
+import { readResumeFile, render, extractText } from "shortlist-resume";
+const { resume } = await readResumeFile("resume.json");
+const { pages, match } = await render(resume, { out: "cv.pdf" });
+```
+
+## Releasing
+
+Bump `version` in `engine/package.json` (and the `^x.y.z` range in `plugin/.mcp.json` and `gemini-extension.json` on a major change), commit, then push a tag `shortlist-resume-v<version>`. The release workflow tests, builds and publishes with provenance. It needs the repository's `NPM_TOKEN` secret.
+
+## Developing
+
+From the repo root: `npm run build:engine` (builds the app and copies the editor into `engine/dist`), then `npm test --workspace engine`. `npm run test:engine` does both.
+
+## What `ats-check` checks
+
+It prints the resume, reads the PDF's text layer the way a parser does, and compares it with what the resume says:
+
+- **Readable characters:** nothing the parser can't map to text.
+- **Contact details:** name, email, phone, location and links are all readable.
+- **The name first:** warns if anything is printed above the name, which parsers read as the name.
+- **Headings as words:** e.g. "Experience", not "E X P E R I E N C E".
+- **All content present:** every title, organisation, date and bullet.
+- **Dates a parser can place:** warns when a date has no four-digit year ("03/22", "Summer"); "Present" is fine.
+- **Reading order:** each job's bullets come after that job and before the next.
+- **Length** against the mode's norm, and whether **the chosen font was embedded**.
+- **Notes** on two-column layouts and photos.
+- **Optional job-ad keywords** (`--keywords`), matched as whole words.
+
+Failures exit with code 1. Judging whether the resume is *good* is the job of the Shortlist skills, not this command.
+
+## What `compare` checks
+
+`compare <source> <target>` proves that a new version of a resume lost nothing and added nothing. The source can be a PDF, a text or Markdown file, or a resume file. The target is usually a resume file.
+
+- **Lines not covered:** each source line of three or more words where fewer than 60% of its words (ignoring words like "the" and "by") appear anywhere in the target. These are lost, or reworded so far that they no longer match.
+- **Numbers only in the target:** `1,200` and `1200` count as the same number.
+- **Names only in the target:** capitalised words (Mixpanel, AWS), plus words with inner capitals or digits (TypeScript, S3). The first word of a sentence doesn't count. The page's own words, such as headings and "Present", are ignored in every page language.
+
+It can't judge meaning, so each item is something to check, not proof of a fault. It exits 1 when there's anything to check. Word files aren't read: save them as PDF or text first, or pass the text you read to the `compare_resumes` MCP tool as `sourceText`.

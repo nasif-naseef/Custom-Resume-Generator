@@ -1,0 +1,71 @@
+{
+  "format": "shortlist",
+  "version": 1,
+  "name": "Weak draft",
+  "resume": {
+    "mode": "professional",
+    "info": {
+      "name": "Maya Okafor",
+      "subtitle": "Product Manager",
+      "userdesc": "Hard-working product manager with excellent communication skills and a passion for building great products. Team player who thrives in fast-paced enviroments.",
+      "email": "maya.okafor@example.com",
+      "contact": "+44 20 7946 0000",
+      "address": "London, UK",
+      "github": "",
+      "linkedin": "linkedin.com/in/maya-okafor-example",
+      "portfolio": "",
+      "photourl": ""
+    },
+    "experience": [
+      {
+        "postname": "Senior Product Manager",
+        "company": "Ledgerline",
+        "from": "Apr 2022",
+        "to": "Present",
+        "expdesc": "Responsible for the invoicing roadmap.\nWorked with engineering and design on payment features.\nAttended weekly stakeholder meetings and wrote reports."
+      },
+      {
+        "postname": "Product Manager",
+        "company": "Tillpoint",
+        "from": "Jun 2019",
+        "to": "Mar 2022",
+        "expdesc": "Managed the product backlog.\nHelped the team with planning and prioritisation."
+      },
+      {
+        "postname": "Business Analyst",
+        "company": "Northbank",
+        "from": "Sep 2017",
+        "to": "May 2019",
+        "expdesc": "Managed the product backlog.\nHelped the team with planning and prioritisation."
+      }
+    ],
+    "education": [
+      {
+        "school": "University of Leeds",
+        "course": "BSc Economics",
+        "from": "2014",
+        "to": "2017",
+        "ach": "First-class honours"
+      }
+    ],
+    "skills": [
+      "Product discovery",
+      "Roadmapping",
+      "SQL",
+      "Experiment design",
+      "Payments",
+      "Stakeholder management"
+    ],
+    "certificates": [
+      {
+        "name": "Certified Scrum Product Owner",
+        "link": "",
+        "certified": "Scrum Alliance",
+        "desc": "2021"
+      }
+    ],
+    "achievements": [
+      "Ledgerline Product Award 2023 for the retries launch"
+    ]
+  }
+}

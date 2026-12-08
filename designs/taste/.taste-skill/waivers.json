@@ -1,0 +1,7 @@
+[
+  { "check": "moment-none", "target": "(the page)", "reason": "The dealt moment (letters-assemble) is scroll-driven and needs a statement section on a scrolling page. This is a one-screen editor that does not scroll as a page, so it has nowhere to run. The app keeps the hero-style entrance and the hover layer instead." },
+  { "check": "container", "target": "page", "reason": "This is an app shell (a top bar plus two panes that each scroll), not a page of .wrap sections. Every pane shares one left content line (--edge), which is the app's equivalent of a wrap." },
+  { "check": "hero-fill", "target": "Resume for Student Education", "reason": "An editor screen has no marketing hero. The mode switch has to sit on the first screen beside the title, because switching modes is the app's first-class action." },
+  { "check": "hero-fill", "target": "Resume for Student Professional", "reason": "On a phone the mode cards have to sit right under the title on the first screen, because they are the app's first-class switch. An editor screen has no full-screen hero." },
+  { "check": "cta", "target": "main.workspace > div.intro", "reason": "In an app the main action (Save as PDF) lives in the top bar on every screen, not in a hero block. A second filled copy beside the title would repeat it." }
+]

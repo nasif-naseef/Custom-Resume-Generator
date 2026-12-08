@@ -1,0 +1,325 @@
+// The resume data model: shape, defaults, persistence and legacy migration.
+// Everything here is pure (apart from the storage argument) so it is easy to test.
+
+import { DEFAULT_MODE, MODES } from "./modes";
+
+export const STORAGE_KEY = "resume:v2";
+
+const ENTRY_FIELDS = {
+  experience: ["postname", "company", "from", "to", "expdesc"],
+  education: ["school", "course", "from", "to", "ach"],
+  projects: ["name", "link", "tech", "desc"],
+  certificates: ["name", "link", "certified", "desc"],
+  languages: ["name", "level"],
+  volunteering: ["role", "org", "from", "to", "desc"],
+  references: ["name", "relation", "email", "phone"],
+};
+
+// Fields of an entry in a custom section (one the user names themselves).
+const CUSTOM_FIELDS = ["title", "subtitle", "from", "to", "desc"];
+
+export const ENTRY_SECTIONS = Object.keys(ENTRY_FIELDS);
+export const TAG_SECTIONS = ["skills", "achievements", "interests"];
+export const SECTION_IDS = [...ENTRY_SECTIONS, ...TAG_SECTIONS];
+
+// Everyone gets these. The optional ones join the editor only when added,
+// so a first resume isn't a wall of eleven tabs.
+export const CORE_SECTIONS = ["experience", "education", "skills", "projects", "certificates", "achievements"];
+export const OPTIONAL_SECTIONS = ["languages", "volunteering", "interests", "references"];
+
+export const CUSTOM_PREFIX = "custom-";
+export const isCustom = (id) => id.startsWith(CUSTOM_PREFIX);
+
+// The cover letter that goes with this resume. It reuses the resume's name,
+// contacts, mode and theme, so only the letter itself is stored here.
+export const LETTER_FIELDS = ["date", "recipient", "company", "address", "greeting", "body", "closing"];
+
+const INFO_FIELDS = [
+  "photourl", "name", "subtitle", "userdesc",
+  "email", "contact", "address", "github", "linkedin", "portfolio",
+];
+
+// [primary, accent]. Every accent stays readable (>= 3:1) against the white page,
+// because it colours the link icons and heading rules.
+export const DEFAULT_PALETTE = [
+  ["#34678c", "rgb(242, 100, 100)"],
+  ["#2b273f", "#2f9e44"],
+  ["#1f1d1a", "#8a7d12"],
+  ["#00797a", "#d9730d"],
+  ["#4658b2", "#4a8bb0"],
+  ["#264653", "#2a9d8f"],
+  ["#8f4f16", "#b9772d"],
+  ["#003049", "#d62828"],
+  ["#8c2f39", "#b23a48"],
+];
+
+export const PALETTE_NAMES = [
+  "Harbour", "Evergreen", "Ink & olive", "Lagoon", "Periwinkle",
+  "Slate teal", "Saddle", "Navy & red", "Claret",
+];
+
+export const DEFAULT_FONT = "Instrument Sans Variable";
+
+// The resume fonts on offer: all bundled or installed everywhere, so the PDF
+// looks like the preview. `value` is what theme.fontFamily stores.
+export const FONT_OPTIONS = [
+  { value: "Instrument Sans Variable", label: "Instrument Sans", note: "modern" },
+  { value: "IBM Plex Sans", label: "IBM Plex Sans", note: "technical" },
+  { value: "Source Serif 4 Variable", label: "Source Serif", note: "classic" },
+  { value: "Georgia", label: "Georgia", note: "traditional" },
+  { value: "Arial", label: "Arial", note: "plain" },
+];
+
+// Make "github.com/you" a real link instead of one relative to this app.
+export function normalizeUrl(value) {
+  // Browsers ignore tabs and line breaks inside a URL, so "java\nscript:" is "javascript:".
+  const v = value.replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  if (!v || /^[a-z][a-z\d+.-]*:/i.test(v)) return v;
+  return `https://${v.replace(/^\/+/, "")}`;
+}
+
+const fromKeys = (keys) => Object.fromEntries(keys.map((k) => [k, ""]));
+
+export const blankEntry = (section) => fromKeys(isCustom(section) ? CUSTOM_FIELDS : ENTRY_FIELDS[section]);
+
+export const newCustomSection = (id = `${CUSTOM_PREFIX}${Math.random().toString(36).slice(2, 8)}`) => ({
+  id,
+  title: "",
+  entries: [blankEntry(CUSTOM_PREFIX)],
+});
+
+// Page options from the Customize group. Each lists its allowed values; the
+// first is the default. "auto" means "whatever the audience mode does".
+export const PAGE_OPTIONS = {
+  size: ["medium", "small", "large"],
+  spacing: ["normal", "compact", "relaxed"],
+  margins: ["normal", "narrow", "wide"],
+  align: ["left", "center"],
+  photo: ["auto", "round", "square", "hidden"],
+  // The printed page's language (headings and fixed words); see i18n.js.
+  language: ["en", "de", "fr", "es", "pt", "nl", "it"],
+};
+
+const defaultTheme = () => ({
+  ...Object.fromEntries(Object.entries(PAGE_OPTIONS).map(([k, v]) => [k, v[0]])),
+  primary: DEFAULT_PALETTE[0][0],
+  secondary: DEFAULT_PALETTE[0][1],
+  fontFamily: DEFAULT_FONT,
+  activeIndex: 0,
+  palette: DEFAULT_PALETTE.map((pair) => [...pair]),
+});
+
+export function emptyResume() {
+  const resume = {
+    mode: DEFAULT_MODE,
+    info: fromKeys(INFO_FIELDS),
+    skills: [],
+    achievements: [],
+    interests: [],
+    theme: defaultTheme(),
+    // Per-resume arrangement. `order: null` follows the audience mode's order;
+    // hidden sections keep their content but leave the printed page.
+    // `added`: optional sections switched on for this resume.
+    sections: { order: null, hidden: [], added: [] },
+    custom: [],
+    letter: fromKeys(LETTER_FIELDS),
+  };
+  // Every entry section starts with one empty entry; users add more as needed.
+  for (const section of ENTRY_SECTIONS) resume[section] = [blankEntry(section)];
+  return resume;
+}
+
+const hasText = (obj) => Object.values(obj).some((v) => typeof v === "string" && v.trim() !== "");
+
+export const isLetterEmpty = (resume) => !hasText(resume.letter);
+
+export function isResumeEmpty(resume) {
+  if (hasText(resume.info)) return false;
+  if (TAG_SECTIONS.some((s) => resume[s].length > 0)) return false;
+  if (resume.custom.some((c) => c.title.trim() || c.entries.some(hasText))) return false;
+  return !ENTRY_SECTIONS.some((s) => resume[s].some(hasText));
+}
+
+// The entries of any entry section, built-in or custom.
+export function entriesOf(resume, section) {
+  if (!isCustom(section)) return resume[section];
+  return resume.custom.find((c) => c.id === section)?.entries ?? [];
+}
+
+// The sections this resume has in its editor: the core ones, the optional
+// ones it switched on, then its custom ones.
+export function availableSections(resume) {
+  const added = resume.sections?.added ?? [];
+  return [
+    ...CORE_SECTIONS,
+    ...OPTIONAL_SECTIONS.filter((id) => added.includes(id)),
+    ...(resume.custom ?? []).map((c) => c.id),
+  ];
+}
+
+// ---- normalisation: make any stored blob safe to render ----
+
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const str = (v) => (typeof v === "string" ? v : "");
+
+function normalizeEntries(section, raw, { dropBlank = false } = {}) {
+  // Each section keeps at least one (possibly blank) entry to type into.
+  const list = Array.isArray(raw) ? raw : [];
+  let entries = list.map((item) => {
+    const base = blankEntry(section);
+    if (isObject(item)) for (const k of Object.keys(base)) base[k] = str(item[k]);
+    return base;
+  });
+  // The old format always stored a fixed number of slots, mostly empty.
+  if (dropBlank) entries = entries.filter(hasText);
+  if (!entries.length) entries.push(blankEntry(section));
+  return entries;
+}
+
+function normalizeTheme(raw) {
+  const theme = defaultTheme();
+  if (!isObject(raw)) return theme;
+  for (const k of ["primary", "secondary", "fontFamily"]) if (str(raw[k])) theme[k] = raw[k];
+  for (const [k, allowed] of Object.entries(PAGE_OPTIONS)) if (allowed.includes(raw[k])) theme[k] = raw[k];
+  if (Number.isInteger(raw.activeIndex)) theme.activeIndex = raw.activeIndex;
+  if (Array.isArray(raw.palette) && raw.palette.length) {
+    const valid = raw.palette.filter((p) => Array.isArray(p) && p.length === 2).map((p) => p.map(String));
+    if (valid.length) theme.palette = valid;
+  }
+  return theme;
+}
+
+function normalizeCustom(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set();
+  return raw.filter(isObject).flatMap((item) => {
+    const id = str(item.id);
+    if (!isCustom(id) || seen.has(id)) return [];
+    seen.add(id);
+    return [{ id, title: str(item.title), entries: normalizeEntries(CUSTOM_PREFIX, item.entries) }];
+  });
+}
+
+// Needs the resume's custom sections, since their ids are valid too.
+function normalizeSections(raw, custom) {
+  const sections = { order: null, hidden: [], added: [] };
+  if (!isObject(raw)) return sections;
+  const known = [...SECTION_IDS, ...custom.map((c) => c.id)];
+  const valid = (list) => [...new Set(Array.isArray(list) ? list : [])].filter((id) => known.includes(id));
+  const order = valid(raw.order);
+  if (order.length) sections.order = [...order, ...known.filter((id) => !order.includes(id))];
+  sections.hidden = valid(raw.hidden);
+  sections.added = valid(raw.added).filter((id) => OPTIONAL_SECTIONS.includes(id));
+  return sections;
+}
+
+// The order this resume's sections print in: its own order if it has one,
+// else the mode's. Sections missing from that order go at the end.
+export function sectionOrder(resume, mode) {
+  const all = availableSections(resume);
+  const order = (resume.sections?.order ?? mode.order).filter((id) => all.includes(id));
+  return [...order, ...all.filter((id) => !order.includes(id))];
+}
+
+// The same, without the sections the user hid.
+export function visibleSections(resume, mode) {
+  const hidden = resume.sections?.hidden ?? [];
+  return sectionOrder(resume, mode).filter((id) => !hidden.includes(id));
+}
+
+function normalize(raw, { dropBlank = false } = {}) {
+  const resume = emptyResume();
+  if (!isObject(raw)) return resume;
+  if (typeof raw.mode === "string" && raw.mode in MODES) resume.mode = raw.mode;
+  if (isObject(raw.info)) for (const k of INFO_FIELDS) resume.info[k] = str(raw.info[k]);
+  for (const s of TAG_SECTIONS) {
+    resume[s] = Array.isArray(raw[s]) ? raw[s].filter((t) => typeof t === "string" && t) : [];
+  }
+  for (const s of ENTRY_SECTIONS) {
+    if (s in raw) resume[s] = normalizeEntries(s, raw[s], { dropBlank });
+  }
+  resume.theme = normalizeTheme(raw.theme);
+  if (isObject(raw.letter)) for (const k of LETTER_FIELDS) resume.letter[k] = str(raw.letter[k]);
+  resume.custom = normalizeCustom(raw.custom);
+  resume.sections = normalizeSections(raw.sections, resume.custom);
+  // An optional section with content (from a backup, say) is always in the editor.
+  for (const id of OPTIONAL_SECTIONS) {
+    const used = TAG_SECTIONS.includes(id) ? resume[id].length > 0 : resume[id].some(hasText);
+    if (used && !resume.sections.added.includes(id)) resume.sections.added.push(id);
+  }
+  return resume;
+}
+
+// ---- legacy format (one localStorage key per field, before v2) ----
+
+const LEGACY_KEYS = [
+  ...INFO_FIELDS, "skills", "list", "edu", "exp", "project", "certificate",
+  "themes", "theme_primary", "theme_secondary", "activeColor",
+];
+
+function parseJSON(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+export function migrateLegacyStorage(storage) {
+  if (!LEGACY_KEYS.some((k) => storage.getItem(k) !== null)) return null;
+  const get = (k) => storage.getItem(k);
+  const json = (k) => (get(k) === null ? undefined : parseJSON(get(k)));
+  const edu = json("edu");
+
+  return normalize(
+    {
+      info: Object.fromEntries(INFO_FIELDS.map((k) => [k, get(k)])),
+      skills: json("skills"),
+      achievements: json("list"),
+      experience: json("exp"),
+      education: isObject(edu) ? Object.values(edu) : undefined,
+      projects: json("project"),
+      certificates: json("certificate"),
+      theme: {
+        primary: get("theme_primary"),
+        secondary: get("theme_secondary"),
+        activeIndex: Number.parseInt(get("activeColor"), 10),
+        palette: json("themes"),
+      },
+    },
+    { dropBlank: true }
+  );
+}
+
+// ---- persistence ----
+
+// Each resume has its own key (see library.js). The first one keeps the
+// original key, so it is also the one the legacy format migrates into.
+
+// Make any parsed blob (a stored resume, an imported backup) safe to use.
+export const normalizeResume = (raw) => normalize(raw);
+
+export function loadResume(storage = window.localStorage, key = STORAGE_KEY) {
+  const stored = storage.getItem(key);
+  if (stored !== null) {
+    const parsed = parseJSON(stored);
+    if (parsed !== undefined) return normalize(parsed);
+  }
+  return (key === STORAGE_KEY && migrateLegacyStorage(storage)) || emptyResume();
+}
+
+// Returns false instead of throwing when storage is full or unavailable,
+// so a failed save never takes the editor down with it.
+export function saveResume(resume, storage = window.localStorage, key = STORAGE_KEY) {
+  try {
+    storage.setItem(key, JSON.stringify(resume));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearResume(storage = window.localStorage, key = STORAGE_KEY) {
+  storage.removeItem(key);
+  if (key === STORAGE_KEY) for (const k of LEGACY_KEYS) storage.removeItem(k);
+}

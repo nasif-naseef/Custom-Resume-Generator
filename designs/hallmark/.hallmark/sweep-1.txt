@@ -1,0 +1,9 @@
+render tier: 5 screenshots in /home/user/Custom-Resume-Generator/designs/hallmark/.hallmark/shots (1280x800, 1440x900, 1920x1080 folds; 1440 and 375 full pages)
+src/component/resumestyling.css
+  FAIL 20 :1 no Hallmark stamp on the first non-empty line of any CSS | fix: The stamp comment is line 1 of the CSS; only @charset may precede it
+src/styles/app.css
+  FAIL 39a :634 disabled via opacity alone on .entry-head .icon-btn:disabled | fix: Three disabled channels: fill, ink and cursor, plus the disabled attribute
+  FAIL 67 :727 .page-count: uppercase at 28px in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+sloplint: 3 FAIL, 0 WARN across 23 file(s) and 1 URL(s).
+kept: links 6/6, fields 24/24, handlers 41/41, headings 5/5; before 2 FAIL, 46 REFLEX, now 3 FAIL, 0 REFLEX
+compare: .hallmark/compare.html shows before and after side by side

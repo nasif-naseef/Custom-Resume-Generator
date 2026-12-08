@@ -1,0 +1,217 @@
+// These start a real browser and print real PDFs through the built app, the
+// way users get them. They need dist/ (npm run build:engine at the repo root)
+// and a Chromium-based browser (see lib/browser.js; SHORTLIST_CHROME works).
+import { afterAll, describe, expect, it } from "vitest";
+import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { chromium } from "playwright-core";
+import { readResumeFile } from "../lib/resume-file.js";
+import { pages, render } from "../lib/render.js";
+import { extractText, countPdfPages, listFonts } from "../lib/text.js";
+import { openInEditor } from "../lib/open.js";
+import { launchBrowser } from "../lib/browser.js";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+
+// The page width and the right edge of the furthest-right text on page 1, in PDF points.
+async function rightEdge(path) {
+  const doc = await getDocument({ data: new Uint8Array(readFileSync(path)), disableFontFace: true, verbosity: 0 }).promise;
+  try {
+    const page = await doc.getPage(1);
+    const { items } = await page.getTextContent();
+    const edge = Math.max(...items.filter((i) => i.str?.trim()).map((i) => i.transform[4] + i.width));
+    return { width: page.view[2], edge };
+  } finally {
+    await doc.destroy();
+  }
+}
+
+const seedPath = new URL("./fixtures/seed.json", import.meta.url).pathname;
+const { resume: seed } = await readResumeFile(seedPath);
+const dir = mkdtempSync(join(tmpdir(), "shortlist-test-"));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+// A resume long enough to need more than one page.
+const long = {
+  ...seed,
+  experience: Array.from({ length: 9 }, (_, i) => ({
+    ...seed.experience[i % 2],
+    company: `Company ${i + 1}`,
+    expdesc: "Shipped a feature used by thousands of people every day.\nCut costs by a third with a rewrite.\nMentored two engineers.",
+  })),
+};
+
+describe.each(["student", "professional", "developer"])("%s mode", (mode) => {
+  it("prints a one-page PDF whose page count matches the preview", async () => {
+    const out = join(dir, `${mode}.pdf`);
+    const result = await render({ ...seed, mode }, { out });
+    expect(result).toMatchObject({ pages: 1, previewPages: 1, match: true });
+    expect(statSync(out).size).toBeGreaterThan(5_000);
+    expect(await countPdfPages(out)).toBe(1);
+  });
+
+  it("keeps a word too long for its column inside the right margin", async () => {
+    const out = join(dir, `${mode}-long-word.pdf`);
+    const theme = { ...seed.theme, size: "large", margins: "wide", language: "de" };
+    const word = "Internationalisierungsverantwortlicherhackathongewinner";
+    await render({ ...seed, mode, theme, achievements: [`Winner, ${word}`], skills: [...seed.skills, word] }, { out });
+    const { width, edge } = await rightEdge(out);
+    // Wide margins are 76px = 57pt; allow a little for rounding.
+    expect(width - edge).toBeGreaterThan(50);
+  });
+
+  it("titles the PDF with the person's name, as the editor does", async () => {
+    const out = join(dir, `${mode}-title.pdf`);
+    await render({ ...seed, mode }, { out });
+    const doc = await getDocument({ data: new Uint8Array(readFileSync(out)), verbosity: 0 }).promise;
+    expect((await doc.getMetadata()).info.Title).toBe("Jane Doe");
+    await doc.destroy();
+  });
+
+  it("embeds the resume's own font, not a fallback", async () => {
+    const out = join(dir, `${mode}-font.pdf`);
+    await render({ ...seed, mode }, { out });
+    expect(await listFonts(out)).toContain("InstrumentSans-Regular");
+  });
+
+  it("matches the preview on a multi-page resume too", async () => {
+    const result = await render({ ...long, mode }, { out: join(dir, `${mode}-long.pdf`) });
+    expect(result.pages).toBeGreaterThan(1);
+    expect(result.match).toBe(true);
+  });
+});
+
+describe("pages", () => {
+  it("agrees with the printed PDF without writing one", async () => {
+    expect(await pages(seed)).toEqual({ pages: 1 });
+    expect((await pages(long)).pages).toBe((await render(long)).pages);
+  });
+});
+
+describe("text", () => {
+  it("gets the words back out of the PDF", async () => {
+    const out = join(dir, "text.pdf");
+    await render(seed, { out });
+    const { pages: text } = await extractText(out);
+    expect(text).toHaveLength(1);
+    expect(text[0]).toContain("Jane Doe");
+    expect(text[0]).toContain("Cut invoice failures by 40% with a new retry pipeline.");
+    expect(text[0]).toContain("jane@example.com");
+  });
+});
+
+describe("a very large resume", () => {
+  it.each(["student", "professional", "developer"])("keeps the preview's page count and every line in the %s layout", async (mode) => {
+    const experience = Array.from({ length: 150 }, (_, i) => ({
+      postname: `Role ${i}`,
+      company: `Company ${i}`,
+      from: "2010",
+      to: "2011",
+      expdesc: Array.from({ length: 6 }, (_, j) => `Bullet ${j} of role ${i} with enough words to wrap onto a second line.`).join("\n"),
+    }));
+    const out = join(dir, `large-${mode}.pdf`);
+    const result = await render({ ...seed, mode, experience }, { out });
+    expect(result.pages).toBeGreaterThan(10);
+    expect(result.match).toBe(true);
+    const text = (await extractText(out)).pages.join("\n");
+    expect(text).toContain("Role 149");
+    expect(text).toMatch(/•Bullet 5 of role 149/);
+  }, 60000);
+});
+
+describe("bullets in the text layer", () => {
+  it.each(["student", "professional", "developer"])("puts a real bullet before each bullet line in the %s layout", async (mode) => {
+    const resume = { ...seed, mode, experience: [{ postname: "Engineer", company: "Acme", from: "2020", to: "Present", expdesc: "First bullet that is long enough to wrap onto a second line when the column is narrow, as many real bullets do.\nSecond bullet." }] };
+    const out = join(dir, `bullets-${mode}.pdf`);
+    await render(resume, { out });
+    const text = (await extractText(out)).pages.join("\n");
+    expect(text).toMatch(/•First bullet/);
+    expect(text).toMatch(/•Second bullet\./);
+  });
+});
+
+describe("international text", () => {
+  // The parser reads the PDF's text layer: accented and non-Latin letters must
+  // come back as the same characters, not as pieces or boxes.
+  const names = ["Álvaro García-López", "Zoë Müller", "Łukasz Wójcik", "Søren Ångström", "Çağlar Şahin"];
+  it.each(["student", "professional", "developer"])("keeps accents intact in the %s layout", async (mode) => {
+    const resume = {
+      ...seed,
+      mode,
+      info: { ...seed.info, name: names[0], address: "São Paulo, Brasil", contact: "+34 612 345 678" },
+      experience: [{ postname: "Ingeniero de Software", company: "Universitat de Barcelona", from: "2020", to: "Present", expdesc: names.join(", ") }],
+    };
+    const out = join(dir, `intl-${mode}.pdf`);
+    await render(resume, { out });
+    const text = (await extractText(out)).pages.join("\n").normalize("NFC");
+    for (const phrase of [names[0], "São Paulo, Brasil", "Universitat de Barcelona", ...names]) expect(text).toContain(phrase);
+    expect(text).not.toMatch(/[\uFFFD\u25A1]/);
+  });
+});
+
+describe("cover letter", () => {
+  it("prints the letter, and refuses when there is none", async () => {
+    const withLetter = { ...seed, letter: { ...seed.letter, company: "Acme", greeting: "Dear team,", body: "I would like to apply.", closing: "Kind regards," } };
+    const out = join(dir, "letter.pdf");
+    const result = await render(withLetter, { out, doc: "letter" });
+    expect(result).toMatchObject({ pages: 1, match: true });
+    const { pages: text } = await extractText(out);
+    expect(text[0]).toContain("I would like to apply.");
+    expect(text[0]).not.toContain("EXPERIENCE");
+    await expect(render(seed, { doc: "letter" })).rejects.toThrow(/no cover letter/);
+  });
+});
+
+describe("open", () => {
+  it("serves the editor with the file imported once, as a new resume", async () => {
+    const server = await openInEditor(seedPath, { launch: false });
+    const browser = await launchBrowser();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await page.goto(server.url);
+      await expect.poll(() => page.locator('input[autocomplete="name"]').first().inputValue()).toBe("Jane Doe");
+      await page.reload();
+      const index = await page.evaluate(() => JSON.parse(localStorage.getItem("resumes:index")));
+      expect(index.items).toHaveLength(2); // the empty first resume and the imported one, not a second copy
+      expect(index.items[1].name).toBe("Jane Doe (imported)");
+    } finally {
+      await browser.close();
+      await server.close();
+    }
+  });
+
+  it("won't serve files outside the app", async () => {
+    const server = await openInEditor(seedPath, { launch: false });
+    try {
+      const response = await fetch(new URL("../../package.json", server.url).href.replace("/../..", "/%2e%2e/%2e%2e"));
+      expect([403, 404]).toContain(response.status);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("answers bad requests without going down, and only to its own host name", async () => {
+    const server = await openInEditor(seedPath, { launch: false });
+    const { request } = await import("node:http");
+    const get = (path, host) =>
+      new Promise((resolve, reject) => {
+        const { port } = new URL(server.url);
+        request({ host: "127.0.0.1", port, path, headers: host ? { host } : {} }, (res) => {
+          res.resume();
+          res.on("end", () => resolve(res.statusCode));
+        })
+          .on("error", reject)
+          .end();
+      });
+    try {
+      expect(await get("/%E0%A4%A")).toBe(400); // a broken %-escape used to crash the process
+      expect(await get("/index.html%00.png")).toBe(400);
+      expect(await get("/", "evil.example.com")).toBe(421); // DNS rebinding: wrong Host
+      expect(await get("/", "localhost:1")).toBe(421);
+      expect(await get("/")).toBe(200); // still up, and the real name works
+      expect((await fetch(server.url)).headers.get("x-content-type-options")).toBe("nosniff");
+    } finally {
+      await server.close();
+    }
+  });
+});

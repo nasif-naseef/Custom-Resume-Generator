@@ -1,0 +1,34 @@
+// Finds a Chromium-based browser to print with. In order:
+//   1. SHORTLIST_CHROME: a path to a Chrome/Chromium/Edge executable
+//   2. the browser Playwright downloads (`npx playwright install chromium`)
+//   3. an installed Google Chrome, then Microsoft Edge
+// No browser is bundled, so installing the package stays small.
+import { chromium } from "playwright-core";
+
+export class NoBrowserError extends Error {}
+
+export async function launchBrowser() {
+  const tried = [];
+  const attempts = [];
+  if (process.env.SHORTLIST_CHROME) attempts.push(["SHORTLIST_CHROME", { executablePath: process.env.SHORTLIST_CHROME }]);
+  attempts.push(["Playwright's Chromium", {}], ["Google Chrome", { channel: "chrome" }], ["Microsoft Edge", { channel: "msedge" }]);
+  for (const [label, options] of attempts) {
+    try {
+      const browser = await chromium.launch({ headless: true, ...options });
+      browser.source = label; // which of the attempts worked, for `doctor`
+      return browser;
+    } catch (error) {
+      tried.push(`${label}: ${error.message.split("\n")[0]}`);
+    }
+  }
+  throw new NoBrowserError(
+    [
+      "No Chromium-based browser found to print with. Fix it with one of:",
+      "  - install Google Chrome or Microsoft Edge",
+      "  - run: npx playwright install chromium",
+      "  - set SHORTLIST_CHROME to the path of a Chrome or Chromium executable",
+      "Tried:",
+      ...tried.map((t) => `  ${t}`),
+    ].join("\n")
+  );
+}

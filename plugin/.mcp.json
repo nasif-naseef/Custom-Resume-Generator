@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "shortlist": {
+      "command": "npx",
+      "args": ["-y", "shortlist-resume@^0.1.0", "mcp"]
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+ "url": "http://127.0.0.1:4303/",
+ "views": {
+  "desktop": {
+   "width": 1440,
+   "height": 900,
+   "navH": 0,
+   "scrollHeight": 900,
+   "screens": 1,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "div",
+     "id": "",
+     "cls": "intro",
+     "top": 64,
+     "h": 131,
+     "hScreens": 0.15,
+     "offGrid": 131,
+     "tiles": [
+      {
+       "file": "desktop-sec-01-a.jpg",
+       "scrollY": 0,
+       "cutTop": 64,
+       "height": 131
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "tag": "div",
+     "id": "",
+     "cls": "modes",
+     "top": 64,
+     "h": 131,
+     "hScreens": 0.15,
+     "offGrid": 131,
+     "tiles": [
+      {
+       "file": "desktop-sec-02-a.jpg",
+       "scrollY": 0,
+       "cutTop": 64,
+       "height": 131
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "tag": "div",
+     "id": "",
+     "cls": "editor",
+     "top": 195,
+     "h": 705,
+     "hScreens": 0.78,
+     "offGrid": 705,
+     "tiles": [
+      {
+       "file": "desktop-sec-03-a.jpg",
+       "scrollY": 0,
+       "cutTop": 195,
+       "height": 705
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "tag": "section",
+     "id": "",
+     "cls": "preview-pane",
+     "top": 195,
+     "h": 705,
+     "hScreens": 0.78,
+     "offGrid": 705,
+     "tiles": [
+      {
+       "file": "desktop-sec-04-a.jpg",
+       "scrollY": 0,
+       "cutTop": 195,
+       "height": 705
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  },
+  "mobile": {
+   "width": 390,
+   "height": 844,
+   "navH": 0,
+   "scrollHeight": 1634,
+   "screens": 1.94,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "div",
+     "id": "",
+     "cls": "intro",
+     "top": 56,
+     "h": 67,
+     "hScreens": 0.08,
+     "offGrid": 67,
+     "tiles": [
+      {
+       "file": "mobile-sec-01-a.jpg",
+       "scrollY": 56
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "tag": "div",
+     "id": "",
+     "cls": "modes",
+     "top": 123,
+     "h": 125,
+     "hScreens": 0.15,
+     "offGrid": 125,
+     "tiles": [
+      {
+       "file": "mobile-sec-02-a.jpg",
+       "scrollY": 123
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "tag": "div",
+     "id": "",
+     "cls": "editor",
+     "top": 249,
+     "h": 1386,
+     "hScreens": 1.64,
+     "offGrid": 542,
+     "tiles": [
+      {
+       "file": "mobile-sec-03-a.jpg",
+       "scrollY": 249
+      },
+      {
+       "file": "mobile-sec-03-b.jpg",
+       "scrollY": 790
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "tag": "div",
+     "id": "",
+     "cls": "view-switch",
+     "top": 776,
+     "h": 52,
+     "hScreens": 0.06,
+     "offGrid": 52,
+     "tiles": [
+      {
+       "file": "mobile-sec-04-a.jpg",
+       "scrollY": 776
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-12-06T11:28:58.492Z"
+}

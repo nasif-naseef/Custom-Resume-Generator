@@ -1,0 +1,205 @@
+import { describe, test, expect, beforeEach } from "vitest";
+import {
+  STORAGE_KEY,
+  emptyResume,
+  blankEntry,
+  isResumeEmpty,
+  loadResume,
+  saveResume,
+  clearResume,
+  migrateLegacyStorage,
+  normalizeUrl,
+} from "./model";
+
+beforeEach(() => localStorage.clear());
+
+describe("emptyResume", () => {
+  test("starts each entry section with one empty entry", () => {
+    const r = emptyResume();
+    expect(r.experience).toHaveLength(1);
+    expect(r.education).toHaveLength(1);
+    expect(r.projects).toHaveLength(1);
+    expect(r.certificates).toHaveLength(1);
+    expect(r.skills).toEqual([]);
+    expect(r.achievements).toEqual([]);
+  });
+
+  test("returns fresh objects each call", () => {
+    const a = emptyResume();
+    const b = emptyResume();
+    a.experience[0].company = "x";
+    expect(b.experience[0].company).toBe("");
+  });
+
+  test("defaults to professional mode, and keeps a valid stored mode", () => {
+    expect(emptyResume().mode).toBe("professional");
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: "student" }));
+    expect(loadResume().mode).toBe("student");
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: "astronaut" }));
+    expect(loadResume().mode).toBe("professional");
+  });
+
+  test("has the default theme", () => {
+    expect(emptyResume().theme).toMatchObject({
+      primary: "#161616",
+      secondary: "#8a8a85",
+      fontFamily: "Geist Variable",
+      activeIndex: 0,
+    });
+    expect(emptyResume().theme.palette.length).toBeGreaterThan(0);
+  });
+});
+
+describe("isResumeEmpty", () => {
+  test("is true for a new resume", () => {
+    expect(isResumeEmpty(emptyResume())).toBe(true);
+  });
+
+  test.each([
+    ["info", (r) => (r.info.name = "Jane")],
+    ["skills", (r) => r.skills.push("JS")],
+    ["achievements", (r) => r.achievements.push("Won")],
+    ["experience", (r) => (r.experience[0].company = "Acme")],
+    ["education", (r) => (r.education[0].school = "MIT")],
+    ["projects", (r) => (r.projects[0].desc = "x")],
+    // The old code checked projects twice and never certificates.
+    ["certificates", (r) => (r.certificates[0].certified = "AWS")],
+  ])("is false when %s has content", (_, fill) => {
+    const r = emptyResume();
+    fill(r);
+    expect(isResumeEmpty(r)).toBe(false);
+  });
+
+  test("ignores theme changes", () => {
+    const r = emptyResume();
+    r.theme.primary = "red";
+    expect(isResumeEmpty(r)).toBe(true);
+  });
+});
+
+describe("normalizeUrl", () => {
+  test.each([
+    ["github.com/jane", "https://github.com/jane"],
+    ["  https://x.dev ", "https://x.dev"],
+    ["mailto:a@b.c", "mailto:a@b.c"],
+    ["", ""],
+  ])("%s -> %s", (input, out) => expect(normalizeUrl(input)).toBe(out));
+});
+
+describe("save / load", () => {
+  test("saveResume reports failure instead of throwing", () => {
+    const full = { setItem: () => { throw new Error("QuotaExceededError"); } };
+    expect(saveResume(emptyResume(), full)).toBe(false);
+    expect(saveResume(emptyResume())).toBe(true);
+  });
+
+  test("round-trips through localStorage", () => {
+    const r = emptyResume();
+    r.info.name = "Jane";
+    r.projects[0].name = "App";
+    r.theme.fontFamily = "Georgia";
+    saveResume(r);
+    expect(loadResume()).toEqual(r);
+  });
+
+  test("returns an empty resume when nothing is stored", () => {
+    expect(loadResume()).toEqual(emptyResume());
+  });
+
+  test("returns an empty resume when stored JSON is corrupt", () => {
+    localStorage.setItem(STORAGE_KEY, "{not json");
+    expect(loadResume()).toEqual(emptyResume());
+  });
+
+  test("fills in fields missing from stored data", () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ info: { name: "Jane" }, projects: [{ name: "A" }] })
+    );
+    const r = loadResume();
+    expect(r.info.name).toBe("Jane");
+    expect(r.info.email).toBe("");
+    expect(r.projects).toEqual([{ ...blankEntry("projects"), name: "A" }]);
+    expect(r.experience).toHaveLength(1);
+    expect(r.theme.primary).toBe("#161616");
+  });
+
+  test("clearResume removes new and legacy keys", () => {
+    saveResume(emptyResume());
+    localStorage.setItem("name", "Old");
+    localStorage.setItem("exp", "[]");
+    clearResume();
+    expect(localStorage.length).toBe(0);
+  });
+});
+
+describe("migrateLegacyStorage", () => {
+  const exp = (postname) => ({ postname, company: "", from: "", to: "", expdesc: "" });
+
+  test("returns null when there is no legacy data", () => {
+    expect(migrateLegacyStorage(localStorage)).toBeNull();
+  });
+
+  test("converts the old per-field keys", () => {
+    localStorage.setItem("name", "Jane");
+    localStorage.setItem("email", "j@x.com");
+    localStorage.setItem("skills", JSON.stringify(["JS"]));
+    localStorage.setItem("list", JSON.stringify(["Won"]));
+    localStorage.setItem(
+      "edu",
+      JSON.stringify({
+        edu_1: { school: "MIT", course: "CS", from: "1", to: "2", ach: "" },
+        edu_2: { school: "Yale", course: "", from: "", to: "", ach: "" },
+      })
+    );
+    localStorage.setItem("exp", JSON.stringify([exp("Dev"), exp(""), exp(""), exp(""), exp(""), exp("")]));
+    localStorage.setItem(
+      "certificate",
+      JSON.stringify([{ name: "AWS", link: "", certified: "Amazon", desc: "" }])
+    );
+    localStorage.setItem("themes", JSON.stringify([["#000", "#fff"]]));
+    localStorage.setItem("theme_primary", "#000");
+    localStorage.setItem("theme_secondary", "#fff");
+    localStorage.setItem("activeColor", "3");
+
+    const r = migrateLegacyStorage(localStorage);
+    expect(r.info.name).toBe("Jane");
+    expect(r.info.email).toBe("j@x.com");
+    expect(r.skills).toEqual(["JS"]);
+    expect(r.achievements).toEqual(["Won"]);
+    expect(r.education.map((e) => e.school)).toEqual(["MIT", "Yale"]);
+    // The old fixed slots were mostly blank; only filled entries are kept.
+    expect(r.experience).toEqual([{ ...exp("Dev") }]);
+    expect(r.certificates).toHaveLength(1);
+    expect(r.certificates[0].certified).toBe("Amazon");
+    // A section with nothing filled still gets one empty entry to edit.
+    expect(r.projects).toEqual([blankEntry("projects")]);
+    expect(r.theme).toMatchObject({
+      primary: "#000",
+      secondary: "#fff",
+      activeIndex: 3,
+      palette: [["#000", "#fff"]],
+    });
+  });
+
+  test("survives corrupt legacy JSON", () => {
+    localStorage.setItem("name", "Jane");
+    localStorage.setItem("skills", "oops");
+    const r = migrateLegacyStorage(localStorage);
+    expect(r.info.name).toBe("Jane");
+    expect(r.skills).toEqual([]);
+  });
+
+  test("loadResume falls back to legacy data", () => {
+    localStorage.setItem("name", "Jane");
+    expect(loadResume().info.name).toBe("Jane");
+  });
+
+  test("new-format data wins over legacy keys", () => {
+    localStorage.setItem("name", "Old");
+    const r = emptyResume();
+    r.info.name = "New";
+    saveResume(r);
+    expect(loadResume().info.name).toBe("New");
+  });
+});

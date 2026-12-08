@@ -1,0 +1,297 @@
+/* The printable resume. Theme colours arrive as --r-primary / --r-secondary.
+   Sizes are in px so screen and print match.
+
+   Soft and friendly, but still a document a recruiter or an applicant-tracking
+   system reads without trouble. Each audience mode has its own layout:
+     student       a soft tinted header card, then education and projects first
+     professional  one plain column with ruled headings; contacts as one line (ATS-friendly)
+     developer     two columns, the side column on a tinted rounded panel, GitHub first */
+:root {
+  /* Resume document tokens: fixed ink on white paper, independent of the app theme. */
+  --r-ink: #1c1d1f;
+  --r-ink-2: #45474c;
+  --r-ink-3: #6b6e74;
+  --r-line: #e6e7ea;
+  --r-page: #ffffff;
+}
+
+.resume {
+  --r-tint: color-mix(in srgb, var(--r-primary) 6%, var(--r-page));
+  --r-tint-2: color-mix(in srgb, var(--r-secondary) 12%, var(--r-page));
+  padding: 48px 52px;
+  color: var(--r-ink);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+/* Header */
+.r-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.r-photo {
+  width: 84px;
+  height: 84px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--r-page), 0 0 0 5px var(--r-tint-2);
+}
+.r-name {
+  font-size: 31px;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--r-primary);
+}
+.r-role {
+  margin-top: 5px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--r-ink-2);
+}
+.r-summary {
+  margin-top: 12px;
+  color: var(--r-ink-2);
+  white-space: pre-line;
+}
+
+/* Contacts: soft rounded chips */
+.r-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+  list-style: none;
+}
+.r-contacts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: var(--r-tint);
+  color: var(--r-ink-2);
+  font-size: 12px;
+  text-decoration: none;
+}
+.r-contacts svg {
+  width: 13px;
+  height: 13px;
+  color: var(--r-primary);
+}
+
+/* Body */
+.r-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+.resume[data-layout="two-column"] .r-body {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 28px;
+}
+.r-col {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Headings: the title, a soft rounded marker before it and a hairline after it. */
+.r-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  color: var(--r-primary);
+}
+.r-heading::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--r-secondary);
+}
+.r-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--r-line);
+}
+
+.r-items {
+  display: grid;
+  gap: 12px;
+}
+.r-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.r-item-title {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.r-link {
+  display: inline-flex;
+  color: var(--r-secondary);
+}
+.r-link svg {
+  width: 13px;
+  height: 13px;
+}
+.r-dates {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--r-tint);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--r-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.r-org {
+  font-weight: 500;
+  color: var(--r-ink-2);
+}
+.r-meta {
+  font-size: 12px;
+  color: var(--r-ink-3);
+}
+.r-meta span {
+  color: var(--r-ink-2);
+}
+.r-desc {
+  margin-top: 3px;
+  color: var(--r-ink-2);
+  white-space: pre-line;
+}
+
+.r-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+.r-skill {
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--r-ink);
+  background: var(--r-tint-2);
+}
+
+.r-bullets,
+.r-achievements {
+  display: grid;
+  gap: 3px;
+  margin-top: 4px;
+  padding-left: 0;
+  list-style: none;
+  color: var(--r-ink-2);
+}
+.r-achievements {
+  gap: 6px;
+  margin-top: 0;
+}
+.r-bullets li,
+.r-achievements li {
+  position: relative;
+  padding-left: 16px;
+}
+/* Round, soft bullets in the accent colour. */
+.r-bullets li::before,
+.r-achievements li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--r-secondary);
+}
+
+/* ---- Student: a soft header card, so a short first resume still looks finished ---- */
+.resume--student > header {
+  margin: -8px -12px 0;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: var(--r-tint);
+}
+.resume--student .r-contacts {
+  margin-top: 16px;
+}
+.resume--student .r-contacts a {
+  background: var(--r-page);
+}
+
+/* ---- Professional: one plain column; contacts as a single line ATS parsers read ---- */
+.resume--professional .r-contacts {
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--r-line);
+  border-bottom: 1px solid var(--r-line);
+}
+.resume--professional .r-contacts a {
+  padding: 0;
+  background: none;
+}
+.resume--professional .r-dates {
+  padding: 0;
+  background: none;
+  font-weight: 400;
+  color: var(--r-ink-3);
+}
+
+/* ---- Developer: two columns, the side column on a tinted rounded panel ---- */
+.resume--developer .r-body > .r-col + .r-col {
+  padding: 20px 18px;
+  border-radius: 16px;
+  background: var(--r-tint);
+}
+.resume--developer .r-col + .r-col .r-heading::after {
+  background: color-mix(in srgb, var(--r-primary) 14%, var(--r-page));
+}
+.resume--developer .r-col + .r-col .r-skill {
+  background: var(--r-page);
+}
+.resume--developer .r-contacts .is-lead a {
+  background: var(--r-primary);
+  color: var(--r-page);
+}
+.resume--developer .r-contacts .is-lead svg {
+  color: currentColor;
+}
+
+/* Pages get a 12mm top and bottom margin from @page; together with the 3px
+   here the first line sits where it does on screen (48px). Horizontal padding
+   matches the screen exactly so lines wrap the same way. */
+@media print {
+  .resume {
+    padding: 3px 52px 0;
+  }
+  .r-items > article,
+  .r-bullets li,
+  .r-achievements li,
+  .r-header {
+    break-inside: avoid;
+  }
+  .r-heading {
+    break-after: avoid;
+  }
+}

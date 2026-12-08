@@ -1,0 +1,61 @@
+# Shortlist
+
+Shortlist (formerly Custom Resume Generator; the GitHub repo still has the old name) is a local-first resume builder. React 19 and Vite 8. It edits a resume next to a live A4/Letter preview, then prints it to PDF through the browser. There is no server, account or AI call in the app. Everything lives in `localStorage`.
+
+## Commands
+
+- `npm run dev`: start the dev server.
+- `npm test`: Vitest with jsdom and Testing Library. **Run it after every change.**
+- `npm run build`: writes `build/` (gitignored). Two pages: the app (`app/index.html`) and the landing page (`app/welcome/index.html`).
+- `npm run test:engine`: builds the app into `engine/dist` and runs the engine's tests (they print real PDFs, so they need Chrome/Chromium, or `SHORTLIST_CHROME=/path/to/chrome`).
+- `claude plugin validate --strict . && claude plugin validate --strict plugin`: checks the marketplace and the plugin. Run it after touching either.
+- `plugin/evals/`: behaviour tests for the skills (`claude plugin eval`); see its README for the command. They cost money: run them when you change a skill, not on every change. CI (`.github/workflows/ci.yml`) runs the app and engine tests and checks the packaging for Claude, Codex and Gemini; the evals workflow is manual.
+- `npm run sync:skills`: copies `plugin/skills/` to `skills/` after you change a skill. `npm run check:skills` fails if the copy is stale. `npm run sync:mocks` regenerates the evals' MCP mocks from the engine (after `npm run build:engine`).
+- `npm run deploy`: publishes `build/` to GitHub Pages. Only when asked.
+
+## Where things are
+
+The web app is in `app/` (Vite's `root`; `vite.config.js` and `package.json` stay at the repo root). The Claude plugin is in `plugin/` (`plugin/.claude-plugin/plugin.json`, then `skills/`, `agents/`). Only what the plugin needs at run time goes there, because that folder is what users install. The marketplace file is `.claude-plugin/marketplace.json` at the repo root.
+
+Other agents use the same plugin:
+- Codex: `plugin/.codex-plugin/plugin.json` and the marketplace `.agents/plugins/marketplace.json`.
+- Gemini CLI: the extension is the repo root (`gemini-extension.json`; its context file is `SHORTLIST.md`).
+- Gemini and `npx skills` read `skills/` at the root. That folder is generated: edit `plugin/skills/`, never `skills/`.
+- This file is the guide for every agent; `CLAUDE.md` and `GEMINI.md` import it.
+
+- `app/src/resume/`: the data layer, plain JS, unit-tested next to each file.
+  - `model.js`: the resume shape.
+    - `emptyResume`, `normalizeResume`: every load goes through `normalize`, which drops bad input.
+    - Section ids: `ENTRY_SECTIONS`, `TAG_SECTIONS`, `CORE_SECTIONS`, `OPTIONAL_SECTIONS`. Custom sections use the `custom-` prefix.
+    - `PAGE_OPTIONS`, `sectionOrder`, `visibleSections`.
+  - `useResume.js`: the editing hook. All edits go through it, and storage writes happen *outside* state updaters, because StrictMode runs updaters twice.
+  - `library.js`: multiple resumes and the backup file format (`backupFile`, `parseBackup`, `importResume`).
+  - `modes.js`: the three audience modes, `student`, `professional` and `developer`. Each sets the layout and the default section order.
+  - `jobs.js`: the applications tracker. `i18n.js`: headings for the page languages. `inline.jsx`: `**bold**`, `*italic*` and link formatting, with safe hrefs.
+- `engine/`: the npm package `shortlist-resume` (CLI, MCP server and library): `validate`, `pages`, `render`, `text`, `open`, `format`, `example`, `ats-check`, `compare`, `mcp`, `doctor`. `lib/format.js` builds the file-format guide from the app's model and the editor's labels (`sections.js`); `examples/` holds one example file per mode. It renders by loading the built app in headless Chromium and printing it, so it never reimplements layout. `dist/` (gitignored) holds the app's model bundled for Node and the editor build: run `npm run build:engine` after changing the app.
+- `app/src/component/`: the UI.
+  - `editor/`: forms. Section configs live in `sections.js`.
+  - `preview/`: the printed page (`ResumePreview`, `CoverLetter`, `Paper`).
+  - `Homepage.jsx`: the workspace, with the Resume, Cover letter and Applications views.
+- `app/src/styles/app.css`: app chrome. `app/src/component/resumestyling.css`: the printed page.
+- `app/welcome/`: the landing page. `designs/`: four frozen redesign experiments, not the live app.
+- `docs/plans/`: dated plans with decision logs. The current direction is `2026-12-07-plugin-brainstorm.md`, which turns this into a plugin for Claude and other agents.
+- `PRODUCT.md`, `DESIGN.md`: product context and the design system. Read them before UI work.
+
+## Contracts: don't break these
+
+- **Storage keys:**
+  - The first resume is `resume:v2`. Others are `resume:v2:<id>`, listed in `resumes:index` = `{active, items: [{id, name}]}`. The first resume's id is `"main"`.
+  - Applications are under `jobs:v1`.
+  - Changing a key loses users' data, so add a migration instead (see `migrateLegacyStorage`).
+- **Backup file:** `{format: "shortlist", version: 1, exportedAt, name, resume}`. The old id `"custom-resume-generator"` must keep importing (`LEGACY_BACKUP_FORMATS`). Importing always creates a new resume and never overwrites one.
+- **CLI hand-off:** `shortlist-resume open` serves the app with `window.__SHORTLIST_IMPORT__ = {id, text}`. `consumeHandoff` in `library.js` imports it once per id, as a new resume.
+- **The preview is the PDF.** Page count in the preview must match the printed PDF. After any change to `resumestyling.css` or `preview/`, check a printed PDF in all three modes, not just the tests.
+
+## Conventions
+
+- Plain JavaScript with JSX, no TypeScript. Small modules, and a test beside each data module.
+- jsdom doesn't open popovers. In tests, query with `{ hidden: true }` or use `fireEvent`.
+- There's no Prettier config. If you format, use `--print-width 130` and only on files you touched.
+- UI copy is plain and short. Accessibility matters: labels, focus order, `aria-*`. Check new UI at 1440px and 390px widths.
+- Record decisions and their reasons in the relevant `docs/plans/` file.

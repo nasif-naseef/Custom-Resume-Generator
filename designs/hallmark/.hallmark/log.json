@@ -1,0 +1,30 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brutal",
+  "axes": "light/grotesk-heavy/chromatic-yellow",
+  "hero": "none (app scope)",
+  "nav": "masthead top bar, actions as ruled cells",
+  "footer": "none (app scope)",
+  "imagery": "the live A4 sheet (the product renders itself)",
+  "photos": [],
+  "entry": "none",
+  "fingerprint": "app screen / masthead / mode band of three word cells / numbered index column / form / ruled sheet well",
+  "sections": [
+   "masthead",
+   "mode band",
+   "section index",
+   "form",
+   "sheet"
+  ],
+  "signature": "the mode band: three 900-weight word cells that re-lay the A4 sheet",
+  "waived": [],
+  "prompt": "a brutalist resume builder tool: write a resume beside a live A4 page, switch student/professional/developer, print or save as PDF",
+  "draw": "132d16",
+  "deal": "brutalist-resume-builder-tool-1355·8f05c93d·2026-12-06·r0",
+  "date": "2026-12-06"
+ }
+]

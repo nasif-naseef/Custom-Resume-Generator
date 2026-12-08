@@ -1,0 +1,218 @@
+// The MCP server: the engine's operations as tools, for any MCP client
+// (Claude Code and Desktop, Codex, Gemini CLI, Cursor, ...). Run it with
+// `shortlist-resume mcp` (stdio). Relative paths resolve against the server's
+// working directory, which clients set to the project folder.
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { resolve } from "node:path";
+import { z } from "zod";
+import { formatGuide } from "./format.js";
+import { exampleText, EXAMPLE_MODES } from "./examples.js";
+import { changes, parseResumeText, readResumeFile } from "./resume-file.js";
+import { pages, render } from "./render.js";
+import { fit, fitFile } from "./fit.js";
+import { matchAd } from "./match.js";
+import { extractText } from "./text.js";
+import { openInEditor } from "./open.js";
+import { atsCheck } from "./ats.js";
+import { compareContent, contentOf, readContent } from "./compare.js";
+
+const source = {
+  path: z.string().optional().describe("Path to a resume file (Shortlist backup, bare resume JSON, or JSON Resume). Relative to the project folder."),
+  resume: z.record(z.any()).optional().describe("The resume (or backup) object itself, instead of a path."),
+};
+
+async function load({ path, resume }, cwd) {
+  if (path && resume) throw new Error("Give either path or resume, not both.");
+  if (path) return readResumeFile(resolve(cwd, path));
+  if (resume) return parseResumeText(JSON.stringify(resume));
+  throw new Error("Give a path to a resume file, or the resume object.");
+}
+
+const ok = (data) => ({ content: [{ type: "text", text: typeof data === "string" ? data : JSON.stringify(data, null, 2) }] });
+const fail = (error) => ({ content: [{ type: "text", text: error.message }], isError: true });
+const tool = (fn) => async (args) => {
+  try {
+    return ok(await fn(args));
+  } catch (error) {
+    return fail(error);
+  }
+};
+
+export function createMcpServer({ version = "0.0.0", cwd = process.cwd() } = {}) {
+  const server = new McpServer({ name: "shortlist", version });
+  const editors = []; // `open_editor` servers, closed with the MCP server
+
+  server.registerTool(
+    "resume_format",
+    {
+      title: "Resume file format",
+      description: "The Shortlist resume file format: every field, what it means, and the allowed values. Read it before writing or editing a resume file.",
+      annotations: { readOnlyHint: true },
+    },
+    tool(async () => formatGuide())
+  );
+
+  server.registerTool(
+    "example_resume",
+    {
+      title: "Example resume",
+      description: "A complete example resume file for an audience mode, to copy the structure from.",
+      inputSchema: { mode: z.enum(EXAMPLE_MODES).default("professional") },
+      annotations: { readOnlyHint: true },
+    },
+    tool(async ({ mode }) => exampleText(mode))
+  );
+
+  server.registerTool(
+    "validate_resume",
+    {
+      title: "Validate a resume",
+      description: "Checks a resume file and lists every value the Shortlist app would drop or change (unknown fields, wrong types, unknown options). Run after every edit.",
+      inputSchema: source,
+      annotations: { readOnlyHint: true },
+    },
+    tool(async (args) => {
+      const { resume, raw, name, format } = await load(args, cwd);
+      return { ok: true, format, name, person: resume.info.name, mode: resume.mode, changes: changes(raw, resume) };
+    })
+  );
+
+  server.registerTool(
+    "count_pages",
+    {
+      title: "Count pages",
+      description: "How many A4 pages the resume (or its cover letter) prints on, exactly as the Shortlist editor's preview shows it. Use it to check length before rendering.",
+      inputSchema: { ...source, letter: z.boolean().default(false).describe("Count the cover letter instead of the resume.") },
+      annotations: { readOnlyHint: true },
+    },
+    tool(async ({ letter, ...args }) => {
+      const { resume } = await load(args, cwd);
+      return pages(resume, { doc: letter ? "letter" : "resume" });
+    })
+  );
+
+  server.registerTool(
+    "fit_to_pages",
+    {
+      title: "Fit to a page target",
+      description:
+        "Fits the resume to a page target by tightening page options only, never the words: line spacing, then side margins, then text size, one notch at a time, counting pages as the editor's preview does. Returns the options to set (theme) and what each step gave. If even the tightest settings don't fit, nothing is changed and fits is false: cut words or sections then. Default target: one page for students, two for the others. With apply and a path, writes the options into that file (only when it fits).",
+      inputSchema: {
+        ...source,
+        pages: z.number().int().min(1).optional().describe("Target page count. Default: the mode's norm."),
+        apply: z.boolean().default(false).describe("Write the new page options into the file at path. Needs path."),
+      },
+    },
+    tool(async ({ pages: target, apply, ...args }) => {
+      if (apply && !args.path) throw new Error("apply needs a path to write to.");
+      if (apply) return fitFile(resolve(cwd, args.path), { pages: target, out: resolve(cwd, args.path) });
+      const { resume } = await load(args, cwd);
+      return fit(resume, { pages: target });
+    })
+  );
+
+  server.registerTool(
+    "render_pdf",
+    {
+      title: "Render the PDF",
+      description:
+        "Prints the resume (or cover letter) to a PDF through the Shortlist app, so it matches the editor's preview. Returns the page count and whether the preview agrees.",
+      inputSchema: {
+        ...source,
+        out: z.string().describe("Where to write the PDF, e.g. cv.pdf. Relative to the project folder."),
+        letter: z.boolean().default(false).describe("Render the cover letter instead of the resume."),
+      },
+    },
+    tool(async ({ out, letter, ...args }) => {
+      const { resume } = await load(args, cwd);
+      const result = await render(resume, { out: resolve(cwd, out), doc: letter ? "letter" : "resume" });
+      return { ...result, out };
+    })
+  );
+
+  server.registerTool(
+    "pdf_text",
+    {
+      title: "Extract PDF text",
+      description: "The text of a PDF in reading order, one string per page: what an applicant tracking system's parser reads. Use it to check that nothing got lost or scrambled.",
+      inputSchema: { path: z.string().describe("Path to the PDF. Relative to the project folder.") },
+      annotations: { readOnlyHint: true },
+    },
+    tool(async ({ path }) => extractText(resolve(cwd, path)))
+  );
+
+  server.registerTool(
+    "ats_check",
+    {
+      title: "ATS check",
+      description:
+        "Prints the resume and checks what an applicant tracking system's parser would read: contact details, headings as words, every line present, reading order, length, fonts, and optional job-ad keywords. Each check passes, warns or fails, with a fix.",
+      inputSchema: { ...source, keywords: z.array(z.string()).default([]).describe("Keywords from the job ad to look for, in its own words.") },
+      annotations: { readOnlyHint: true },
+    },
+    tool(async ({ keywords, ...args }) => {
+      const { resume } = await load(args, cwd);
+      return atsCheck(resume, { keywords });
+    })
+  );
+
+  server.registerTool(
+    "match_job_ad",
+    {
+      title: "Match a job ad",
+      description:
+        "Lists the names (tools, technologies, acronyms) and repeated words in a job ad, and whether the resume has each one. Use it to see what a tailored resume still lacks. A missing term is advice, not an error: add it only where it is true of the person's work.",
+      inputSchema: { ...source, ad: z.string().describe("The job ad's text.") },
+      annotations: { readOnlyHint: true },
+    },
+    tool(async ({ ad, ...args }) => {
+      const { resume } = await load(args, cwd);
+      return matchAd(resume, ad);
+    })
+  );
+
+  server.registerTool(
+    "compare_resumes",
+    {
+      title: "Compare two versions",
+      description:
+        "Compares a source with a target and lists source lines the target doesn't cover, plus numbers and names that appear only in the target. Use it after importing an old CV (source: its PDF or text file; target: the new resume.json) and after tailoring (source: the master; target: the copy), and check every item it lists with the user.",
+      inputSchema: {
+        source: z.string().optional().describe("Path to the source: a PDF, a text or Markdown file, or a resume file. Relative to the project folder."),
+        sourceText: z.string().optional().describe("The source as plain text, instead of a path (for example a Word document you have read)."),
+        target: z.string().optional().describe("Path to the target resume file. Relative to the project folder."),
+        targetResume: z.record(z.any()).optional().describe("The target resume (or backup) object itself, instead of a path."),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    tool(async ({ source: s, sourceText, target, targetResume }) => {
+      if (!s === !sourceText) throw new Error("Give either source (a path) or sourceText.");
+      if (!target === !targetResume) throw new Error("Give either target (a path) or targetResume.");
+      const from = s ? await readContent(resolve(cwd, s)) : contentOf(sourceText);
+      const to = target ? await readContent(resolve(cwd, target)) : contentOf(targetResume);
+      return compareContent(from, to);
+    })
+  );
+
+  server.registerTool(
+    "open_editor",
+    {
+      title: "Open in the editor",
+      description:
+        "Starts the Shortlist web editor locally with this resume file loaded as a new resume, and returns its URL for the user to open. Changes are saved in the browser; the user saves a file back with \"Save file\".",
+      inputSchema: { path: z.string().describe("Path to the resume file. Relative to the project folder.") },
+    },
+    tool(async ({ path }) => {
+      const editor = await openInEditor(resolve(cwd, path), { launch: false });
+      editors.push(editor);
+      return { url: editor.url, note: "Open this URL in a browser. It stays available while this MCP server runs." };
+    })
+  );
+
+  const close = server.close.bind(server);
+  server.close = async () => {
+    await Promise.all(editors.map((e) => e.close()));
+    return close();
+  };
+  return server;
+}

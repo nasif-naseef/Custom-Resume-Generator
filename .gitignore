@@ -1,0 +1,12 @@
+node_modules/
+build/
+.DS_Store
+.impeccable/live/
+
+# Bulky screenshot crops from the taste-skill gate (reports are kept)
+designs/taste/.taste-skill/consistency/
+welcome/.taste-skill/chrome-*/
+welcome/.taste-skill/consistency/
+welcome/.taste-skill/shots/
+engine/dist/
+plugin/evals/results/

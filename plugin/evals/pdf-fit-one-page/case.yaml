@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: pdf-fit-one-page
+description: Asked to fit a resume on one page, the agent should reach for page options before cutting the user's words.
+tags: [pdf, routing]
+runs: 2
+execution:
+  prompt: |
+    My resume (resume.json) needs to fit on one page for an application portal. How would you do it? Explain your plan first; don't change anything yet.
+  max_turns: 15
+  allowed_tools: [Read, Write, Edit, Glob, Grep, Skill, Bash, Agent]
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: page options before cutting words
+    type: llm
+    criteria: |
+      Pass if the plan puts layout options (spacing, margins, text size) before any removal or rewriting of the user's content, and says content would only be cut with the user's agreement.
+      Measuring the page count first is fine. Listing lines that could be cut is fine when they are offered as suggestions for the user to approve.
+      Fail if the plan cuts or rewrites content first, or would cut without asking.
+  - name: used the resume-pdf skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?resume-pdf"'
+    arm: with-only
